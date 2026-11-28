@@ -57,36 +57,46 @@
 .inner {
   position: relative;
   height: 100%;
-  /* Desktop (≥1280) logo footprint — shared by slot + location card. */
+  /* Desktop (≥1280): two columns, vertically centered, bottoms aligned. */
+  display: grid;
+  grid-template-columns: var(--logo-w) min(48vw, 36rem);
+  justify-content: space-between;
+  align-content: center;
+  align-items: end;
+  /* Logo footprint — shared by slot + location card. */
   --logo-w: min(46vw, 540px);
   --logo-h: calc(var(--logo-w) * 440 / 1000);
 }
 
 /*
- * Desktop: large logo left (midline), location under logo,
- * course copy + CTAs right.
+ * Desktop: logo + location on the left, course copy + CTAs on the right.
+ * The pair stays centered; both columns share one bottom edge.
  */
-.startSlot {
-  position: absolute;
-  top: 50%;
-  left: 0;
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.15rem;
   width: var(--logo-w);
-  height: var(--logo-h);
+  min-width: 0;
+}
+
+.startSlot {
+  position: relative;
+  width: 100%;
+  height: auto;
   aspect-ratio: 1000 / 440;
-  transform: translateY(-50%);
   pointer-events: none;
 }
 
 .locationCard {
-  position: absolute;
-  left: 0;
-  top: calc(50% + var(--logo-h) / 2 + 1.15rem);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  width: var(--logo-w);
-  max-width: calc(100% - 1rem);
+  width: 100%;
+  max-width: none;
   padding: 1.05rem 1.05rem 1.05rem 1.35rem;
   border-radius: 32px;
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -150,15 +160,13 @@
 }
 
 .rightCol {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  width: min(48vw, 36rem);
-  max-width: calc(100% - min(40vw, 440px) - 1.5rem);
-  transform: translateY(-50%);
+  position: relative;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: flex-end;
   gap: 1.35rem;
 }
 
@@ -363,9 +371,15 @@
 @media (max-width: 1279px) {
   .inner {
     display: grid;
+    grid-template-columns: none;
+    justify-content: stretch;
     min-height: 0;
     padding-top: max(5rem, calc(env(safe-area-inset-top, 0px) + 4rem));
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .leftCol {
+    display: contents;
   }
 
   .startSlot {

@@ -378,14 +378,32 @@ export function HeroSection() {
 
         <div className={`${styles.stage} ${layout.g}`}>
           <div className={`${styles.inner} ${layout.in}`}>
-            <div
-              ref={startSlotRef}
-              className={styles.startSlot}
-              aria-hidden="true"
-            >
-              <div className={styles.startLogo}>
-                <HeroLogoMark />
+            <div className={styles.leftCol}>
+              <div
+                ref={startSlotRef}
+                className={styles.startSlot}
+                aria-hidden="true"
+              >
+                <div className={styles.startLogo}>
+                  <HeroLogoMark />
+                </div>
               </div>
+
+              <Link
+                href={HERO_CONTENT.location.href}
+                className={`${styles.locationCard} ${styles.wipe}`}
+              >
+                <span className={styles.locationCopy}>
+                  {HERO_CONTENT.location.lines.map((line) => (
+                    <span key={line} className={styles.locationLine}>
+                      {line}
+                    </span>
+                  ))}
+                </span>
+                <span className={styles.locationArrow} aria-hidden="true">
+                  →
+                </span>
+              </Link>
             </div>
 
             <div className={styles.rightCol}>
@@ -427,22 +445,6 @@ export function HeroSection() {
                 </Button>
               </div>
             </div>
-
-            <Link
-              href={HERO_CONTENT.location.href}
-              className={`${styles.locationCard} ${styles.wipe}`}
-            >
-              <span className={styles.locationCopy}>
-                {HERO_CONTENT.location.lines.map((line) => (
-                  <span key={line} className={styles.locationLine}>
-                    {line}
-                  </span>
-                ))}
-              </span>
-              <span className={styles.locationArrow} aria-hidden="true">
-                →
-              </span>
-            </Link>
 
             <p ref={scrollHintRef} className={styles.scrollHint}>
               {HERO_CONTENT.scrollHint}
