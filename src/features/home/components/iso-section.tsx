@@ -145,7 +145,7 @@ export function IsoSection() {
               width={500}
               height={647}
               className={styles.certImg}
-              sizes="(max-width: 900px) 90vw, 360px"
+              sizes="(max-width: 900px) 90vw, 500px"
             />
           </div>
         </div>
