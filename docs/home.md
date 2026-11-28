@@ -20,19 +20,20 @@ Wired in `src/features/home/components/home-view.tsx`:
 | 1 | Hero | `HeroSection` | `hero-content.ts` |
 | 2 | Marquee | `HomeMarquee` | `marquee-content.ts` |
 | 3 | ISO | `IsoSection` | `iso-content.ts` |
-| 4 | Onboard | `OnboardSection` | `onboard-content.ts` |
-| 5 | Courses | `CoursesSection` | `courses-content.ts` |
-| 6 | Trainers | `TrainersSection` | `trainers-content.ts` |
-| 7 | Why DSCA | `WhySection` | `why-content.ts` |
-| 8 | Trust | `TrustSection` | `trust-content.ts` |
-| 9 | Reviews | `ReviewsSection` | `reviews-content.ts` |
-| 10 | Gallery | `GallerySection` | `gallery-content.ts` |
-| 11 | Areas | `AreasSection` | `areas-content.ts` |
-| 12 | Map | `MapSection` | `map-content.ts` |
-| 13 | Video | `VideoSection` | `video-content.ts` |
-| 14 | Blog | `BlogSection` | `blog-content.ts` |
-| 15 | Enrol | `EnrolSection` | `enrol-content.ts` |
-| 16 | Page CTA | `PageCta` | `@/libs/page-cta` |
+| 4 | Next batch | `CountdownSection` | `countdown-content.ts` |
+| 5 | Onboard | `OnboardSection` | `onboard-content.ts` |
+| 6 | Courses | `CoursesSection` | `courses-content.ts` |
+| 7 | Trainers | `TrainersSection` | `trainers-content.ts` |
+| 8 | Why DSCA | `WhySection` | `why-content.ts` |
+| 9 | Trust | `TrustSection` | `trust-content.ts` |
+| 10 | Reviews | `ReviewsSection` | `reviews-content.ts` |
+| 11 | Gallery | `GallerySection` | `gallery-content.ts` |
+| 12 | Areas | `AreasSection` | `areas-content.ts` |
+| 13 | Map | `MapSection` | `map-content.ts` |
+| 14 | Video | `VideoSection` | `video-content.ts` |
+| 15 | Blog | `BlogSection` | `blog-content.ts` |
+| 16 | Enrol | `EnrolSection` | `enrol-content.ts` |
+| 17 | Page CTA | `PageCta` | `@/libs/page-cta` |
 
 **Not shipped:** reference “Our Commitments / values” band after enrol — intentionally omitted.
 

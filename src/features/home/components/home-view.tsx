@@ -11,6 +11,7 @@ import { AreasSection } from "@/features/home/components/areas-section";
 import { GallerySection } from "@/features/home/components/gallery-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { HomeMarquee } from "@/features/home/components/home-marquee";
+import { CountdownSection } from "@/features/home/components/countdown-section";
 import { IsoSection } from "@/features/home/components/iso-section";
 import { MapSection } from "@/features/home/components/map-section";
 import { VideoSection } from "@/features/home/components/video-section";
@@ -42,6 +43,7 @@ export function HomeView() {
       <HeroSection />
       <HomeMarquee />
       <IsoSection />
+      <CountdownSection />
       <OnboardSection />
       <CoursesSection />
       <TrainersSection />
