@@ -2,9 +2,9 @@
  * @fileoverview Trainer profile (reference `pages.trainer`).
  */
 
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { PageCta } from "@/components/ui/page-cta";
 import { PAGE_CTA_VISIT } from "@/libs/page-cta";
 import { PageHero } from "@/components/page/page-hero";
@@ -56,8 +56,7 @@ export function TrainerView({ trainer }: TrainerViewProps) {
         photo={PHOTO.staff}
         crumbs={[
           { label: "Home", href: "/" },
-          { label: "Trainers", href: "/trainers" },
-          { label: trainer.n },
+          { label: trainer.id },
         ]}
         title={accentLast(trainer.n)}
         extra={
@@ -102,22 +101,18 @@ export function TrainerView({ trainer }: TrainerViewProps) {
           </h2>
           <div className={`${styles.grid} ${styles.g3}`}>
             {others.map((item) => (
-              <Link key={item.id} className={styles.card} href={`/trainers/${item.id}`}>
-                <div className={styles.photo} style={{ aspectRatio: "4 / 5" }}>
-                  <Image
-                    src={TRAINER_IMAGE[item.id]}
-                    alt=""
-                    fill
-                    sizes="(max-width: 900px) 100vw, 33vw"
-                    style={{ objectPosition: "center 18%" }}
-                  />
-                  <span>Portrait · {item.n}</span>
-                </div>
-                <div className={styles.cardBody}>
-                  <h3>{item.n}</h3>
-                  <p className={styles.muted}>{item.r}</p>
-                </div>
-              </Link>
+              <Card
+                key={item.id}
+                href={`/trainers/${item.id}`}
+                imageSrc={TRAINER_IMAGE[item.id]}
+                imageAlt=""
+                imageSizes="(max-width: 900px) 100vw, 33vw"
+                aspectRatio="4 / 5"
+                imagePosition="center 18%"
+                tag={`Portrait · ${item.n}`}
+                title={item.n}
+                excerpt={item.r}
+              />
             ))}
           </div>
         </div>

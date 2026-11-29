@@ -3,4 +3,4 @@
  * @module components/ui/card
  */
 
-export { Card, type CardProps } from "@/components/ui/card/card";
+export { Card, cardPriceClass, type CardProps } from "@/components/ui/card/card";

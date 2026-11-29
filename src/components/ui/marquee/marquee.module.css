@@ -71,6 +71,19 @@
   font-weight: 800;
 }
 
+/* Sits on the bottom edge of a padded photo hero, same breakout as the old `.tick`. */
+.bleed {
+  width: auto;
+  max-width: none;
+  margin-top: clamp(40px, 6vw, 80px);
+  margin-left: calc(
+    -1 * max(clamp(20px, 4vw, 48px), env(safe-area-inset-left, 0px))
+  );
+  margin-right: calc(
+    -1 * max(clamp(20px, 4vw, 48px), env(safe-area-inset-right, 0px))
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .track,
   .bandTrack {

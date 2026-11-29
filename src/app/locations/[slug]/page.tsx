@@ -52,5 +52,5 @@ export default async function LocationPage({
   const page = AREAS.areas[slug];
   const name = AREA_LIST.find((area) => area[0] === slug)?.[1];
   if (!page || !name) notFound();
-  return <LocationsView page={page} name={name} />;
+  return <LocationsView page={page} name={name} slug={slug} />;
 }

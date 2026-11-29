@@ -3,15 +3,15 @@
  */
 
 import Image from "next/image";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { PageCta } from "@/components/ui/page-cta";
 import { PAGE_CTA_CAREER } from "@/libs/page-cta";
 import { FaqList } from "@/components/page/faq-list";
 import { PageHero } from "@/components/page/page-hero";
 import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
-import { ADDRESS, HOURS, PAL, PHOTO, TEL, TRAINER_IMAGE, TRAINERS, WHATSAPP } from "../lib";
+import { ADDRESS, COURSE_IMAGE, COURSES, HOURS, PAL, PHOTO, TEL, TRAINER_IMAGE, TRAINERS, WHATSAPP } from "../lib";
 import layout from "@/styles/layout.module.css";
 
 const WHY = [
@@ -45,8 +45,6 @@ const FAQ = [
   ["How big are the classes?", "We keep batches small so every student gets individual attention from the instructor."],
   ["How do I enroll?", "Use the enrollment form on our homepage, request a free callback, or visit the academy in Farmgate."],
 ] as const;
-
-const TAG = [styles.tagGold, styles.tagMint, styles.tagPeach, styles.tagGold];
 
 /**
  * About DSCA: story, principles, team, campus, and programs.
@@ -154,18 +152,19 @@ export function AboutView() {
             DSCA is led by coffee professionals who still work in the craft. Here are the people behind the academy.
           </p>
           <div className={`${styles.grid} ${styles.g2}`} style={{ gap: 28 }}>
-            {TRAINERS.map((trainer, index) => (
-              <Link key={trainer.id} href={`/trainers/${trainer.id}`} className={`${styles.card} ${styles.team}`}>
-                <div className={styles.photo} style={{ aspectRatio: "auto", minHeight: 300 }}>
-                  <Image src={TRAINER_IMAGE[trainer.id]} alt="" fill sizes="40vw" style={{ objectPosition: "center 18%" }} />
-                  <span>Portrait · {trainer.n}</span>
-                </div>
-                <div className={styles.cardBody}>
-                  <span className={`${styles.tag} ${TAG[index]}`}>{trainer.r}</span>
-                  <h3>{trainer.n}</h3>
-                  <p className={styles.muted}>{trainer.b}</p>
-                </div>
-              </Link>
+            {TRAINERS.map((trainer) => (
+              <Card
+                key={trainer.id}
+                href={`/trainers/${trainer.id}`}
+                imageSrc={TRAINER_IMAGE[trainer.id]}
+                imageAlt=""
+                imageSizes="40vw"
+                aspectRatio="4 / 5"
+                imagePosition="center 18%"
+                tag={trainer.r}
+                title={trainer.n}
+                excerpt={trainer.b}
+              />
             ))}
           </div>
           <div style={{ marginTop: 44 }}>
@@ -186,12 +185,13 @@ export function AboutView() {
               [PHOTO.hall, "Student workshops and events", "Students in a DSCA workshop"],
               [PHOTO.lounge, "Certificate handover", "DSCA lounge and certificate handover area"],
             ].map(([src, label, alt]) => (
-              <div key={label} className={styles.card}>
-                <div className={styles.photo}>
-                  <Image src={src} alt={alt} fill sizes="33vw" />
-                  <span>{label}</span>
-                </div>
-              </div>
+              <Card
+                key={label}
+                imageSrc={src}
+                imageAlt={alt}
+                imageSizes="33vw"
+                tag={label}
+              />
             ))}
           </div>
           <div className={styles.panel} style={{ background: "rgba(255,255,255,.12)", color: "#fff" }}>
@@ -219,12 +219,21 @@ export function AboutView() {
             Pick the level that matches where you are today. Every course includes hands-on practice, certified instruction and a DSCA completion certificate.
           </p>
           <div className={`${styles.grid} ${styles.g3}`}>
-            {PROGRAMS.map(([title, body, slug], index) => (
-              <Link key={slug} href={`/courses/${slug}`} className={`${styles.card} ${styles.panel} ${styles[PAL[index % PAL.length]]}`} style={{ minHeight: 230 }}>
-                <div style={{ font: "800 26px/1.05 var(--font-display)", textTransform: "uppercase" }}>{title}</div>
-                <p style={{ margin: "14px 0 0", lineHeight: 1.6, fontWeight: 500 }}>{body}</p>
-              </Link>
-            ))}
+            {PROGRAMS.map(([title, body, slug]) => {
+              const course = COURSES.find((item) => item.id === slug);
+              return (
+                <Card
+                  key={slug}
+                  href={`/courses/${slug}`}
+                  imageSrc={COURSE_IMAGE[slug] ?? PHOTO.bar}
+                  imageAlt=""
+                  imageSizes="(max-width: 900px) 100vw, 33vw"
+                  tag={course ? `${course.d} · ${course.lv}` : title}
+                  title={title}
+                  excerpt={body}
+                />
+              );
+            })}
           </div>
           <div style={{ marginTop: 44 }}>
             <Button href="/courses">See Fees, Dates and Details</Button>

@@ -31,6 +31,11 @@ export interface MarqueeProps {
    * @default "hero"
    */
   variant?: MarqueeVariant;
+  /**
+   * Pull the strip out to the photo-hero edges. Home does not use this.
+   * @default false
+   */
+  bleed?: boolean;
   /** Optional class name on the outer strip. */
   className?: string;
 }
@@ -85,6 +90,7 @@ export function Marquee({
   items,
   reverse = false,
   variant = "hero",
+  bleed = false,
   className,
 }: MarqueeProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -157,7 +163,7 @@ export function Marquee({
 
   return (
     <div
-      className={[stripClass, className].filter(Boolean).join(" ")}
+      className={[stripClass, bleed ? styles.bleed : "", className].filter(Boolean).join(" ")}
       aria-hidden="true"
     >
       <div ref={trackRef} className={trackClass} data-mq={reverse ? "r" : "a"}>

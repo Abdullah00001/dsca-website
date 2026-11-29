@@ -37,6 +37,8 @@ export type LocationsViewProps = {
   page: AreaPage;
   /** Neighbourhood name, when this is an area page rather than the hub. */
   name?: string;
+  /** Area slug, shown in the breadcrumb on a detail page. */
+  slug?: string;
 };
 
 /**
@@ -87,7 +89,7 @@ function CloseBand({ title, body }: { title: string; body: string }) {
  * @param props - Page copy and optional area name.
  * @returns Locations page.
  */
-export function LocationsView({ page, name }: LocationsViewProps) {
+export function LocationsView({ page, name, slug }: LocationsViewProps) {
   const close = page.blocks.find((block) => block[0] === "close");
   const title = name ? page.h1.replace(name, `†${name}†`) : page.h1;
   const titleNode = name ? (
@@ -108,11 +110,10 @@ export function LocationsView({ page, name }: LocationsViewProps) {
         photo={name ? PHOTO.bar : PHOTO.lounge}
         titleStyle={{ fontSize: "clamp(40px, 7vw, 112px)" }}
         crumbs={
-          name
+          slug
             ? [
                 { label: "Home", href: "/" },
-                { label: "Areas we serve", href: "/locations" },
-                { label: name },
+                { label: slug },
               ]
             : [
                 { label: "Home", href: "/" },

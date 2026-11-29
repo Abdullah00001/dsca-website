@@ -1380,7 +1380,8 @@
   width: 100vw;
   max-width: 100vw;
 }
-.dsca-pages .ph0:has(.tick) {
+.dsca-pages .ph0:has(.tick),
+.dsca-pages .ph0:has([data-mq]) {
   padding-bottom: 0;
 }
 

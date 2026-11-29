@@ -7,6 +7,7 @@
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { PageCta } from "@/components/ui/page-cta";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
 import btn from "@/components/ui/button/button.module.css";
@@ -99,35 +100,30 @@ export function ContactView() {
                 <h2 className={styles.display} style={{ fontSize: "clamp(34px, 4vw, 56px)" }}>
                   Reserve your <em className="it">seat</em>
                 </h2>
-                <div className={styles.field}>
-                  <label htmlFor="f1">Full Name</label>
-                  <input id="f1" name="name" required autoComplete="name" />
-                </div>
+                <Field label="Full Name" htmlFor="f1">
+                  <Input id="f1" name="name" required autoComplete="name" />
+                </Field>
                 <div className={`${styles.grid} ${styles.g2}`} style={{ gap: 16 }}>
-                  <div className={styles.field}>
-                    <label htmlFor="f2">WhatsApp / Phone Number</label>
-                    <input id="f2" name="phone" type="tel" required />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="f3">Email Address</label>
-                    <input id="f3" name="email" type="email" />
-                  </div>
+                  <Field label="WhatsApp / Phone Number" htmlFor="f2">
+                    <Input id="f2" name="phone" type="tel" required />
+                  </Field>
+                  <Field label="Email Address" htmlFor="f3">
+                    <Input id="f3" name="email" type="email" />
+                  </Field>
                 </div>
-                <div className={styles.field}>
-                  <label htmlFor="f4">Select Your Course</label>
-                  <select id="f4" name="course" defaultValue={COURSES[0]?.n}>
+                <Field label="Select Your Course" htmlFor="f4">
+                  <Select id="f4" name="course" defaultValue={COURSES[0]?.n}>
                     {COURSES.map((course) => (
                       <option key={course.id}>
                         {course.n} · {course.p}
                       </option>
                     ))}
                     <option>Not sure yet</option>
-                  </select>
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="f5">Anything you&apos;d like us to know? (Optional)</label>
-                  <textarea id="f5" name="note" />
-                </div>
+                  </Select>
+                </Field>
+                <Field label="Anything you'd like us to know? (Optional)" htmlFor="f5">
+                  <Textarea id="f5" name="note" />
+                </Field>
                 <button className={`${btn.btn} ${btn.big}`} type="submit" style={{ justifyContent: "space-between", width: "100%" }}>
                   <span>Confirm My Enrolment</span>
                   <i className={btn.icon}>→</i>

@@ -5,8 +5,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Input } from "@/components/ui/input";
+import { Marquee } from "@/components/ui/marquee";
+import { HOME_MARQUEE_ITEMS } from "@/features/home/lib/marquee-content";
 import btn from "@/components/ui/button/button.module.css";
 import styles from "@/components/page/pages.module.css";
 import { PagesShell } from "@/components/page/pages-shell";
@@ -35,10 +38,7 @@ export function CertificateView() {
         <Image src={PHOTO.lounge} alt="" fill priority sizes="100vw" className={styles.heroBg} />
         <div className={`${styles.heroInner} ${layout.in} ${styles.grid} ${styles.g2}`} style={{ gap: 72 }}>
           <div>
-            <ol className={styles.crumbs}>
-              <li><Link href="/">Home</Link></li>
-              <li>Certificate</li>
-            </ol>
+            <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Certificate" }]} />
             <h1 className={styles.title}>
               Verify a <em className="it">DSCA</em> certificate
             </h1>
@@ -57,7 +57,12 @@ export function CertificateView() {
               <label htmlFor="cid" style={{ position: "absolute", left: -9999 }}>
                 Certificate number
               </label>
-              <input id="cid" name="cid" placeholder="e.g. DSCA-2026-0001" />
+              <Input
+                id="cid"
+                name="cid"
+                placeholder="e.g. DSCA-2026-0001"
+                style={{ width: "auto", flex: "1 1 260px" }}
+              />
               <button className={`${btn.btn} ${btn.dark}`} type="submit">
                 <span>Verify</span>
                 <i className={btn.icon}>→</i>
@@ -95,6 +100,7 @@ export function CertificateView() {
           </div>
         </div>
       </header>
+      <Marquee items={HOME_MARQUEE_ITEMS} />
       <section className={`${styles.section} ${layout.g}`}>
         <div className={`${layout.in} ${styles.grid} ${styles.g3}`}>
           {STEPS.map(([num, title, body, tone]) => (

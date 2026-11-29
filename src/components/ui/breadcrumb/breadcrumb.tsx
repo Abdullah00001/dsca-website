@@ -25,7 +25,7 @@ export interface BreadcrumbProps {
 }
 
 /**
- * Uppercase slash-separated breadcrumb.
+ * Flat trail: `| Home > page` on a static page, `| Home > slug` on a detail page.
  *
  * @param props - Crumb items.
  * @returns Breadcrumb list.
@@ -36,11 +36,27 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
       className={[styles.crumbs, className].filter(Boolean).join(" ")}
       aria-label="Breadcrumb"
     >
-      {items.map((item) => (
-        <li key={item.label}>
-          {item.href ? <Link href={item.href}>{item.label}</Link> : item.label}
-        </li>
-      ))}
+      {items.map((item, index) => {
+        const current = !item.href;
+        return (
+          <li key={item.label} className={styles.item}>
+            {index > 0 ? (
+              <span className={styles.sep} aria-hidden="true">
+                &gt;
+              </span>
+            ) : null}
+            {item.href && !current ? (
+              <Link className={styles.link} href={item.href}>
+                {item.label}
+              </Link>
+            ) : (
+              <span className={styles.current} aria-current="page">
+                {item.label}
+              </span>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }

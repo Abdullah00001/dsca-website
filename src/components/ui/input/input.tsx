@@ -88,3 +88,24 @@ export function Textarea({
     />
   );
 }
+
+/**
+ * Dropdown that uses the same chrome as {@link Input}.
+ *
+ * @param props - Native select props. `className` is merged onto the control.
+ * @returns Styled select.
+ */
+export function Select({
+  className,
+  children,
+  ...props
+}: ComponentProps<"select">) {
+  return (
+    <select
+      {...props}
+      className={[styles.control, className].filter(Boolean).join(" ")}
+    >
+      {children}
+    </select>
+  );
+}

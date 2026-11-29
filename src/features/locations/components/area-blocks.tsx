@@ -7,14 +7,18 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { FaqList } from "@/components/page/faq-list";
+import { Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/input";
 import styles from "@/components/page/pages.module.css";
 import {
   AREA_LIST,
   COURSES,
-  PAL,
+  PHOTO,
   linkifyParts,
   type AreaBlock,
 } from "../lib";
+
+const AREA_PHOTOS = [PHOTO.bar, PHOTO.hall, PHOTO.lounge, PHOTO.staff, PHOTO.staff2, PHOTO.int1] as const;
 
 /**
  * Props for {@link AreaBlocks}.
@@ -123,34 +127,35 @@ export function AreaBlocks({ blocks }: AreaBlocksProps) {
       const q = query.toLowerCase();
       chunks.push(
         <div key={index}>
-          <div className={`${styles.field} ${styles.search}`}>
-            <label htmlFor="area-search">Search your area</label>
-            <input
+          <Field
+            className={styles.search}
+            label="Search your area"
+            htmlFor="area-search"
+          >
+            <Input
               id="area-search"
               type="search"
               placeholder="e.g. Dhanmondi"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-          </div>
+          </Field>
           <div className={`${styles.grid} ${styles.g3}`}>
             {AREA_LIST.filter((area) =>
               `${area[1]} ${area[2]}`.toLowerCase().includes(q),
             ).map((area) => {
-              const tone = PAL[AREA_LIST.indexOf(area) % PAL.length];
+              const index = AREA_LIST.indexOf(area);
               return (
-                <Link
+                <Card
                   key={area[0]}
                   href={`/locations/${area[0]}`}
-                  className={`${styles.card} ${styles.areaCard} ${styles[tone]}`}
-                >
-                  <span className={styles.eyebrow}>{area[3]}</span>
-                  <strong>{area[2]}</strong>
-                  <span className={styles.areaFoot}>
-                    {area[4]}
-                    <span className={styles.arrow}>→</span>
-                  </span>
-                </Link>
+                  imageSrc={AREA_PHOTOS[index % AREA_PHOTOS.length]}
+                  imageAlt=""
+                  imageSizes="(max-width: 900px) 100vw, 33vw"
+                  tag={area[3]}
+                  title={area[2]}
+                  excerpt={area[4]}
+                />
               );
             })}
           </div>

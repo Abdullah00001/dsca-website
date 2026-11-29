@@ -88,6 +88,21 @@
   color: var(--muted);
 }
 
+.footer {
+  margin-top: 18px;
+}
+
+.price {
+  font: 800 28px / 1 var(--font-display);
+}
+
+.price s {
+  margin-left: 0.35em;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     transform: translateY(-10px) rotate(-1deg);

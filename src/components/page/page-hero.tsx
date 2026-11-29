@@ -5,6 +5,8 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
+import { Marquee } from "@/components/ui/marquee";
+import { HOME_MARQUEE_ITEMS } from "@/features/home/lib/marquee-content";
 import { PHOTO } from "@/libs/catalog";
 
 /** One breadcrumb. The last item is the current page. */
@@ -61,19 +63,7 @@ export function PageHero({
         {sub ? <p className="sub">{sub}</p> : null}
         {extra}
       </div>
-      {ticker ? (
-        <div className="tick" aria-hidden="true">
-          <div>
-            {[0, 1].map((copy) =>
-              ticker.map((word) => (
-                <span key={`${copy}-${word}`}>
-                  {word} <b>✦</b>
-                </span>
-              )),
-            )}
-          </div>
-        </div>
-      ) : null}
+      <Marquee items={ticker ?? HOME_MARQUEE_ITEMS} bleed />
     </header>
   );
 }

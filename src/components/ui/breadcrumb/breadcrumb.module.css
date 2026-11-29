@@ -1,27 +1,114 @@
 /**
- * @fileoverview Breadcrumb trail — same type and slash as the photo page heroes.
+ * @fileoverview Text breadcrumb for photo heroes.
+ * Kept flat so it does not read as the pill badges under the title.
  */
 
 .crumbs {
   display: flex;
-  gap: 10px;
-  margin: 0 0 26px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 22px;
   padding: 0;
   list-style: none;
-  font: 600 13px var(--font-body);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 1;
-  color: inherit;
-  text-shadow: 0 2px 18px rgba(0, 40, 24, 0.55);
+  cursor: default;
 }
 
-.crumbs a {
-  color: inherit;
+.crumbs::before {
+  content: "|";
+  margin-right: 12px;
+  color: #f2b84a;
+  font: 600 18px / 1 var(--font-body);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.link,
+.current {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 500 18px / 1.35 var(--font-body);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.link {
+  position: relative;
+  color: rgba(255, 255, 255, 0.72);
   text-decoration: none;
+  cursor: pointer;
 }
 
-.crumbs li + li::before {
-  content: "/";
-  margin-right: 10px;
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 100%;
+  height: 3px;
+  background: #f2b84a;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.link:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.current {
+  color: #fff;
+  font-weight: 600;
+  cursor: default;
+}
+
+.sep {
+  margin: 0 12px;
+  color: #f2b84a;
+  font: 500 18px / 1 var(--font-body);
+}
+
+@media (max-width: 767px) {
+  .crumbs::before,
+  .link,
+  .current,
+  .sep {
+    font-size: 16px;
+  }
+
+  .sep {
+    margin: 0 8px;
+  }
+
+  .crumbs {
+    margin-bottom: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link::after {
+    transition: none;
+  }
 }

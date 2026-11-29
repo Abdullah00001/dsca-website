@@ -2,8 +2,7 @@
  * @fileoverview Course card (reference `ccard()`).
  */
 
-import Image from "next/image";
-import Link from "next/link";
+import { Card, cardPriceClass } from "@/components/ui/card";
 import type { CatalogCourse } from "@/libs/catalog";
 import { COURSE_IMAGE } from "@/libs/catalog";
 
@@ -22,26 +21,20 @@ export type CourseCardProps = {
  */
 export function CourseCard({ course }: CourseCardProps) {
   return (
-    <Link className="card" href={`/courses/${course.id}`}>
-      <div className={`ph ${course.g}`}>
-        <Image
-          src={COURSE_IMAGE[course.id] ?? "/assets/courses/bar.jpg"}
-          alt=""
-          fill
-          sizes="(max-width: 900px) 100vw, 33vw"
-        />
-        <span className="lab">
-          {course.d} · {course.lv}
-        </span>
-      </div>
-      <div className="t">
-        <h3>{course.n}</h3>
-        <small>{course.s}</small>
-        <div className="price">
+    <Card
+      href={`/courses/${course.id}`}
+      imageSrc={COURSE_IMAGE[course.id] ?? "/assets/courses/bar.jpg"}
+      imageAlt=""
+      imageSizes="(max-width: 900px) 100vw, 33vw"
+      tag={`${course.d} · ${course.lv}`}
+      title={course.n}
+      excerpt={course.s}
+      footer={
+        <div className={cardPriceClass}>
           {course.p}
           {course.o ? <s> {course.o}</s> : null}
         </div>
-      </div>
-    </Link>
+      }
+    />
   );
 }

@@ -59,8 +59,7 @@ export function CourseView({ course }: CourseViewProps) {
       <PageHero
         crumbs={[
           { label: "Home", href: "/" },
-          { label: "Courses", href: "/courses" },
-          { label: course.n },
+          { label: course.id },
         ]}
         title={accentLast(course.n)}
         sub={course.t}

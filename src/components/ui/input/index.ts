@@ -6,6 +6,7 @@
 export {
   Field,
   Input,
+  Select,
   Textarea,
   inputControlClass,
   type FieldProps,

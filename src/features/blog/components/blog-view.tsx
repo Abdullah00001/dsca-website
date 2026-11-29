@@ -5,9 +5,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { PageCta } from "@/components/ui/page-cta";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
 import btn from "@/components/ui/button/button.module.css";
@@ -16,7 +17,6 @@ import { PageHero } from "@/components/page/page-hero";
 import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
 import {
-  CATEGORY_TONE,
   PHOTO,
   POSTS,
   TRAINER_IMAGE,
@@ -46,17 +46,6 @@ export function BlogView() {
       />
       <section className={`${styles.section} ${layout.g}`}>
         <div className={layout.in}>
-          <Link className={`${styles.card} ${styles.featured}`} href="/blog/choose">
-            <div className={styles.photo}>
-              <Image src={PHOTO.lounge} alt="" fill sizes="100vw" />
-              <span>Featured · How to choose coffee</span>
-            </div>
-            <div className={styles.featuredCopy}>
-              <span className={`${styles.tag} ${styles.tagGold}`}>Featured guide · 6 min</span>
-              <h2>How to choose coffee without knowing much</h2>
-              <b style={{ color: "#ffe08a" }}>Read article →</b>
-            </div>
-          </Link>
           <FilterBar label="Filter guides" filters={FILTERS}>
             <div className={`${styles.grid} ${styles.g3}`}>
               {POSTS.map((post, index) => (
@@ -91,7 +80,13 @@ export function BlogView() {
               <label htmlFor="guide-email" className="sr-only" style={{ position: "absolute", left: -9999 }}>
                 Email
               </label>
-              <input id="guide-email" type="email" required placeholder="Your email" />
+              <Input
+                id="guide-email"
+                type="email"
+                required
+                placeholder="Your email"
+                style={{ width: "auto", flex: "1 1 240px" }}
+              />
               <button className={btn.btn} type="submit">
                 <span>Sign up</span>
                 <i className={btn.icon}>→</i>
@@ -112,23 +107,16 @@ export function BlogView() {
  * @returns Card link.
  */
 function PostCard({ post, image }: { post: CatalogPost; image: string }) {
-  const tone = CATEGORY_TONE[post.c] ?? "gold";
-  const toneClass =
-    tone === "mint" ? styles.tagMint : tone === "peach" ? styles.tagPeach : tone === "lilac" ? styles.tagLilac : styles.tagGold;
   return (
-    <Link className={styles.card} href={`/blog/${post.id}`}>
-      <div className={styles.photo}>
-        <Image src={image} alt="" fill sizes="(max-width: 900px) 100vw, 33vw" />
-        <span>
-          {post.c} · {post.m} read
-        </span>
-      </div>
-      <div className={styles.cardBody}>
-        <span className={`${styles.tag} ${toneClass}`}>{post.c}</span>
-        <h3>{post.n}</h3>
-        <p className={styles.muted}>{post.s}</p>
-      </div>
-    </Link>
+    <Card
+      href={`/blog/${post.id}`}
+      imageSrc={image}
+      imageAlt=""
+      imageSizes="(max-width: 900px) 100vw, 33vw"
+      tag={`${post.c} · ${post.m} read`}
+      title={post.n}
+      excerpt={post.s}
+    />
   );
 }
 
@@ -153,8 +141,7 @@ export function PostView({ post }: PostViewProps) {
         titleStyle={{ fontSize: "clamp(40px, 7vw, 112px)" }}
         crumbs={[
           { label: "Home", href: "/" },
-          { label: "Blog", href: "/blog" },
-          { label: post.c },
+          { label: post.id },
         ]}
         title={post.n}
         extra={
