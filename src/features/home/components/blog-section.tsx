@@ -6,10 +6,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import gsap from "gsap";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { BLOG_CONTENT } from "@/features/home/lib/blog-content";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/blog-section.module.css";
@@ -218,28 +217,20 @@ export function BlogSection() {
           <ul className={styles.grid}>
             {BLOG_CONTENT.posts.map((post) => (
               <li key={post.id}>
-                <Link
+                <Card
                   href={`/blog/${post.id}`}
-                  className={styles.card}
                   data-blog="card"
-                >
-                  <div className={styles.cover}>
-                    <Image
-                      className={styles.img}
-                      src={post.image}
-                      alt={post.alt}
-                      fill
-                      sizes="(max-width: 899px) 100vw, 33vw"
-                    />
-                    <p className={styles.tag}>
+                  imageSrc={post.image}
+                  imageAlt={post.alt}
+                  imageSizes="(max-width: 899px) 100vw, 33vw"
+                  tag={
+                    <>
                       {post.category} · {post.minutes} read
-                    </p>
-                  </div>
-                  <div className={styles.body}>
-                    <h3 className={styles.name}>{post.title}</h3>
-                    <small className={styles.excerpt}>{post.excerpt}</small>
-                  </div>
-                </Link>
+                    </>
+                  }
+                  title={post.title}
+                  excerpt={post.excerpt}
+                />
               </li>
             ))}
           </ul>

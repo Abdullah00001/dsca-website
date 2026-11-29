@@ -1,5 +1,6 @@
 /**
- * @fileoverview Home ticker / marquee (reference `.tick` + `[data-mq]`).
+ * @fileoverview Home ticker and the shorter band under the blue CTA.
+ * Hero rules match the previous home marquee. Band rules match the page CTA strip.
  */
 
 .tick {
@@ -34,6 +35,28 @@
   color: #f2b84a;
 }
 
+/* Reference `.mq` — gold on forest, sits directly under the blue CTA. */
+.band {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+  padding-block: 16px;
+  background: #073b2b;
+  color: #f2b84a;
+}
+
+.bandTrack {
+  display: inline-flex;
+  gap: 44px;
+  padding-right: 44px;
+  width: max-content;
+  font: 800 22px / 1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: #f2b84a;
+  will-change: transform;
+}
+
 .item {
   display: inline-flex;
   align-items: center;
@@ -49,7 +72,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track {
+  .track,
+  .bandTrack {
     transform: none !important;
   }
 }

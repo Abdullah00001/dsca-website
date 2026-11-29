@@ -9,6 +9,7 @@ import { useEffect, useId, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
+import { Marquee } from "@/components/ui/marquee";
 import {
   PAGE_CTA_MARQUEE_ITEMS,
   PAGE_CTA_VISIT,
@@ -32,39 +33,6 @@ export interface PageCtaProps {
 }
 
 /**
- * One marquee word + gold ✦ (reference `.mq span` / `b`).
- *
- * @param props - Word label.
- * @returns Marquee item.
- */
-function MqItem({ word }: { word: string }) {
-  return (
-    <span className={styles.mqItem}>
-      <span>{word}</span>
-      <b className={styles.mqStar} aria-hidden="true">
-        ✦
-      </b>
-    </span>
-  );
-}
-
-/**
- * One full word cycle for the CTA marquee.
- *
- * @param props - React key prefix.
- * @returns Cycle of marquee items.
- */
-function MqCycle({ keyPrefix }: { keyPrefix: string }) {
-  return (
-    <>
-      {PAGE_CTA_MARQUEE_ITEMS.map((word) => (
-        <MqItem key={`${keyPrefix}-${word}`} word={word} />
-      ))}
-    </>
-  );
-}
-
-/**
  * Centered teal CTA used before the footer on listing / detail pages.
  *
  * Mirrors reference `cta()`:
@@ -78,7 +46,6 @@ export function PageCta({
   className,
 }: PageCtaProps) {
   const rootRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
 
   useEffect(() => {
@@ -229,65 +196,6 @@ export function PageCta({
     };
   }, []);
 
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) {
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    let tween: gsap.core.Tween | null = null;
-    let baseHtml = "";
-
-    /**
-     * Reference `[data-mq=r]` — reverse infinite crawl.
-     */
-    const setup = (): void => {
-      tween?.kill();
-      gsap.set(track, { xPercent: -50 });
-
-      if (!baseHtml) {
-        baseHtml = track.innerHTML;
-      }
-      track.innerHTML = baseHtml;
-
-      const width = track.scrollWidth || 600;
-      const need = Math.max(window.innerWidth, window.screen.width || 0) * 1.4;
-      const n = Math.max(1, Math.ceil(need / width));
-      track.innerHTML = baseHtml.repeat(n * 2);
-
-      // Reverse: -50 → 0 (reference `data-mq="r"`).
-      // Same pace as hero `HomeMarquee` (`78 * n`).
-      tween = gsap.fromTo(
-        track,
-        { xPercent: -50 },
-        {
-          xPercent: 0,
-          duration: 78 * n,
-          ease: "none",
-          repeat: -1,
-        },
-      );
-    };
-
-    setup();
-
-    let resizeTimer = 0;
-    const onResize = (): void => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(setup, 150);
-    };
-
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.clearTimeout(resizeTimer);
-      window.removeEventListener("resize", onResize);
-      tween?.kill();
-    };
-  }, []);
-
   return (
     <>
       <section
@@ -321,12 +229,7 @@ export function PageCta({
         </div>
       </section>
 
-      <div className={styles.mq} aria-hidden="true">
-        <div ref={trackRef} className={styles.mqTrack} data-mq="r">
-          <MqCycle keyPrefix="a" />
-          <MqCycle keyPrefix="b" />
-        </div>
-      </div>
+      <Marquee items={PAGE_CTA_MARQUEE_ITEMS} reverse variant="band" />
     </>
   );
 }

@@ -21,6 +21,12 @@ import {
 } from "@/features/home/lib/enrol-content";
 import layout from "@/styles/layout.module.css";
 import buttonStyles from "@/components/ui/button/button.module.css";
+import {
+  Field,
+  Input,
+  Textarea,
+  inputControlClass,
+} from "@/components/ui/input";
 import styles from "@/features/home/components/enrol-section.module.css";
 
 type CourseOption = (typeof ENROL_COURSE_OPTIONS)[number];
@@ -286,57 +292,54 @@ export function EnrolSection() {
               </h2>
               <p className={styles.lead}>{ENROL_CONTENT.lead}</p>
 
-              <div className={styles.field}>
-                <label htmlFor={ENROL_CONTENT.fields.name.id}>
-                  {ENROL_CONTENT.fields.name.label}
-                </label>
-                <input
+              <Field
+                label={ENROL_CONTENT.fields.name.label}
+                htmlFor={ENROL_CONTENT.fields.name.id}
+              >
+                <Input
                   id={ENROL_CONTENT.fields.name.id}
-                  className={styles.control}
                   name="name"
                   required
                   autoComplete="name"
                 />
-              </div>
+              </Field>
 
               <div className={styles.row}>
-                <div className={styles.field}>
-                  <label htmlFor={ENROL_CONTENT.fields.email.id}>
-                    {ENROL_CONTENT.fields.email.label}
-                  </label>
-                  <input
+                <Field
+                  label={ENROL_CONTENT.fields.email.label}
+                  htmlFor={ENROL_CONTENT.fields.email.id}
+                >
+                  <Input
                     id={ENROL_CONTENT.fields.email.id}
-                    className={styles.control}
                     name="email"
                     type="email"
                     autoComplete="email"
                   />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor={ENROL_CONTENT.fields.phone.id}>
-                    {ENROL_CONTENT.fields.phone.label}
-                  </label>
-                  <input
+                </Field>
+                <Field
+                  label={ENROL_CONTENT.fields.phone.label}
+                  htmlFor={ENROL_CONTENT.fields.phone.id}
+                >
+                  <Input
                     id={ENROL_CONTENT.fields.phone.id}
-                    className={styles.control}
                     name="phone"
                     type="tel"
                     required
                     autoComplete="tel"
                   />
-                </div>
+                </Field>
               </div>
 
-              <div className={styles.field}>
-                <span id={`${ENROL_CONTENT.fields.course.id}-label`}>
-                  {ENROL_CONTENT.fields.course.label}
-                </span>
+              <Field
+                label={ENROL_CONTENT.fields.course.label}
+                labelId={`${ENROL_CONTENT.fields.course.id}-label`}
+              >
                 <div className={styles.selectWrap} ref={courseWrapRef}>
                   <input type="hidden" name="course" value={course.value} />
                   <button
                     id={ENROL_CONTENT.fields.course.id}
                     type="button"
-                    className={`${styles.control} ${styles.selectTrigger}${
+                    className={`${inputControlClass} ${styles.selectTrigger}${
                       courseOpen ? ` ${styles.selectOpen}` : ""
                     }`}
                     aria-haspopup="listbox"
@@ -387,19 +390,18 @@ export function EnrolSection() {
                     </ul>
                   ) : null}
                 </div>
-              </div>
+              </Field>
 
-              <div className={styles.field}>
-                <label htmlFor={ENROL_CONTENT.fields.note.id}>
-                  {ENROL_CONTENT.fields.note.label}
-                </label>
-                <textarea
+              <Field
+                label={ENROL_CONTENT.fields.note.label}
+                htmlFor={ENROL_CONTENT.fields.note.id}
+              >
+                <Textarea
                   id={ENROL_CONTENT.fields.note.id}
-                  className={styles.textarea}
                   name="note"
                   rows={4}
                 />
-              </div>
+              </Field>
 
               <div
                 ref={captchaRef}

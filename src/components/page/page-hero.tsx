@@ -3,12 +3,12 @@
  */
 
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
 import { PHOTO } from "@/libs/catalog";
 
 /** One breadcrumb. The last item is the current page. */
-export type Crumb = { label: string; href?: string };
+export type Crumb = BreadcrumbItem;
 
 /**
  * Props for {@link PageHero}.
@@ -56,13 +56,7 @@ export function PageHero({
         className="hbg"
       />
       <div className="in">
-        <ol className="crumbs">
-          {crumbs.map((crumb) => (
-            <li key={crumb.label}>
-              {crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : crumb.label}
-            </li>
-          ))}
-        </ol>
+        <Breadcrumb items={crumbs} />
         <h1 data-hero style={titleStyle}>{title}</h1>
         {sub ? <p className="sub">{sub}</p> : null}
         {extra}
