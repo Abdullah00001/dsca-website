@@ -21,9 +21,9 @@ export type WhyItem = {
  * Why DSCA showcase content (centered hero copy → strip → carousel).
  */
 export const WHY_CONTENT = {
-  eyebrow: "So practical,",
-  title: "it's hands-on",
-  support: "Real machines. Real cafés. Real certification.",
+  eyebrow: "Why DSCA?",
+  title: "World-class Barista Training",
+  support: "With certification, accreditation, and job placement support.",
   cta: { label: "Explore courses", href: "/courses" },
   items: [
     {
