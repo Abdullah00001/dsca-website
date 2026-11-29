@@ -86,7 +86,7 @@ export function CourseView({ course }: CourseViewProps) {
               />
               <span>Photo · {course.n} in session</span>
             </div>
-            <h2 className={styles.display} style={{ fontSize: "clamp(36px, 5vw, 70px)" }}>
+            <h2 className={styles.display}>
               What you <em className="it">learn</em>
             </h2>
             <div className={`${styles.grid} ${styles.g2}`} style={{ gap: 14, margin: "28px 0 64px" }}>
@@ -94,7 +94,7 @@ export function CourseView({ course }: CourseViewProps) {
                 <div key={item} className={styles.learn}>{item}</div>
               ))}
             </div>
-            <h2 className={styles.display} style={{ fontSize: "clamp(36px, 5vw, 70px)", marginBottom: 12 }}>
+            <h2 className={styles.display} style={{ marginBottom: 12 }}>
               The <em className="it">plan</em>
             </h2>
             {course.plan.map(([when, what]) => (

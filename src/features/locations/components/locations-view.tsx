@@ -52,7 +52,7 @@ function CloseBand({ title, body }: { title: string; body: string }) {
   return (
     <section className={`${styles.section} ${styles.band} ${layout.g}`}>
       <div className={`${layout.in} ${styles.closer}`}>
-        <h2 className={styles.display} style={{ fontSize: "clamp(36px, 5.4vw, 84px)", marginBottom: 24 }}>
+        <h2 className={styles.display} style={{ marginBottom: 24 }}>
           {title}
         </h2>
         <p className={styles.sub} style={{ marginTop: 0, maxWidth: 720 }}>
@@ -108,7 +108,6 @@ export function LocationsView({ page, name, slug }: LocationsViewProps) {
     <PagesShell>
       <PageHero
         photo={name ? PHOTO.bar : PHOTO.lounge}
-        titleStyle={{ fontSize: "clamp(40px, 7vw, 112px)" }}
         crumbs={
           slug
             ? [

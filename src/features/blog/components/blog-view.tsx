@@ -138,7 +138,6 @@ export function PostView({ post }: PostViewProps) {
     <PagesShell>
       <PageHero
         photo={PHOTO.staff}
-        titleStyle={{ fontSize: "clamp(40px, 7vw, 112px)" }}
         crumbs={[
           { label: "Home", href: "/" },
           { label: post.id },
@@ -166,7 +165,7 @@ export function PostView({ post }: PostViewProps) {
           </div>
           <div className={`${styles.split} ${styles.splitNarrow}`} style={{ marginTop: 56 }}>
             <article className={styles.prose}>
-              <p style={{ fontSize: 24, lineHeight: 1.6 }}>
+              <p>
                 {post.s} Here is a simple way to think about it, even if you know almost nothing.
               </p>
               <h2>Start with what you already like</h2>

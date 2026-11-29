@@ -97,7 +97,7 @@ export function ContactView() {
                   setSent(true);
                 }}
               >
-                <h2 className={styles.display} style={{ fontSize: "clamp(34px, 4vw, 56px)" }}>
+                <h2 className={styles.display}>
                   Reserve your <em className="it">seat</em>
                 </h2>
                 <Field label="Full Name" htmlFor="f1">

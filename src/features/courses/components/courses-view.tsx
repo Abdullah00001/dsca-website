@@ -57,7 +57,7 @@ export function CoursesView() {
       <section className="sec g dkband dk">
         <div className="in">
           <p className="eyebrow">Compare</p>
-          <h2 style={{ margin: "18px 0 48px", fontSize: "clamp(44px, 7vw, 110px)" }}>
+          <h2 style={{ margin: "18px 0 48px" }}>
             Same academy. <span className="it" style={{ color: "var(--gold)" }}>Different depth.</span>
           </h2>
           <div className="scroll">
@@ -90,7 +90,7 @@ export function CoursesView() {
         <div className="in g2" style={{ alignItems: "start" }}>
           <div>
             <p className="eyebrow">Questions</p>
-            <h2 style={{ marginTop: 18, fontSize: "clamp(40px, 6vw, 92px)" }}>
+            <h2 style={{ marginTop: 18 }}>
               Before you <span className="it">enroll</span>
             </h2>
           </div>
