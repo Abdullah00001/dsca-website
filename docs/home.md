@@ -20,9 +20,9 @@ Wired in `src/features/home/components/home-view.tsx`:
 | 1 | Hero | `HeroSection` | `hero-content.ts` |
 | 2 | Marquee | `HomeMarquee` | `marquee-content.ts` |
 | 3 | ISO | `IsoSection` | `iso-content.ts` |
-| 4 | Next batch | `CountdownSection` | `countdown-content.ts` |
-| 5 | Onboard | `OnboardSection` | `onboard-content.ts` |
-| 6 | Courses | `CoursesSection` | `courses-content.ts` |
+| 4 | Onboard | `OnboardSection` | `onboard-content.ts` |
+| 5 | Courses | `CoursesSection` | `courses-content.ts` |
+| 6 | Next batch | `CountdownSection` | `countdown-content.ts` |
 | 7 | Trainers | `TrainersSection` | `trainers-content.ts` |
 | 8 | Why DSCA | `WhySection` | `why-content.ts` |
 | 9 | Trust | `TrustSection` | `trust-content.ts` |

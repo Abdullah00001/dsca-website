@@ -44,9 +44,9 @@ export function HomeView() {
       <HeroSection />
       <HomeMarquee />
       <IsoSection />
-      <CountdownSection />
       <OnboardSection />
       <CoursesSection />
+      <CountdownSection />
       <TrainersSection />
       <WhySection />
       <TrustSection />
