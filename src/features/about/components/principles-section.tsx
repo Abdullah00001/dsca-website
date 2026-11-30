@@ -145,7 +145,7 @@ export function PrinciplesSection() {
       gsap.set(rocket, {
         transformOrigin: "50% 50%",
         scaleY: 1,
-        opacity: reduce ? 0 : 1,
+        opacity: 0,
       });
 
       if (reduce) {
@@ -165,12 +165,13 @@ export function PrinciplesSection() {
                 autoRotate: ROCKET_ANGLE,
               },
               duration: 1,
+              immediateRender: true,
             },
             0,
           )
           .to(maskPath, { strokeDashoffset: 0, duration: 1 }, 0);
 
-        ScrollTrigger.create({
+        const trigger = ScrollTrigger.create({
           trigger: root,
           start: "top 72px",
           end: () => `+=${Math.round(window.innerHeight * 1.35)}`,
@@ -184,6 +185,12 @@ export function PrinciplesSection() {
             }
           },
         });
+        // A paused .to() stays at the SVG origin until the pin scrolls.
+        // Paint the current path position before the rocket is shown.
+        if (trigger.progress > 0) {
+          timeline.progress(trigger.progress);
+        }
+        gsap.set(rocket, { opacity: 1 });
       }, stage);
     }
 
