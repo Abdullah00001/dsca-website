@@ -20,6 +20,11 @@ export type PageCtaContent = {
     label: string;
     href: string;
   };
+  /** Optional second button beside the primary. */
+  secondary?: {
+    label: string;
+    href: string;
+  };
 };
 
 /**

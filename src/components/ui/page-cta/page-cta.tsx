@@ -225,6 +225,11 @@ export function PageCta({
             <Button href={content.cta.href} size="big">
               {content.cta.label}
             </Button>
+            {content.secondary ? (
+              <Button href={content.secondary.href} variant="ghost" size="big">
+                {content.secondary.label}
+              </Button>
+            ) : null}
           </div>
         </div>
       </section>

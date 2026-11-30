@@ -106,15 +106,19 @@
 }
 
 .action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
   margin-top: 36px;
 }
 
 /* Primary CTA inherits token colors; keep ink readable on the teal band. */
-.action :global(a[data-magnetic="btn"]) {
+.action > :global(a[data-magnetic="btn"]:first-child) {
   color: var(--component-button-primary-text);
 }
 
-.action :global(a[data-magnetic="btn"]:hover) {
+.action > :global(a[data-magnetic="btn"]:first-child:hover) {
   color: var(--semantic-color-on-dark-text);
 }
 

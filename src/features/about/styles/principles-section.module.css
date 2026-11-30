@@ -1,0 +1,92 @@
+/**
+ * Mission principles laid out like the home rocket path: staggered cards
+ * with a dashed route weaving between them.
+ */
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+}
+
+.route {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  margin: 0;
+  padding: 16px 64px;
+  list-style: none;
+}
+
+.card {
+  width: min(78%, 440px);
+  padding: 22px 26px 24px;
+  border-radius: 28px;
+  background: #fbf6ec;
+  color: #073b2b;
+  box-shadow: 0 22px 44px -28px #02180f;
+}
+
+.card:nth-child(odd) {
+  margin-right: auto;
+}
+
+.card:nth-child(even) {
+  margin-left: auto;
+}
+
+.index {
+  display: block;
+  color: #0a7a4b;
+  font: 800 42px / 0.9 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.title {
+  display: block;
+  margin: 8px 0 8px;
+  font: 800 22px / 1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .inner {
+    grid-template-columns: 1fr;
+    gap: clamp(28px, 6vw, 48px);
+  }
+
+  .stack {
+    padding-inline: 16px;
+  }
+
+  .card {
+    width: min(86%, 440px);
+  }
+}
