@@ -246,7 +246,7 @@ export function AboutView() {
             <p className={styles.eyebrow}>FAQ</p>
             <h2 className={styles.display}>Questions students ask <em className="it">before they join</em></h2>
           </div>
-          <FaqList items={FAQ} />
+          <FaqList items={FAQ} tone="dark" />
         </div>
       </section>
       <PageCta content={PAGE_CTA_CAREER} />

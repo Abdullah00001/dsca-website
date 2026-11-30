@@ -369,39 +369,6 @@
   border-color: var(--gold);
   box-shadow: 0 0 0 4px rgba(242, 184, 74, 0.3);
 }
-.dsca-pages .faq details {
-  border-bottom: 1px solid var(--line);
-  padding: 26px 0;
-}
-.dsca-pages .faq summary {
-  cursor: pointer;
-  font: 800 clamp(20px, 2.2vw, 28px)/1.15 var(--font-display);
-  letter-spacing: -0.02em;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  align-items: center;
-  text-transform: none;
-}
-
-.dsca-pages .faq summary::after {
-  content: "+";
-  font-size: 34px;
-  color: var(--gt);
-  transition: transform 0.35s;
-  line-height: 1;
-}
-.dsca-pages .faq details[open] summary::after {
-  transform: rotate(45deg);
-}
-.dsca-pages .faq p {
-  margin: 16px 0 0;
-  color: var(--muted);
-  line-height: 1.7;
-  max-width: 720px;
-  font-size: 17px;
-}
 .dsca-pages .prose {
   font-size: 17px;
   line-height: 1.7;
@@ -1483,10 +1450,6 @@
   background: #073b2b;
   color: #fff;
 }
-.dsca-pages .faq summary::after {
-  color: var(--gt);
-}
-
 .dsca-pages .dkband .it,
 .dsca-pages .h-forest .it,
 .dsca-pages .reco .it {

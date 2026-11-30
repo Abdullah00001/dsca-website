@@ -1,5 +1,5 @@
 /**
- * Inner pages — reference `.ph0`, `.card`, `.faq`, `.gal`, `.prose`.
+ * Inner pages — reference `.ph0`, `.card`, `.gal`, `.prose`.
  */
 
 .hero {
@@ -521,45 +521,6 @@
 .tableLight td {
   border-bottom-color: var(--line, #d4d8c8);
 }
-
-.faq details {
-  padding: 26px 0;
-  border-bottom: 1px solid var(--line, #d4d8c8);
-}
-
-.faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  cursor: pointer;
-  font: 800 clamp(20px, 2.2vw, 28px) / 1.15 var(--font-display);
-  letter-spacing: -0.02em;
-  list-style: none;
-}
-
-.faq summary::-webkit-details-marker { display: none; }
-
-.faq summary::after {
-  content: "+";
-  color: var(--gt, #0a7a4b);
-  font-size: 34px;
-  line-height: 1;
-}
-
-.faq details[open] summary::after { transform: rotate(45deg); }
-
-.faq p {
-  max-width: 720px;
-  margin: 16px 0 0;
-  color: var(--muted);
-  font-size: 17px;
-  line-height: 1.7;
-}
-
-.band .faq summary::after { color: #ffe08a; }
-.band .faq p { color: #eefaf3; }
-.band .faq details { border-bottom-color: rgba(255, 255, 255, 0.28); }
 
 .prose {
   max-width: 760px;
