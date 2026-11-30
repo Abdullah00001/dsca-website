@@ -302,14 +302,17 @@ export function WhySection() {
           copyEl.style.left = "";
           copyEl.style.maxWidth = "";
           copyEl.style.transform = "";
+          resetSettledCta();
         }
         copySealed = false;
         applyCopy(copyT);
       } else if (!copySealed) {
-        applyCopy(1);
         copySealed = true;
         // Keep settled CSS so eyebrow/title/sub/cta/frame gaps stay real.
         copyEl.classList.add(styles.copyFinal);
+        copyEls.forEach((el) => {
+          el.style.transform = "";
+        });
         if (M.vw >= 1024) {
           placeSettledCopy();
         } else {
@@ -317,10 +320,8 @@ export function WhySection() {
           copyEl.style.left = "";
           copyEl.style.maxWidth = "";
           copyEl.style.transform = "";
+          resetSettledCta();
         }
-        copyEls.forEach((el) => {
-          el.style.transform = "";
-        });
       }
       if (time > STRIP_END) {
         hintEl.style.opacity = String(1 - clamp((time - STRIP_END) / 0.35));
@@ -335,9 +336,66 @@ export function WhySection() {
       copyEl.style.padding = "0 5vw";
     }
 
+    /** Pull the settled button back into the left column. */
+    function resetSettledCta() {
+      const cta = ctaRef.current;
+      if (!cta) return;
+      if (cta.parentElement !== copyEl) copyEl.appendChild(cta);
+      cta.style.position = "";
+      cta.style.left = "";
+      cta.style.top = "";
+      cta.style.marginTop = "";
+      cta.style.zIndex = "";
+      cta.style.transform = "";
+    }
+
+    /**
+     * Park the button on the right of the frame, on the same line as the title.
+     * It lives on the stage so the frame cannot cover it.
+     */
+    function placeSettledCta() {
+      const cta = ctaRef.current;
+      const headline = headlineRef.current;
+      if (!cta || M.vw < 1024) {
+        resetSettledCta();
+        return;
+      }
+      if (cta.parentElement !== stageEl) stageEl.appendChild(cta);
+      const stageBox = stageEl.getBoundingClientRect();
+      const frameRight = anchorX() + M.bigW / 2;
+      const btnH = cta.offsetHeight;
+      const btnW = cta.offsetWidth;
+      let left = frameRight + 20;
+      const maxLeft = M.vw - 16 - btnW;
+      if (left > maxLeft) left = Math.max(16, maxLeft);
+      let top = M.cy - btnH / 2;
+      if (headline) {
+        const hb = headline.getBoundingClientRect();
+        top = hb.top - stageBox.top + (hb.height - btnH) / 2;
+      }
+      const minTop = 72;
+      const maxTop = M.vh - btnH - 16;
+      if (top < minTop) top = minTop;
+      if (top > maxTop) top = maxTop;
+      cta.style.position = "absolute";
+      cta.style.marginTop = "0";
+      cta.style.zIndex = "40";
+      cta.style.transform = "none";
+      cta.style.left = `${left}px`;
+      cta.style.top = `${top}px`;
+    }
+
     /** Oryzo settled type: upper-left, just above the thumbnail row. */
     function placeSettledCopy() {
-      if (M.vw < 1024) return;
+      if (M.vw < 1024) {
+        resetSettledCta();
+        return;
+      }
+      const cta = ctaRef.current;
+      if (cta) {
+        cta.style.position = "absolute";
+        cta.style.marginTop = "0";
+      }
       lockDesktopCopyPad();
       copyEl.style.transform = "none";
       copyEl.style.maxWidth = "";
@@ -348,6 +406,7 @@ export function WhySection() {
       const minTop = tight ? 96 : 76;
       // Sit above the peeks without climbing into the floating nav.
       copyEl.style.top = `${Math.max(minTop, thumbTop - copyH - gap)}px`;
+      placeSettledCta();
     }
 
     function measureCopy() {
@@ -356,6 +415,7 @@ export function WhySection() {
         el.style.transform = "";
       });
       copyEl.classList.remove(styles.copyFinal);
+      resetSettledCta();
       copyEl.style.top = "";
       copyEl.style.left = "";
       copyEl.style.maxWidth = "";
@@ -402,6 +462,7 @@ export function WhySection() {
 
       const b = copyEls.map(r);
       copyEl.classList.remove(styles.copyFinal);
+      resetSettledCta();
       copyEl.style.top = "";
       copyEl.style.left = "";
       copyEl.style.maxWidth = "";
@@ -517,7 +578,11 @@ export function WhySection() {
           {WHY_CONTENT.title}
         </h2>
         <p ref={subRef} className={styles.sub}>
-          {WHY_CONTENT.support}
+          {WHY_CONTENT.supportLines.map((line) => (
+            <span key={line} className={styles.subLine}>
+              {line}
+            </span>
+          ))}
         </p>
         <div ref={ctaRef} className={styles.ctaWrap}>
           <Button href={WHY_CONTENT.cta.href}>{WHY_CONTENT.cta.label}</Button>

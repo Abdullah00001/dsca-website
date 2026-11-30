@@ -52,8 +52,7 @@ declare global {
 
 /** Cloudflare always-pass test site key when env is unset. */
 const TURNSTILE_SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ??
-  "1x00000000000000000000AA";
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -76,9 +75,7 @@ export function EnrolSection() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [courseOpen, setCourseOpen] = useState(false);
-  const [course, setCourse] = useState<CourseOption>(
-    ENROL_COURSE_OPTIONS[0]!,
-  );
+  const [course, setCourse] = useState<CourseOption>(ENROL_COURSE_OPTIONS[0]!);
 
   useEffect(() => {
     if (!courseOpen) {

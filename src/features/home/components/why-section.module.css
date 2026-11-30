@@ -99,14 +99,30 @@
   text-shadow: none;
 }
 
+.subLine + .subLine::before {
+  content: " ";
+}
+
 .copyFinal .sub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   font-size: 14px;
   line-height: 1.35;
   margin-top: 10px;
   margin-bottom: 0;
-  max-width: 260px;
+  max-width: none;
   white-space: normal;
   color: #eefaf3;
+}
+
+.copyFinal .subLine {
+  display: block;
+  white-space: nowrap;
+}
+
+.copyFinal .subLine + .subLine::before {
+  content: none;
 }
 
 .copyFinal .ctaWrap {
@@ -210,7 +226,6 @@
     font-size: 14px;
     line-height: 1.35;
     margin-top: 10px;
-    margin-bottom: 0;
     max-width: none;
     white-space: nowrap;
   }

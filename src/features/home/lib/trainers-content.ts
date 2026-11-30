@@ -20,9 +20,9 @@ export type HomeTrainer = {
 /** Static content for the home trainers band. */
 export const TRAINERS_CONTENT = {
   eyebrow: "Meet the trainers",
-  titleBefore: "Learn from Working Coffee Professionals",
+  titleBefore: "We Have The Best Barista Trainers",
   titleAccent: "in Dhaka",
-  lead: "DSCA courses are taught by people who work in coffee, not classroom lecturers. You learn the techniques, shortcuts and standards they use behind the bar every day.",
+  lead: "Every DSCA course is led by people who work with coffee every day, not classroom lecturers. Our trainers bring competition experience, real cafe management backgrounds, and a real love of the craft to each batch.",
   cta: { label: "Meet the team", href: "/trainers" },
   trainers: [
     {
