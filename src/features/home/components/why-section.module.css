@@ -271,16 +271,16 @@
 
 .frameTag {
   position: absolute;
+  left: 16px;
   right: 16px;
   bottom: 16px;
   z-index: 2;
   margin: 0;
-  max-width: calc(100% - 28px);
   padding: 8px 14px;
   border-radius: 999px;
   background: #f2b84a;
   color: #073b2b;
-  font: 700 12px / 1.2 var(--font-body);
+  font: 700 16px / 1.2 var(--font-body);
   letter-spacing: 0.01em;
   text-align: center;
   white-space: nowrap;
