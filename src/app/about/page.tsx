@@ -4,7 +4,7 @@
 
 import type { Metadata } from "next";
 import { AboutView } from "@/features/about";
-import { ABOUT_FAQ } from "@/features/about/lib/about-content";
+import { ABOUT_FAQ_CONTENT } from "@/features/about/lib/faq-content";
 import { SITE_URL, constructMetadata } from "@/libs/seo";
 
 export const metadata: Metadata = constructMetadata({
@@ -17,7 +17,7 @@ export const metadata: Metadata = constructMetadata({
 const faqJsonLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: ABOUT_FAQ.map(([question, answer]) => ({
+  mainEntity: ABOUT_FAQ_CONTENT.items.map(([question, answer]) => ({
     "@type": "Question",
     name: question,
     acceptedAnswer: { "@type": "Answer", text: answer },

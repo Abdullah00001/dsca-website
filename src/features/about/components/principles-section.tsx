@@ -9,9 +9,9 @@ import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import pages from "@/components/page/pages.module.css";
-import { ABOUT_PRINCIPLES } from "@/features/about/lib/about-content";
+import { ABOUT_PRINCIPLES_CONTENT } from "@/features/about/lib/principles-content";
 import layout from "@/styles/layout.module.css";
-import styles from "@/features/about/styles/principles-section.module.css";
+import styles from "@/features/about/components/principles-section.module.css";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
@@ -75,6 +75,9 @@ export function PrinciplesSection() {
      * Rebuilds the zigzag from the current card positions.
      */
     function layout(): void {
+      if (!stage || !svg || !mask || !dashBase || !dashLit || !maskPath || !rocket) {
+        return;
+      }
       const cards = [...stage.querySelectorAll<HTMLElement>(`.${styles.card}`)];
       if (cards.length < 2 || stage.offsetWidth <= 0 || stage.offsetHeight <= 0) {
         return;
@@ -218,13 +221,11 @@ export function PrinciplesSection() {
     >
       <div className={`${layout.in} ${styles.inner}`}>
         <div>
-          <p className={pages.eyebrow}>Mission and principles</p>
+          <p className={pages.eyebrow}>{ABOUT_PRINCIPLES_CONTENT.eyebrow}</p>
           <h2 id="about-principles-title" className={pages.display}>
-            What we <em className="it">stand for</em>
+            {ABOUT_PRINCIPLES_CONTENT.titleLead} <em className="it">{ABOUT_PRINCIPLES_CONTENT.titleAccent}</em>
           </h2>
-          <p className={pages.sub}>
-            To professionalise coffee in Bangladesh by training skilled, confident baristas to an international standard.
-          </p>
+          <p className={pages.sub}>{ABOUT_PRINCIPLES_CONTENT.mission}</p>
         </div>
 
         <div ref={stageRef} className={styles.stage}>
@@ -269,7 +270,7 @@ export function PrinciplesSection() {
           </svg>
 
           <ol className={styles.stack}>
-            {ABOUT_PRINCIPLES.map(([title, body], index) => (
+            {ABOUT_PRINCIPLES_CONTENT.items.map(([title, body], index) => (
               <li key={title} className={styles.card}>
                 <b className={styles.index}>0{index + 1}</b>
                 <strong className={styles.title}>{title}</strong>

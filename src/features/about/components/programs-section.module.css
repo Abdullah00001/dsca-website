@@ -1,0 +1,19 @@
+/**
+ * @fileoverview About programs spacing and the courses link.
+ * @module features/about/components/programs-section.module.css
+ */
+
+.lead {
+  margin-bottom: 48px;
+}
+
+.more {
+  margin-top: 44px;
+}
+
+.textLink {
+  color: var(--gt, #0a7a4b);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

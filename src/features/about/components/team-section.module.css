@@ -1,0 +1,12 @@
+/**
+ * @fileoverview About team spacing.
+ * @module features/about/components/team-section.module.css
+ */
+
+.lead {
+  margin-bottom: 48px;
+}
+
+.more {
+  margin-top: 44px;
+}

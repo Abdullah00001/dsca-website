@@ -1,6 +1,6 @@
 /**
- * Mission principles laid out like the home rocket path: staggered cards
- * with a dashed route weaving between them.
+ * @fileoverview Mission principles laid out like the home rocket path.
+ * @module features/about/components/principles-section.module.css
  */
 
 .inner {

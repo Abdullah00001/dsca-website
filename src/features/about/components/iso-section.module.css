@@ -1,0 +1,31 @@
+/**
+ * @fileoverview About ISO certificate band.
+ * @module features/about/components/iso-section.module.css
+ */
+
+.split {
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 18px 8px;
+}
+
+.badgeCard {
+  width: min(100%, 380px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fbf6ec;
+  box-shadow: 0 40px 80px -30px #000;
+  transform: rotate(2deg);
+}
+
+.certImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

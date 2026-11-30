@@ -1,0 +1,48 @@
+/**
+ * @fileoverview About reasons list.
+ * @module features/about/components/why-section.module.css
+ */
+
+.reasons {
+  display: grid;
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line, #d4d8c8);
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line, #d4d8c8);
+}
+
+.index {
+  color: var(--gt, #0a7a4b);
+  font: 800 28px / 1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.reason h3 {
+  margin: 0;
+  font: 800 clamp(22px, 2vw, 28px) / 1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.reason p {
+  margin: 10px 0 0;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.65;
+  font-weight: 500;
+}
+
+@media (max-width: 800px) {
+  .reason {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
