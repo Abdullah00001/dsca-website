@@ -1,10 +1,11 @@
 /**
- * @fileoverview Chip filter (reference course / blog / gallery chips).
+ * @fileoverview Shared filter row. Pills match the home gallery.
  */
 
 "use client";
 
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
+import { FilterPills } from "./filter-pills";
 
 const FilterContext = createContext("All");
 
@@ -19,29 +20,24 @@ export type FilterBarProps = {
 };
 
 /**
- * Chip row. Descendants use {@link FilterItem} to show or hide.
+ * Gold pill row. Descendants use {@link FilterItem} to show or hide.
  *
  * @param props - Labels and filtered content.
  * @returns Filter controls.
  */
 export function FilterBar({ label, filters, children, style }: FilterBarProps) {
   const [active, setActive] = useState(filters[0] ?? "All");
+  const options = filters.map((filter) => ({ id: filter, label: filter }));
 
   return (
     <FilterContext.Provider value={active}>
-      <div className="chips" role="group" aria-label={label} style={style}>
-        {filters.map((filter) => (
-          <button
-            key={filter}
-            type="button"
-            className="chip"
-            aria-pressed={active === filter}
-            onClick={() => setActive(filter)}
-          >
-            {filter}
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        label={label}
+        options={options}
+        value={active}
+        onChange={setActive}
+        style={style}
+      />
       {children}
     </FilterContext.Provider>
   );
@@ -57,7 +53,8 @@ export type FilterItemProps = {
 };
 
 /**
- * Hides its children when the active chip does not match `value`.
+ * Hides its children when the active pill does not match `value`.
+ * The first pill, `All`, shows every item.
  *
  * @param props - Filter value and content.
  * @returns A wrapper, or the children themselves when `className` is set.

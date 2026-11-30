@@ -5,15 +5,10 @@
 
 "use client";
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+import { FilterPills } from "@/components/page/filter-pills";
 import { Button } from "@/components/ui/button";
 import {
   GALLERY_CONTENT,
@@ -22,35 +17,6 @@ import {
 } from "@/features/home/lib/gallery-content";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/gallery-section.module.css";
-
-/**
- * Slides the gold pill behind the active filter.
- *
- * @param row - Filter row.
- * @param thumb - Sliding highlight.
- * @param animate - Tween when true; snap on the first measure and on resize.
- */
-function placeThumb(
-  row: HTMLDivElement,
-  thumb: HTMLSpanElement,
-  animate: boolean,
-): void {
-  const active = row.querySelector<HTMLButtonElement>("[aria-pressed='true']");
-  if (!active) {
-    return;
-  }
-  const rowBox = row.getBoundingClientRect();
-  const box = active.getBoundingClientRect();
-  gsap.to(thumb, {
-    x: box.left - rowBox.left,
-    y: box.top - rowBox.top,
-    width: box.width,
-    height: box.height,
-    duration: animate ? 0.45 : 0,
-    ease: "power3.out",
-    overwrite: "auto",
-  });
-}
 
 /**
  * One academy photo. The shimmer stays up until the file has loaded,
@@ -111,7 +77,7 @@ function GalleryCard({ item }: { item: GalleryItem }) {
 
 /**
  * Reference “Our Academy” photo grid.
- * Pill filters match the site; GSAP reveals the section and swaps the grid.
+ * Filters use the shared gold pills. GSAP reveals the section and swaps the grid.
  *
  * @returns Academy gallery for the home page.
  */
@@ -119,33 +85,12 @@ export function GallerySection() {
   "use no memo";
 
   const rootRef = useRef<HTMLElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
-  const thumbRef = useRef<HTMLSpanElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
-  const thumbReady = useRef(false);
   const skipEnter = useRef(true);
   const [filter, setFilter] = useState<GalleryFilterId>("all");
   const items = GALLERY_CONTENT.items.filter(
     (item) => filter === "all" || item.filter === filter,
   );
-
-  useLayoutEffect(() => {
-    const row = rowRef.current;
-    const thumb = thumbRef.current;
-    if (!row || !thumb) {
-      return;
-    }
-    placeThumb(row, thumb, thumbReady.current);
-    thumbReady.current = true;
-
-    const onResize = (): void => {
-      placeThumb(row, thumb, false);
-    };
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-    };
-  }, [filter]);
 
   useLayoutEffect(() => {
     const grid = gridRef.current;
@@ -187,7 +132,9 @@ export function GallerySection() {
 
     const copy = root.querySelectorAll<HTMLElement>("[data-gal='copy']");
     const accent = root.querySelector<HTMLElement>(`.${styles.accent}`);
-    const tabs = root.querySelectorAll<HTMLElement>(`.${styles.tab}`);
+    const tabs = root.querySelectorAll<HTMLElement>(
+      "[aria-label='Filter gallery'] button",
+    );
     const cards = root.querySelectorAll<HTMLElement>("[data-gal='card']");
     const cta = root.querySelector<HTMLElement>("[data-gal='cta']");
 
@@ -286,25 +233,20 @@ export function GallerySection() {
   }, []);
 
   /**
-   * Swaps the gallery. The id is read from the button so the pill
-   * updates immediately; the grid then eases in with GSAP.
+   * Swaps the gallery when a shared pill is chosen.
    *
-   * @param event - Click on a filter pill.
+   * @param id - Filter id from the pill row.
    */
-  const choose = (event: MouseEvent<HTMLButtonElement>): void => {
-    const next = event.currentTarget.dataset.filter;
+  const choose = (id: string): void => {
     if (
-      next !== "all" &&
-      next !== "hands-on" &&
-      next !== "events" &&
-      next !== "certificate"
+      id !== "all" &&
+      id !== "hands-on" &&
+      id !== "events" &&
+      id !== "certificate"
     ) {
       return;
     }
-    if (next === filter) {
-      return;
-    }
-    setFilter(next);
+    setFilter(id);
   };
 
   return (
@@ -326,26 +268,13 @@ export function GallerySection() {
             {GALLERY_CONTENT.lead}
           </p>
 
-          <div
-            ref={rowRef}
-            className={styles.row}
-            role="group"
-            aria-label="Filter gallery"
-          >
-            <span ref={thumbRef} className={styles.thumb} aria-hidden="true" />
-            {GALLERY_CONTENT.filters.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={styles.tab}
-                data-filter={item.id}
-                aria-pressed={filter === item.id}
-                onClick={choose}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <FilterPills
+            label="Filter gallery"
+            options={GALLERY_CONTENT.filters}
+            value={filter}
+            onChange={choose}
+            className={styles.filters}
+          />
 
           <ul ref={gridRef} className={styles.grid}>
             {items.map((item) => (

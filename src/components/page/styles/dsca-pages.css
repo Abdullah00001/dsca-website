@@ -299,35 +299,6 @@
   background: var(--mint);
   color: var(--fg);
 }
-.dsca-pages .chips {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.dsca-pages .chip {
-  font: 600 14px var(--font-body);
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 99px;
-  border: 1.5px solid var(--fg);
-  background: transparent;
-  color: var(--fg);
-  cursor: pointer;
-  transition:
-    background 0.25s,
-    color 0.25s,
-    transform 0.25s;
-}
-.dsca-pages .chip:hover {
-  transform: translateY(-2px);
-  background: var(--gold);
-  border-color: var(--ink);
-  color: var(--ink);
-}
-.dsca-pages .chip[aria-pressed="true"] {
-  background: var(--fg);
-  color: var(--bg);
-}
 .dsca-pages .field {
   display: flex;
   flex-direction: column;
@@ -418,10 +389,6 @@
 .dsca-pages .dkband .btn.line i {
   background: #fff;
   color: #06251a;
-}
-.dsca-pages .dkband .chip {
-  color: #fff;
-  border-color: #fff;
 }
 .dsca-pages .scroll {
   overflow-x: auto;
@@ -1210,17 +1177,6 @@
   color: var(--th);
 }
 
-.dsca-pages .chip {
-  transition:
-    background 0.3s,
-    color 0.3s,
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 0.3s;
-}
-.dsca-pages .chip:active {
-  transform: scale(0.94);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .dsca-pages .btn,
   .dsca-pages .btn i {
@@ -1514,25 +1470,6 @@
 }
 .dsca-pages .tmq .card:hover {
   transform: translateY(-6px);
-}
-
-.dsca-pages .chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  white-space: nowrap;
-  text-decoration: none;
-}
-.dsca-pages .dkband .chip {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.55);
-  color: #fff;
-}
-.dsca-pages .dkband .chip:hover {
-  background: #f2b84a;
-  border-color: #f2b84a;
-  color: #073b2b;
 }
 
 .dsca-pages #nl {

@@ -372,29 +372,6 @@
 .tagInk { background: #073b2b; color: #ffe08a; }
 .tagPale { background: #e6f4ec; }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 36px;
-}
-
-.chip {
-  min-height: 44px;
-  padding: 0 20px;
-  border: 1.5px solid var(--fg);
-  border-radius: 99px;
-  background: transparent;
-  color: var(--fg);
-  font: 600 14px var(--font-body);
-  cursor: pointer;
-}
-
-.chip[aria-pressed="true"] {
-  background: var(--fg);
-  color: var(--bg, #f3f9ee);
-}
-
 .learn {
   padding: 22px 24px;
   border-radius: 22px;

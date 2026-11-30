@@ -7,4 +7,5 @@ export * from "./page-hero";
 export * from "./pages-shell";
 export * from "./faq-list";
 export * from "./filter-bar";
+export * from "./filter-pills";
 export * from "./course-card";

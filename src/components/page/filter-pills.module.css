@@ -1,0 +1,67 @@
+/**
+ * @fileoverview Sliding gold filter pills, shared by the home gallery and inner pages.
+ */
+
+.row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  height: 44px;
+  border-radius: 999px;
+  background: #f2b84a;
+  pointer-events: none;
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: 600 13px / 1 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.tab[aria-pressed="true"] {
+  border-color: transparent;
+  color: #073b2b;
+}
+
+.tab:hover {
+  border-color: #f2b84a;
+}
+
+.tab[aria-pressed="true"]:hover {
+  border-color: transparent;
+}
+
+.tab:focus-visible {
+  outline: 2px solid #f2b84a;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}
