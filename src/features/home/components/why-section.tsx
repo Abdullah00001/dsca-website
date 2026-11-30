@@ -176,7 +176,7 @@ export function WhySection() {
     function sizeStage() {
       const { smW, smH, bigW, bigH, cy } = M;
       const focusX = anchorX();
-      const pad = 6;
+      const pad = 0;
       const left = focusX - bigW / 2;
       const top = cy - bigH / 2;
       // Keep the pinned stage flush with the viewport so the next section
@@ -208,7 +208,7 @@ export function WhySection() {
       strip: number,
       t: number,
       exit = 0,
-      zoom = 0,
+      _zoom = 0,
     ) {
       const { smW, bigW, gap, cy } = M;
       const frameLeft = anchorX() - bigW / 2;
@@ -227,8 +227,8 @@ export function WhySection() {
 
       slideImgRefs.current.forEach((img, i) => {
         if (!img) return;
-        const scale = i === n - 1 ? lerp(1, 1.45, zoom) : 1;
-        img.style.transform = `scale(${scale})`;
+        // First and last slides stay filling the frame. They do not scale out of it.
+        img.style.transform = "none";
         if (i === 0) {
           const blur = (1 - intro) * 16;
           img.style.filter = blur > 0.35 ? `blur(${blur.toFixed(2)}px)` : "none";
@@ -248,28 +248,36 @@ export function WhySection() {
 
       const y = cy - M.smH / 2;
       const frameRight = frameLeft + bigW;
-      // Enter from the right edge; once the last image is framed, leave to the left.
+      // Enter from the right edge. The framed first and last slides never
+      // become a side card, so they cannot slide out of the frame.
       const enterShift = (1 - strip) * M.vw * 0.48;
-      const leave = exit * (M.vw + smW + gap);
+      const atStart = t < 0.08;
+      const atEnd = t > n - 1.08 || exit > 0;
       for (let i = 0; i < n; i++) {
         const d = i - t;
         const baseX =
           d < 0
             ? frameLeft - gap - smW + (d + 1) * step
             : frameRight + gap + (d - 1) * step;
-        const x = baseX + enterShift - leave;
+        const x = baseX + enterShift;
         const right = x + smW;
         const visible = Math.min(right, M.vw) - Math.max(x, 0);
         const edgeSliver = visible < smW * 0.22;
         const offLeft = right < 4;
+        const endpoint = i === 0 || i === n - 1;
         // Laptop + desktop match commit 4ea8ae4: left peeks stay on screen.
         // Phone + tablet were already not hiding cards under the stacked copy.
-        const show = strip > 0.02 && !edgeSliver && !offLeft;
+        const show =
+          strip > 0.02 &&
+          !endpoint &&
+          !atStart &&
+          !atEnd &&
+          !edgeSliver &&
+          !offLeft;
         const card = cards[i];
         card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-        card.style.opacity = show ? (strip * (1 - exit)).toFixed(3) : "0";
-        card.style.pointerEvents =
-          show && strip > 0.6 && exit < 0.2 ? "auto" : "none";
+        card.style.opacity = show ? strip.toFixed(3) : "0";
+        card.style.pointerEvents = show && strip > 0.6 ? "auto" : "none";
       }
     }
 
