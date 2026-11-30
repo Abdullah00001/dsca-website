@@ -120,7 +120,8 @@ export function PrinciplesSection() {
         const approachX = landX - outward * radius;
         const dropY = Math.min(startY + radius, cur.t);
         // Side of the card, rounded corner, then straight down onto the next card.
-        d += `${i === 1 ? "M" : "L"} ${xy(startX, startY)} L ${xy(approachX, startY)} Q ${xy(landX, startY)} ${xy(landX, dropY)} L ${xy(landX, cur.t)}`;
+        const fromCenter = i === 1 ? `M ${xy((prev.l + prev.r) / 2, prev.cy)} L ` : "L ";
+        d += `${fromCenter}${xy(startX, startY)} L ${xy(approachX, startY)} Q ${xy(landX, startY)} ${xy(landX, dropY)} L ${xy(landX, cur.t)}`;
         if (i < boxes.length - 1) {
           const exitX = toRight ? cur.l : cur.r;
           d += ` L ${xy(exitX, cur.cy)}`;
