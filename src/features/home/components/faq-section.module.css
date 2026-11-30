@@ -1,0 +1,30 @@
+.section {
+  position: relative;
+  padding-block: clamp(72px, 10vw, 140px);
+  color: var(--fg);
+  background: var(--bg);
+}
+
+.inner {
+  position: relative;
+}
+
+.layout {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+
+.title {
+  margin: 0;
+  color: var(--fg);
+  font: 800 clamp(32px, 4.4vw, 64px) / 0.95 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(220px, 0.72fr) 1.4fr;
+    gap: clamp(32px, 4vw, 64px);
+  }
+}

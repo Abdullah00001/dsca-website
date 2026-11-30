@@ -19,3 +19,4 @@ export * from "./map-content";
 export * from "./video-content";
 export * from "./blog-content";
 export * from "./enrol-content";
+export * from "./faq-content";

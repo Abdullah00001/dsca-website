@@ -17,6 +17,7 @@ import { MapSection } from "@/features/home/components/map-section";
 import { VideoSection } from "@/features/home/components/video-section";
 import { BlogSection } from "@/features/home/components/blog-section";
 import { EnrolSection } from "@/features/home/components/enrol-section";
+import { FaqSection } from "@/features/home/components/faq-section";
 import { OnboardSection } from "@/features/home/components/onboard-section";
 import { ReviewsSection } from "@/features/home/components/reviews-section";
 import { TrainersSection } from "@/features/home/components/trainers-section";
@@ -55,6 +56,7 @@ export function HomeView() {
       <MapSection />
       <VideoSection />
       <BlogSection />
+      <FaqSection />
       <EnrolSection />
       <PageCta content={PAGE_CTA_ENROLL} />
     </div>

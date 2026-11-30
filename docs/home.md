@@ -32,8 +32,9 @@ Wired in `src/features/home/components/home-view.tsx`:
 | 13 | Map | `MapSection` | `map-content.ts` |
 | 14 | Video | `VideoSection` | `video-content.ts` |
 | 15 | Blog | `BlogSection` | `blog-content.ts` |
-| 16 | Enrol | `EnrolSection` | `enrol-content.ts` |
-| 17 | Page CTA | `PageCta` | `@/libs/page-cta` |
+| 16 | FAQ | `FaqSection` | `faq-content.ts` |
+| 17 | Enrol | `EnrolSection` | `enrol-content.ts` |
+| 18 | Page CTA | `PageCta` | `@/libs/page-cta` |
 
 **Not shipped:** reference “Our Commitments / values” band after enrol — intentionally omitted.
 
