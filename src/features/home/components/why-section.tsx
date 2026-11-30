@@ -248,8 +248,8 @@ export function WhySection() {
 
       const y = cy - M.smH / 2;
       const frameRight = frameLeft + bigW;
-      // Middle cards enter from the right. The first image is already in place,
-      // then travels left with the others. The last image never leaves to the left.
+      // The first image is already in the frame. Every later image, including
+      // the last, enters from the right. The last one stays once it is framed.
       const enterShift = (1 - strip) * M.vw * 0.48;
       const leave = exit * (M.vw + smW + gap);
       for (let i = 0; i < n; i++) {
@@ -265,7 +265,7 @@ export function WhySection() {
         const offLeft = right < 4;
         // Laptop + desktop match commit 4ea8ae4: left peeks stay on screen.
         // Phone + tablet were already not hiding cards under the stacked copy.
-        const show = strip > 0.02 && i !== n - 1 && !edgeSliver && !offLeft;
+        const show = strip > 0.02 && !edgeSliver && !offLeft;
         const card = cards[i];
         card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
         card.style.opacity = show ? (strip * (1 - exit)).toFixed(3) : "0";
