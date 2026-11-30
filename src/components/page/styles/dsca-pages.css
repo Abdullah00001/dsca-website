@@ -6,6 +6,7 @@
   --display: var(--font-display);
   --serif: var(--font-serif);
   --body: var(--font-body);
+  cursor: default;
 }
 .dsca-pages img {
   max-width: 100%;

@@ -6,9 +6,9 @@ import type { Metadata } from "next";
 import { CoursesView } from "@/features/courses";
 
 export const metadata: Metadata = {
-  title: "Barista Courses in Dhaka | DSCA",
+  title: "Barista Course in Dhaka | ISO-Certified Training | DSCA",
   description:
-    "Five barista programs in Farmgate, from a 3-day start to a 22-day advanced track. Batches of twelve, professional equipment, and a verifiable DSCA certificate.",
+    "Compare DSCA's ISO 9001:2015-certified barista courses in Dhaka, including espresso, latte art & café ops on real equipment. Small batches, job support. See fees.",
 };
 
 /**

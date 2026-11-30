@@ -4,4 +4,9 @@
  */
 
 export * from "./courses-utils";
+export * from "./hero-content";
+export * from "./catalog-content";
+export * from "./compare-content";
+export * from "./faq-content";
+export * from "./detail-content";
 export * from "@/libs/catalog";
