@@ -472,33 +472,6 @@
   letter-spacing: 0;
 }
 
-.scroll { overflow-x: auto; }
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  color: inherit;
-}
-
-.table th {
-  padding: 14px 12px;
-  border-bottom: 2px solid currentColor;
-  font: 700 12px var(--font-body);
-  letter-spacing: 0.14em;
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.table td {
-  padding: 22px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 17px;
-}
-
-.tableLight td {
-  border-bottom-color: var(--line, #d4d8c8);
-}
-
 .prose {
   max-width: 760px;
   font-size: 17px;

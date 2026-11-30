@@ -6,6 +6,7 @@
 
 import { PageCta } from "@/components/ui/page-cta";
 import { CourseCard } from "@/components/page/course-card";
+import { CourseCompareTable, courseCompareRows } from "@/components/page/course-compare-table";
 import { FaqList } from "@/components/page/faq-list";
 import { FilterBar, FilterItem } from "@/components/page/filter-bar";
 import { PageHero } from "@/components/page/page-hero";
@@ -60,30 +61,7 @@ export function CoursesView() {
           <h2 style={{ margin: "18px 0 48px" }}>
             Same academy. <span className="it" style={{ color: "var(--gold)" }}>Different depth.</span>
           </h2>
-          <div className="scroll">
-            <table className="table" style={{ color: "#fff" }}>
-              <thead>
-                <tr>
-                  <th>Course</th>
-                  <th>Duration</th>
-                  <th>Level</th>
-                  <th>Batch</th>
-                  <th>Fee</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COURSES.map((course) => (
-                  <tr key={course.id}>
-                    <td><b>{course.n}</b></td>
-                    <td>{course.d}</td>
-                    <td>{course.lv}</td>
-                    <td>Max 12</td>
-                    <td>{course.p}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CourseCompareTable rows={courseCompareRows(COURSES)} />
         </div>
       </section>
       <section className="sec g">

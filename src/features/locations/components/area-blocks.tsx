@@ -6,6 +6,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { CourseCompareTable, courseCompareRows } from "@/components/page/course-compare-table";
 import { FaqList } from "@/components/page/faq-list";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
@@ -90,30 +91,7 @@ export function AreaBlocks({ blocks }: AreaBlocksProps) {
       chunks.push(
         <div key={index}>
           <h2 className={styles.h2s}>Barista courses and fees at DSCA</h2>
-          <div className={styles.scroll}>
-            <table className={`${styles.table} ${styles.tableLight}`}>
-              <thead>
-                <tr>
-                  <th>Course</th>
-                  <th>Duration</th>
-                  <th>Fee</th>
-                </tr>
-              </thead>
-              <tbody>
-                {COURSES.map((course) => (
-                  <tr key={course.id}>
-                    <td>
-                      <Link href={`/courses/${course.id}`}>
-                        <b>{course.n}</b>
-                      </Link>
-                    </td>
-                    <td>{course.d}</td>
-                    <td>{course.p}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CourseCompareTable rows={courseCompareRows(COURSES, true)} surface />
         </div>,
       );
     } else if (kind === "faq") {

@@ -9,3 +9,4 @@ export * from "./faq-list";
 export * from "./filter-bar";
 export * from "./filter-pills";
 export * from "./course-card";
+export * from "./course-compare-table";

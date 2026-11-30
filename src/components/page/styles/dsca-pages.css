@@ -361,27 +361,6 @@
 .dsca-pages .prose li {
   margin-bottom: 10px;
 }
-.dsca-pages .table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.dsca-pages .table th {
-  text-align: left;
-  font: 700 12px var(--font-body);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding: 14px 12px;
-  border-bottom: 2px solid var(--fg);
-}
-.dsca-pages .table td {
-  padding: 22px 12px;
-  border-bottom: 1px solid var(--line);
-  font-size: 17px;
-}
-.dsca-pages .table tr:hover td {
-  background: rgba(242, 184, 74, 0.22);
-}
 .dsca-pages .dkband .btn.line {
   color: #fff;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5);
@@ -390,10 +369,6 @@
   background: #fff;
   color: #06251a;
 }
-.dsca-pages .scroll {
-  overflow-x: auto;
-}
-
 .dsca-pages .ph0 {
   padding-top: 150px;
   padding-bottom: clamp(56px, 8vw, 110px);
@@ -1410,13 +1385,6 @@
 .dsca-pages .h-forest .it,
 .dsca-pages .reco .it {
   color: #ffe08a !important;
-}
-.dsca-pages .dkband .table th {
-  color: #e8f8ee;
-  border-bottom-color: rgba(255, 255, 255, 0.7);
-}
-.dsca-pages .dkband .table td {
-  border-bottom-color: rgba(255, 255, 255, 0.25);
 }
 .dsca-pages .row .n,
 .dsca-pages .reco small {
