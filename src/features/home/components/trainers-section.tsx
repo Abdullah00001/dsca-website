@@ -196,11 +196,6 @@ export function TrainersSection() {
               {TRAINERS_CONTENT.titleAccent}
             </span>
           </h2>
-          <div className={styles.cta} data-trainers-animate="cta">
-            <Button href={TRAINERS_CONTENT.cta.href} variant="line">
-              {TRAINERS_CONTENT.cta.label}
-            </Button>
-          </div>
           <p className={styles.lead} data-trainers-animate="copy">
             {TRAINERS_CONTENT.lead}
           </p>
@@ -230,6 +225,12 @@ export function TrainersSection() {
             </div>
           </Link>
         ))}
+      </div>
+
+      <div className={`${styles.cta} ${layout.in}`} data-trainers-animate="cta">
+        <Button href={TRAINERS_CONTENT.cta.href} variant="line">
+          {TRAINERS_CONTENT.cta.label}
+        </Button>
       </div>
     </section>
   );
