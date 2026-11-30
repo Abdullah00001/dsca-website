@@ -7,7 +7,9 @@
  * Questions shown on the home page between the blog and the enrol form.
  */
 export const HOME_FAQ_CONTENT = {
-  title: "Barista Course FAQs",
+  eyebrow: "FAQ",
+  titleBefore: "Barista Course",
+  titleAccent: "FAQs",
   items: [
     [
       "Do I need any experience to join a barista course at DSCA?",

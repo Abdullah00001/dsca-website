@@ -18,11 +18,11 @@ import styles from "@/features/home/components/faq-section.module.css";
  * @returns FAQ landmark.
  */
 export function FaqSection() {
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const title = titleRef.current;
-    if (!title) {
+    const head = headRef.current;
+    if (!head) {
       return;
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -32,7 +32,7 @@ export function FaqSection() {
     let observer: IntersectionObserver | null = null;
     const ctx = gsap.context(() => {
       const tween = gsap.fromTo(
-        title,
+        head,
         { opacity: 0, y: 24 },
         {
           opacity: 1,
@@ -54,8 +54,8 @@ export function FaqSection() {
         },
         { rootMargin: "0px 0px -8% 0px", threshold: 0 },
       );
-      observer.observe(title);
-    }, title);
+      observer.observe(head);
+    }, head);
 
     return () => {
       observer?.disconnect();
@@ -67,9 +67,13 @@ export function FaqSection() {
     <section className={styles.section} aria-labelledby="home-faq-title">
       <div className={`${layout.g} ${layout.in} ${styles.inner}`}>
         <div className={styles.layout}>
-          <h2 id="home-faq-title" ref={titleRef} className={styles.title}>
-            {HOME_FAQ_CONTENT.title}
-          </h2>
+          <div ref={headRef}>
+            <p className={styles.eyebrow}>{HOME_FAQ_CONTENT.eyebrow}</p>
+            <h2 id="home-faq-title" className={styles.title}>
+              {HOME_FAQ_CONTENT.titleBefore}{" "}
+              <em className={styles.accent}>{HOME_FAQ_CONTENT.titleAccent}</em>
+            </h2>
+          </div>
           <FaqList items={HOME_FAQ_CONTENT.items} />
         </div>
       </div>
