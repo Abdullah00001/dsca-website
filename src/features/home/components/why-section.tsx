@@ -114,6 +114,7 @@ export function WhySection() {
   const ctaRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLParagraphElement>(null);
   const dashRef = useRef<HTMLDivElement>(null);
   const reelRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
@@ -129,15 +130,17 @@ export function WhySection() {
     const copy = copyRef.current;
     const track = trackRef.current;
     const frame = frameRef.current;
+    const tag = tagRef.current;
     const dash = dashRef.current;
     const reel = reelRef.current;
     const hint = hintRef.current;
-    if (!stage || !copy || !track || !frame || !dash || !reel || !hint) return;
+    if (!stage || !copy || !track || !frame || !tag || !dash || !reel || !hint) return;
 
     const stageEl: HTMLElement = stage;
     const copyEl: HTMLDivElement = copy;
     const trackEl: HTMLDivElement = track;
     const frameEl: HTMLDivElement = frame;
+    const tagEl: HTMLParagraphElement = tag;
     const dashEl: HTMLDivElement = dash;
     const reelEl: HTMLDivElement = reel;
     const hintEl: HTMLDivElement = hint;
@@ -212,6 +215,11 @@ export function WhySection() {
       const step = smW + gap;
 
       reelEl.style.transform = `translate3d(${(-t * bigW).toFixed(1)}px,0,0)`;
+      const framed = Math.max(0, Math.min(n - 1, Math.round(t)));
+      if (tagEl.dataset.index !== String(framed)) {
+        tagEl.dataset.index = String(framed);
+        tagEl.textContent = SLIDES[framed].tag;
+      }
       frameEl.style.transform = "none";
       dashEl.style.transform = "none";
       trackEl.style.transform = "none";
@@ -365,7 +373,7 @@ export function WhySection() {
       const frameRight = anchorX() + M.bigW / 2;
       const btnH = cta.offsetHeight;
       const btnW = cta.offsetWidth;
-      let left = frameRight + 20;
+      let left = frameRight + 72;
       const maxLeft = M.vw - 16 - btnW;
       if (left > maxLeft) left = Math.max(16, maxLeft);
       let top = M.cy - btnH / 2;
@@ -618,8 +626,8 @@ export function WhySection() {
         ))}
 
         <div ref={dashRef} className={styles.dash} aria-hidden />
-        <div ref={frameRef} className={styles.frame} aria-hidden>
-          <div ref={reelRef} className={styles.reel}>
+        <div ref={frameRef} className={styles.frame}>
+          <div ref={reelRef} className={styles.reel} aria-hidden>
             {SLIDES.map((slide, i) => (
               <div
                 key={slide.id}
@@ -638,6 +646,9 @@ export function WhySection() {
               </div>
             ))}
           </div>
+          <p ref={tagRef} className={styles.frameTag}>
+            {SLIDES[0].tag}
+          </p>
         </div>
       </div>
 
