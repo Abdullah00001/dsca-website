@@ -34,7 +34,6 @@ export function PrinciplesSection() {
   const dashLitRef = useRef<SVGPathElement>(null);
   const maskPathRef = useRef<SVGPathElement>(null);
   const rocketRef = useRef<SVGImageElement>(null);
-  const rocketWrapRef = useRef<SVGGElement>(null);
   const maskElRef = useRef<SVGMaskElement>(null);
   const uid = useId().replace(/:/g, "");
   const maskId = `about-principles-${uid}`;
@@ -47,19 +46,8 @@ export function PrinciplesSection() {
     const dashLit = dashLitRef.current;
     const maskPath = maskPathRef.current;
     const rocket = rocketRef.current;
-    const rocketWrap = rocketWrapRef.current;
     const mask = maskElRef.current;
-    if (
-      !root ||
-      !stage ||
-      !svg ||
-      !dashBase ||
-      !dashLit ||
-      !maskPath ||
-      !rocket ||
-      !rocketWrap ||
-      !mask
-    ) {
+    if (!root || !stage || !svg || !dashBase || !dashLit || !maskPath || !rocket || !mask) {
       return;
     }
 
@@ -136,6 +124,8 @@ export function PrinciplesSection() {
         if (i < boxes.length - 1) {
           const exitX = toRight ? cur.l : cur.r;
           d += ` L ${xy(exitX, cur.cy)}`;
+        } else {
+          d += ` L ${xy(landX, cur.cy)}`;
         }
       }
 
@@ -152,7 +142,7 @@ export function PrinciplesSection() {
       }
       gsap.set(maskPath, { strokeDasharray: total, strokeDashoffset: reduce ? 0 : total });
       gsap.set(rocket, {
-        transformOrigin: "24px 33px",
+        transformOrigin: "50% 50%",
         scaleY: 1,
         opacity: reduce ? 0 : 1,
       });
@@ -165,7 +155,7 @@ export function PrinciplesSection() {
         const timeline = gsap.timeline({ paused: true, defaults: { ease: "none" } });
         timeline
           .to(
-            rocketWrap,
+            rocket,
             {
               motionPath: {
                 path: dashBase,
@@ -187,10 +177,10 @@ export function PrinciplesSection() {
           scrub: 0.45,
           anticipatePin: 1,
           onUpdate: (self) => {
+            timeline.progress(self.progress);
             if (self.direction !== 0) {
               gsap.set(rocket, { scaleY: self.direction > 0 ? 1 : -1 });
             }
-            timeline.progress(self.progress);
           },
         });
       }, stage);
@@ -260,16 +250,14 @@ export function PrinciplesSection() {
               strokeLinecap="round"
               mask={`url(#${maskId})`}
             />
-            <g ref={rocketWrapRef}>
-              <image
-                ref={rocketRef}
-                href={ROCKET_SRC}
-                width="48"
-                height="66"
-                opacity="0"
-                preserveAspectRatio="xMidYMid meet"
-              />
-            </g>
+            <image
+              ref={rocketRef}
+              href={ROCKET_SRC}
+              width="48"
+              height="66"
+              opacity="0"
+              preserveAspectRatio="xMidYMid meet"
+            />
           </svg>
 
           <ol className={styles.stack}>
