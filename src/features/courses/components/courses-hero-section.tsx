@@ -100,7 +100,14 @@ export function CoursesHeroSection() {
             {COURSES_HERO_CONTENT.titleLead} <em className="it">{COURSES_HERO_CONTENT.titleAccent}</em> {COURSES_HERO_CONTENT.titleTail}
           </>
         }
-        sub={COURSES_HERO_CONTENT.sub}
+        sub={
+          <>
+            {COURSES_HERO_CONTENT.lead}
+            <br />
+            <br />
+            {COURSES_HERO_CONTENT.body}
+          </>
+        }
         ticker={COURSES_FILTERS.slice(1)}
       />
     </div>

@@ -9,7 +9,7 @@ import { CoursesCatalogSection } from "@/features/courses/components/courses-cat
 import { CoursesCompareSection } from "@/features/courses/components/courses-compare-section";
 import { CoursesFaqSection } from "@/features/courses/components/courses-faq-section";
 import { CoursesHeroSection } from "@/features/courses/components/courses-hero-section";
-import { PAGE_CTA_POUR } from "@/libs/page-cta";
+import { COURSES_CTA_CONTENT } from "@/features/courses/lib/cta-content";
 
 /**
  * Courses listing: hero, filters, comparison table, FAQ, and closing CTA.
@@ -23,7 +23,7 @@ export function CoursesView() {
       <CoursesCatalogSection />
       <CoursesCompareSection />
       <CoursesFaqSection />
-      <PageCta content={PAGE_CTA_POUR} />
+      <PageCta content={COURSES_CTA_CONTENT} />
     </PagesShell>
   );
 }

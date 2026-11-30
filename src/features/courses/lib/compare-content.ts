@@ -6,6 +6,6 @@
 /** Heading above the fee table. */
 export const COURSES_COMPARE_CONTENT = {
   eyebrow: "Compare",
-  titleLead: "Same academy.",
-  titleAccent: "Different depth.",
+  titleLead: "Types of Barista Courses",
+  titleAccent: "in Dhaka",
 } as const;

@@ -6,12 +6,32 @@
 /** Questions under the comparison table. */
 export const COURSES_FAQ_CONTENT = {
   eyebrow: "Questions",
-  titleLead: "Before you",
-  titleAccent: "enroll",
+  titleLead: "Frequently Asked",
+  titleAccent: "Questions",
   items: [
-    ["Do I need experience?", "No. Our courses start from the basics. If you already work in a café, start at the level that matches your skills."],
-    ["How much does a barista course cost?", "Intermediate ৳4,950, Professional ৳14,000, Starter Pack ৳17,000, Advance Professional ৳21,000 and Food Safety Management ৳5,000."],
-    ["Will I get a certificate?", "Yes. Every course ends with a DSCA completion certificate that can be verified online."],
-    ["Do you help with jobs?", "Yes. Our career team helps graduates connect with café employers across Dhaka through CV guidance and referrals."],
+    [
+      "How much does a barista course cost in Dhaka?",
+      "At DSCA, current course fees range from ৳ 4,950 for the 3-day Intermediate course to ৳ 21,000 for the 22-day Advanced Professional program. See the full price list on our Courses page.",
+    ],
+    [
+      "How long does a barista course take?",
+      "DSCA's programs range from 3 days (Intermediate) to 22 days (Advanced Professional), so you can choose a duration that fits your schedule and career goals.",
+    ],
+    [
+      "Do I need experience to join a barista course at DSCA?",
+      "No. The Barista Intermediate course is designed for complete beginners, with no prior café experience required.",
+    ],
+    [
+      "Is DSCA's barista course certified?",
+      "Yes. DSCA is an ISO 9001:2015-certified training institute, and every graduate receives a DSCA completion certificate.",
+    ],
+    [
+      "Does DSCA help with job placement after the course?",
+      "Yes. DSCA provides job placement assistance for graduates, including CV guidance and referrals within our café network.",
+    ],
+    [
+      "Where is DSCA located?",
+      "DSCA is located at House 34/A, Indira Road, Farmgate, Dhaka-1215, Bangladesh — easily accessible from across the city.",
+    ],
   ],
 } as const;
