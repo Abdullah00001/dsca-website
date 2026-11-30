@@ -9,19 +9,18 @@
 }
 
 .scroll {
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
-  container-type: inline-size;
+  overscroll-behavior-x: contain;
 }
 
 .table {
   width: 100%;
-  table-layout: fixed;
+  min-width: max-content;
   border-collapse: collapse;
   color: #fff;
 }
-
-.table th:first-child { width: 36%; }
-.table th:last-child { width: 16%; }
 
 .table th {
   padding: 14px 12px;
@@ -57,21 +56,4 @@
 .name a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-@container (max-width: 720px) {
-  .table th:first-child { width: 30%; }
-  .table th:last-child { width: 22%; }
-
-  .table th {
-    padding: 12px 6px;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-  }
-
-  .table td {
-    padding: 14px 6px;
-    font-size: 14px;
-    white-space: normal;
-  }
 }

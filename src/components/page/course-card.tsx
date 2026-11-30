@@ -11,6 +11,8 @@ import { COURSE_IMAGE } from "@/libs/catalog";
  */
 export type CourseCardProps = {
   course: CatalogCourse;
+  /** Match the height of the other cards in the row. */
+  fill?: boolean;
 };
 
 /**
@@ -19,9 +21,10 @@ export type CourseCardProps = {
  * @param props - Course record.
  * @returns Card link.
  */
-export function CourseCard({ course }: CourseCardProps) {
+export function CourseCard({ course, fill = false }: CourseCardProps) {
   return (
     <Card
+      fill={fill}
       href={`/courses/${course.id}`}
       imageSrc={COURSE_IMAGE[course.id] ?? "/assets/courses/bar.jpg"}
       imageAlt=""

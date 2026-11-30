@@ -35,6 +35,8 @@ export type CardProps = {
   excerpt?: ReactNode;
   /** Extra block under the excerpt, such as a fee or topic chips. */
   footer?: ReactNode;
+  /** Stretch to the grid cell and pin the footer to the bottom. */
+  fill?: boolean;
   /** Optional class name on the root. */
   className?: string;
   /** Optional id on the root. */
@@ -62,10 +64,11 @@ export function Card({
   title,
   excerpt,
   footer,
+  fill = false,
   className,
   ...rest
 }: CardProps) {
-  const classNames = [styles.card, className].filter(Boolean).join(" ");
+  const classNames = [styles.card, fill ? styles.fill : "", className].filter(Boolean).join(" ");
   const body =
     title || excerpt || footer ? (
       <div className={styles.body}>
