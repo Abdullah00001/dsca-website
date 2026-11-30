@@ -238,7 +238,11 @@ export function ReviewsSection() {
           <a href={REVIEWS_CONTENT.href} target="_blank" rel="noopener noreferrer">
             {REVIEWS_CONTENT.readAll} →
           </a>
-          <a href={REVIEWS_CONTENT.href} target="_blank" rel="noopener noreferrer">
+          <a
+            href={REVIEWS_CONTENT.writeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {REVIEWS_CONTENT.write} →
           </a>
         </div>

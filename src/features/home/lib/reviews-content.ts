@@ -13,9 +13,15 @@ export type ReviewItem = {
   quote: string;
 };
 
-/** Maps listing used for “read” and “write” review links. */
+/** Maps listing used for “read on Google” links. */
 export const GOOGLE_REVIEWS_URL =
   "https://www.google.com/maps/search/?api=1&query=Dhaka+Specialty+Coffee+Academy+Farmgate";
+
+/** Google Place ID for Dhaka Specialty Coffee Academy, Indira Road. */
+export const GOOGLE_PLACE_ID = "ChIJ0eBxtTP2WaERxxtiE2ibKlI";
+
+/** Opens Google’s “write a review” screen for that listing. */
+export const GOOGLE_WRITE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`;
 
 /**
  * “What Our Barista Students Say About DSCA” copy.
@@ -28,6 +34,7 @@ export const REVIEWS_CONTENT = {
   readAll: "Read all 99 reviews on Google",
   write: "Write a review",
   href: GOOGLE_REVIEWS_URL,
+  writeHref: GOOGLE_WRITE_REVIEW_URL,
   items: [
     {
       id: "sudipta",
