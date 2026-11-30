@@ -35,20 +35,21 @@ export type CourseCompareTableProps = {
  * Maps catalog courses into comparison rows.
  *
  * @param courses - Catalog records.
- * @param linked - Link each name to its course page.
+ * @param linked - `true` links every name. A slug list links only those courses.
  * @returns Rows for {@link CourseCompareTable}.
  */
 export function courseCompareRows(
   courses: readonly CatalogCourse[],
-  linked = false,
+  linked: boolean | readonly string[] = false,
 ): CourseCompareRow[] {
+  const allowed = Array.isArray(linked) ? new Set(linked) : null;
   return courses.map((course) => ({
     id: course.id,
     name: course.n,
     duration: course.d,
     level: course.lv,
     fee: course.p,
-    href: linked ? `/courses/${course.id}` : undefined,
+    href: linked === true || allowed?.has(course.id) ? `/courses/${course.id}` : undefined,
   }));
 }
 

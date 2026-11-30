@@ -12,6 +12,7 @@ import { PageHero } from "@/components/page/page-hero";
 import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
 import { ADDRESS, COURSE_IMAGE, COURSES, HOURS, PAL, PHOTO, TEL, TRAINER_IMAGE, TRAINERS, WHATSAPP } from "../lib";
+import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import layout from "@/styles/layout.module.css";
 
 const WHY = [
@@ -221,10 +222,11 @@ export function AboutView() {
           <div className={`${styles.grid} ${styles.g3}`}>
             {PROGRAMS.map(([title, body, slug]) => {
               const course = COURSES.find((item) => item.id === slug);
+              const href = listCourseDetailSlugs().includes(slug) ? `/courses/${slug}` : undefined;
               return (
                 <Card
                   key={slug}
-                  href={`/courses/${slug}`}
+                  href={href}
                   imageSrc={COURSE_IMAGE[slug] ?? PHOTO.bar}
                   imageAlt=""
                   imageSizes="(max-width: 900px) 100vw, 33vw"

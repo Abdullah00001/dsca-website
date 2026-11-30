@@ -49,7 +49,7 @@ export const COURSES_CONTENT = {
       level: "Professional",
       bestFor: "Job seekers who want café-ready skills",
       image: "/assets/courses/bar.jpg",
-      href: "/courses/professional",
+      href: "/courses",
     },
     {
       id: "starter",
@@ -59,7 +59,7 @@ export const COURSES_CONTENT = {
       level: "Best value",
       bestFor: "Learners who want Intermediate + Professional without a gap",
       image: "/assets/courses/staff.jpg",
-      href: "/courses/starter",
+      href: "/courses",
     },
     {
       id: "advance",
@@ -69,7 +69,7 @@ export const COURSES_CONTENT = {
       level: "Flagship",
       bestFor: "Future head baristas and café operators",
       image: "/assets/courses/lounge.jpg",
-      href: "/courses/advance",
+      href: "/courses",
     },
     {
       id: "food",
@@ -79,7 +79,7 @@ export const COURSES_CONTENT = {
       level: "Add-on",
       bestFor: "Anyone who handles food and drink in a café",
       image: "/assets/courses/hall.jpg",
-      href: "/courses/food",
+      href: "/courses",
     },
   ] as const satisfies readonly HomeCourse[],
 } as const;

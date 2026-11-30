@@ -17,6 +17,7 @@ import {
   TRAINERS,
   type CatalogTrainer,
 } from "../lib";
+import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import layout from "@/styles/layout.module.css";
 
 /**
@@ -83,14 +84,26 @@ export function TrainerView({ trainer }: TrainerViewProps) {
           </div>
           <aside className={`${styles.aside} ${styles.panel}`}>
             <p className={styles.eyebrow}>Courses</p>
-            {COURSES.slice(0, 4).map((course) => (
-              <Link key={course.id} className={styles.courseLink} href={`/courses/${course.id}`}>
-                {course.n}
-                <small>
-                  {course.d} · {course.p}
-                </small>
-              </Link>
-            ))}
+            {COURSES.slice(0, 4).map((course) => {
+              const href = listCourseDetailSlugs().includes(course.id) ? `/courses/${course.id}` : undefined;
+              const body = (
+                <>
+                  {course.n}
+                  <small>
+                    {course.d} · {course.p}
+                  </small>
+                </>
+              );
+              return href ? (
+                <Link key={course.id} className={styles.courseLink} href={href}>
+                  {body}
+                </Link>
+              ) : (
+                <span key={course.id} className={styles.courseLink}>
+                  {body}
+                </span>
+              );
+            })}
           </aside>
         </div>
       </section>

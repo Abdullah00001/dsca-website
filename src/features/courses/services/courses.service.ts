@@ -3,7 +3,33 @@
  * @module features/courses/services
  */
 
-import type { CoursesItem } from "../types";
+import { INTERMEDIATE_COURSE_DETAIL } from "@/features/courses/lib/details/intermediate";
+import type { CourseDetail, CoursesItem } from "../types";
+
+/**
+ * Local course documents. Replace this map with the course API response;
+ * each record already matches {@link CourseDetail}.
+ */
+const COURSE_DETAILS: readonly CourseDetail[] = [INTERMEDIATE_COURSE_DETAIL];
+
+/**
+ * Detail document for one course, or null when that page is not published.
+ *
+ * @param slug - Course route slug.
+ * @returns The document, or null.
+ */
+export function getCourseDetail(slug: string): CourseDetail | null {
+  return COURSE_DETAILS.find((detail) => detail.slug === slug) ?? null;
+}
+
+/**
+ * Slugs that currently have a detail page.
+ *
+ * @returns Published detail slugs.
+ */
+export function listCourseDetailSlugs(): string[] {
+  return COURSE_DETAILS.map((detail) => detail.slug);
+}
 
 /**
  * Fetches Courses data items with simulated latency.

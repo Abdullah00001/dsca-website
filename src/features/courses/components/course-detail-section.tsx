@@ -16,6 +16,12 @@ import layout from "@/styles/layout.module.css";
  */
 export type CourseDetailSectionProps = {
   course: CatalogCourse;
+  /** Questions for this course. Defaults to the shared list. */
+  faq?: readonly (readonly [string, string])[];
+  /** Batch row in the fee card. */
+  batchValue?: string;
+  /** Next-batch row in the fee card. */
+  nextValue?: string;
 };
 
 /**
@@ -24,7 +30,7 @@ export type CourseDetailSectionProps = {
  * @param props - Course record.
  * @returns Detail section.
  */
-export function CourseDetailSection({ course }: CourseDetailSectionProps) {
+export function CourseDetailSection({ course, faq, batchValue, nextValue }: CourseDetailSectionProps) {
   const copy = COURSE_DETAIL_CONTENT;
 
   return (
@@ -58,10 +64,10 @@ export function CourseDetailSection({ course }: CourseDetailSectionProps) {
             </div>
           ))}
           <div style={{ marginTop: 64 }}>
-            <FaqList items={copy.faq} />
+            <FaqList items={faq ?? copy.faq} />
           </div>
         </div>
-        <CourseFeeCard course={course} />
+        <CourseFeeCard course={course} batchValue={batchValue} nextValue={nextValue} />
       </div>
     </section>
   );

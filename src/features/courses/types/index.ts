@@ -4,3 +4,4 @@
  */
 
 export * from "./courses.types";
+export * from "./course-detail";

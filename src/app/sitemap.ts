@@ -4,7 +4,8 @@
  */
 
 import type { MetadataRoute } from "next";
-import { AREA_LIST, COURSES, POSTS, TRAINERS } from "@/libs/catalog";
+import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
+import { AREA_LIST, POSTS, TRAINERS } from "@/libs/catalog";
 import { SITE_URL } from "@/libs/seo";
 
 /**
@@ -25,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/contact",
     "/privacy",
     "/terms",
-    ...COURSES.map((course) => `/courses/${course.id}`),
+    ...listCourseDetailSlugs().map((slug) => `/courses/${slug}`),
     ...TRAINERS.map((trainer) => `/trainers/${trainer.id}`),
     ...POSTS.map((post) => `/blog/${post.id}`),
     ...AREA_LIST.map((area) => `/locations/${area[0]}`),

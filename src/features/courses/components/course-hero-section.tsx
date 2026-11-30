@@ -14,6 +14,10 @@ import type { CatalogCourse } from "@/features/courses/lib";
  */
 export type CourseHeroSectionProps = {
   course: CatalogCourse;
+  /** Headline when it differs from the catalog name. */
+  title?: string;
+  /** Third tag. Defaults to the shared batch label. */
+  maxStudents?: string;
 };
 
 /**
@@ -40,21 +44,22 @@ function accentLast(name: string): ReactNode {
  * @param props - Course record.
  * @returns Hero landmark.
  */
-export function CourseHeroSection({ course }: CourseHeroSectionProps) {
+export function CourseHeroSection({ course, title, maxStudents }: CourseHeroSectionProps) {
   return (
     <PageHero
       crumbs={[
         { label: "Home", href: "/" },
+        { label: "Courses", href: "/courses" },
         { label: course.id },
       ]}
-      title={accentLast(course.n)}
+      title={accentLast(title ?? course.n)}
       sub={course.t}
       extra={
         <>
           <div className={styles.tags}>
             <span className={styles.tag}>{course.d}</span>
             <span className={styles.tag}>{course.lv}</span>
-            <span className={styles.tag}>{COURSE_DETAIL_CONTENT.maxStudents}</span>
+            <span className={styles.tag}>{maxStudents ?? COURSE_DETAIL_CONTENT.maxStudents}</span>
           </div>
           <p className={styles.best}>{COURSE_DETAIL_CONTENT.bestPrefix} {course.best}</p>
         </>

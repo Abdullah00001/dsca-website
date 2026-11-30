@@ -5,19 +5,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CourseView } from "@/features/courses";
-import { COURSES, findById } from "@/libs/catalog";
+import { getCourseDetail, listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 
 /**
- * Prebuilds one page per course.
+ * Prebuilds one page per published course document.
  *
  * @returns Static params.
  */
 export function generateStaticParams() {
-  return COURSES.map((course) => ({ slug: course.id }));
+  return listCourseDetailSlugs().map((slug) => ({ slug }));
 }
 
 /**
- * Course metadata.
+ * Course metadata from the same document the page renders.
  *
  * @param props - Route params.
  * @returns Metadata.
@@ -28,11 +28,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const course = findById(COURSES, slug);
-  if (!course) return {};
+  const detail = getCourseDetail(slug);
+  if (!detail) return {};
   return {
-    title: `${course.n} | DSCA Dhaka`,
-    description: course.t,
+    title: detail.meta.title,
+    description: detail.meta.description,
   };
 }
 
@@ -40,7 +40,7 @@ export async function generateMetadata({
  * Course detail page.
  *
  * @param props - Route params.
- * @returns Course view.
+ * @returns Course view, or a not-found page when no document exists.
  */
 export default async function CoursePage({
   params,
@@ -48,7 +48,7 @@ export default async function CoursePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const course = findById(COURSES, slug);
-  if (!course) notFound();
-  return <CourseView course={course} />;
+  const detail = getCourseDetail(slug);
+  if (!detail) notFound();
+  return <CourseView detail={detail} />;
 }

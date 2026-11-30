@@ -7,6 +7,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { CourseCompareTable, courseCompareRows } from "@/components/page/course-compare-table";
+import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import { FaqList } from "@/components/page/faq-list";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
@@ -91,7 +92,7 @@ export function AreaBlocks({ blocks }: AreaBlocksProps) {
       chunks.push(
         <div key={index}>
           <h2 className={styles.h2s}>Barista courses and fees at DSCA</h2>
-          <CourseCompareTable rows={courseCompareRows(COURSES, true)} surface />
+          <CourseCompareTable rows={courseCompareRows(COURSES, listCourseDetailSlugs())} surface />
         </div>,
       );
     } else if (kind === "faq") {

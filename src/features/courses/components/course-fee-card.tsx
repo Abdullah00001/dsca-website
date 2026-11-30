@@ -13,6 +13,10 @@ import type { CatalogCourse } from "@/features/courses/lib";
  */
 export type CourseFeeCardProps = {
   course: CatalogCourse;
+  /** Batch row value. Defaults to the shared label. */
+  batchValue?: string;
+  /** Next-batch row value. Defaults to the shared label. */
+  nextValue?: string;
 };
 
 /**
@@ -21,12 +25,12 @@ export type CourseFeeCardProps = {
  * @param props - Course record.
  * @returns Fee aside.
  */
-export function CourseFeeCard({ course }: CourseFeeCardProps) {
+export function CourseFeeCard({ course, batchValue, nextValue }: CourseFeeCardProps) {
   const rows = COURSE_DETAIL_CONTENT.feeRows;
   const facts = [
     [rows.duration, course.d],
-    [rows.batch, rows.batchValue],
-    [rows.next, rows.nextValue],
+    [rows.batch, batchValue ?? rows.batchValue],
+    [rows.next, nextValue ?? rows.nextValue],
     [rows.certificate, rows.certificateValue],
   ] as const;
 
