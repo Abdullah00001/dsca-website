@@ -4,13 +4,17 @@
  */
 
 import { INTERMEDIATE_COURSE_DETAIL } from "@/features/courses/lib/details/intermediate";
+import { PROFESSIONAL_COURSE_DETAIL } from "@/features/courses/lib/details/professional";
 import type { CourseDetail, CoursesItem } from "../types";
 
 /**
  * Local course documents. Replace this map with the course API response;
  * each record already matches {@link CourseDetail}.
  */
-const COURSE_DETAILS: readonly CourseDetail[] = [INTERMEDIATE_COURSE_DETAIL];
+const COURSE_DETAILS: readonly CourseDetail[] = [
+  INTERMEDIATE_COURSE_DETAIL,
+  PROFESSIONAL_COURSE_DETAIL,
+];
 
 /**
  * Detail document for one course, or null when that page is not published.

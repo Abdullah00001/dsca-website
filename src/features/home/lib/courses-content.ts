@@ -49,7 +49,7 @@ export const COURSES_CONTENT = {
       level: "Professional",
       bestFor: "Job seekers who want café-ready skills",
       image: "/assets/courses/bar.jpg",
-      href: "/courses",
+      href: "/courses/professional",
     },
     {
       id: "starter",
