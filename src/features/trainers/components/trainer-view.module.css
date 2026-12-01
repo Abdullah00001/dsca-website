@@ -68,7 +68,131 @@
 
 .story {
   display: grid;
-  gap: 32px;
+  gap: 36px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 26px;
+  border-radius: 26px;
+  box-shadow: 0 22px 44px -28px rgba(6, 37, 26, 0.35);
+}
+
+.statValue {
+  display: block;
+  font: 800 clamp(28px, 2.8vw, 42px) / 0.95 var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.statLabel {
+  display: block;
+  font: 600 15px / 1.4 var(--font-body);
+  opacity: 0.9;
+}
+
+.subBlock {
+  display: grid;
+  gap: 18px;
+}
+
+.subTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.subLead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.teachList {
+  display: grid;
+  gap: 14px;
+}
+
+.teachCard {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--card, #fff);
+  box-shadow: 0 18px 40px -28px rgba(6, 37, 26, 0.42);
+}
+
+.teachNum {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #f2b84a;
+  color: #073b2b;
+  font: 800 13px / 1 var(--font-body);
+  letter-spacing: 0.08em;
+}
+
+.teachCard h3 {
+  margin: 0;
+  font: 800 20px / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.teachCard p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.audienceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.audienceCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px;
+  border-radius: 26px;
+  box-shadow: 0 22px 44px -28px rgba(6, 37, 26, 0.35);
+}
+
+.audienceNum {
+  font: 800 42px / 0.85 var(--font-display);
+  letter-spacing: -0.04em;
+  opacity: 0.9;
+}
+
+.audienceCard p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 700;
 }
 
 .quoteCard {
@@ -280,6 +404,14 @@
 
   .faqHead {
     position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .statsGrid,
+  .audienceGrid,
+  .teachCard {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

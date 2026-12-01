@@ -28,6 +28,9 @@ import {
 /** Props for {@link TrainerView}. */
 export type TrainerViewProps = { trainer: CatalogTrainer };
 
+const STAT_TONES = [pages.mint, pages.gold, pages.forest, pages.ink] as const;
+const AUDIENCE_TONES = [pages.gold, pages.mint] as const;
+
 /**
  * Emphasizes a target substring (or the last word) with `<em className="it">`.
  */
@@ -54,7 +57,7 @@ function emphasize(text: string, target?: string) {
 }
 
 /**
- * Trainer profile: bottom-docked portrait hero, story/quote split with sticky
+ * Trainer profile: bottom-docked portrait hero, story/stats/quote split with sticky
  * visit or courses sidebar, FAQ, and related trainers.
  *
  * @param props - Trainer record.
@@ -78,6 +81,8 @@ export function TrainerView({ trainer }: TrainerViewProps) {
   const heroTitle = detail
     ? emphasize(detail.hero.title, detail.hero.accent)
     : emphasize(trainer.n);
+
+  const storyMedia = detail?.quote?.image ?? detail?.media;
 
   return (
     <PagesShell>
@@ -152,34 +157,89 @@ export function TrainerView({ trainer }: TrainerViewProps) {
                 ))}
               </div>
 
-              <blockquote className={styles.quoteCard}>
-                <div className={styles.quoteBody}>
-                  {detail.quote.paragraphs.map((line) => (
-                    <p key={line}>{line}</p>
+              {detail.stats?.length ? (
+                <div className={styles.statsGrid}>
+                  {detail.stats.map((stat, index) => (
+                    <div
+                      key={stat.label}
+                      className={`${styles.statCard} ${STAT_TONES[index % STAT_TONES.length]}`}
+                    >
+                      <b className={styles.statValue}>{stat.value}</b>
+                      <span className={styles.statLabel}>{stat.label}</span>
+                    </div>
                   ))}
                 </div>
-                <footer className={styles.quoteFoot}>
-                  <b>{detail.quote.author}</b>
-                  <span>{detail.quote.role}</span>
-                </footer>
-              </blockquote>
+              ) : null}
 
-              <figure className={styles.mediaFigure}>
-                <div className={styles.mediaWrap}>
-                  <Image
-                    src={detail.quote.image.src}
-                    alt={detail.quote.image.alt}
-                    fill
-                    sizes="(max-width: 900px) 100vw, 60vw"
-                    className={styles.mediaImg}
-                  />
+              {detail.teaches ? (
+                <div className={styles.subBlock}>
+                  <h2 className={styles.subTitle}>{detail.teaches.title}</h2>
+                  <div className={styles.teachList}>
+                    {detail.teaches.items.map((item, index) => (
+                      <div key={item.title} className={styles.teachCard}>
+                        <span className={styles.teachNum}>0{index + 1}</span>
+                        <div>
+                          <h3>{item.title}</h3>
+                          <p>{item.body}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                {detail.quote.image.caption ? (
-                  <figcaption className={styles.mediaCaption}>
-                    {detail.quote.image.caption}
-                  </figcaption>
-                ) : null}
-              </figure>
+              ) : null}
+
+              {detail.audience ? (
+                <div className={styles.subBlock}>
+                  <h2 className={styles.subTitle}>{detail.audience.title}</h2>
+                  {detail.audience.lead ? (
+                    <p className={styles.subLead}>{detail.audience.lead}</p>
+                  ) : null}
+                  <div className={styles.audienceGrid}>
+                    {detail.audience.items.map((item, index) => (
+                      <div
+                        key={item}
+                        className={`${styles.audienceCard} ${AUDIENCE_TONES[index % AUDIENCE_TONES.length]}`}
+                      >
+                        <span className={styles.audienceNum}>0{index + 1}</span>
+                        <p>{item}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {detail.quote ? (
+                <blockquote className={styles.quoteCard}>
+                  <div className={styles.quoteBody}>
+                    {detail.quote.paragraphs.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </div>
+                  <footer className={styles.quoteFoot}>
+                    <b>{detail.quote.author}</b>
+                    <span>{detail.quote.role}</span>
+                  </footer>
+                </blockquote>
+              ) : null}
+
+              {storyMedia ? (
+                <figure className={styles.mediaFigure}>
+                  <div className={styles.mediaWrap}>
+                    <Image
+                      src={storyMedia.src}
+                      alt={storyMedia.alt}
+                      fill
+                      sizes="(max-width: 900px) 100vw, 60vw"
+                      className={styles.mediaImg}
+                    />
+                  </div>
+                  {storyMedia.caption ? (
+                    <figcaption className={styles.mediaCaption}>
+                      {storyMedia.caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ) : null}
             </div>
           ) : (
             <div className={pages.prose}>

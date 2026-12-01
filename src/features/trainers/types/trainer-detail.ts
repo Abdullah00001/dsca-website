@@ -15,6 +15,25 @@ export type TrainerDetailCrumb = {
   href?: string;
 };
 
+/** Highlight stat card shown under a trainer's intro. */
+export type TrainerStatItem = {
+  value: string;
+  label: string;
+};
+
+/** Teaching focus item shown in the profile body. */
+export type TrainerTeachItem = {
+  title: string;
+  body: string;
+};
+
+/** Media figure block (photo or video preview) inside a trainer story. */
+export type TrainerMedia = {
+  src: string;
+  alt: string;
+  caption?: string;
+};
+
 /** Rich trainer profile copy + schema metadata. */
 export type TrainerDetail = {
   slug: string;
@@ -33,7 +52,7 @@ export type TrainerDetail = {
   };
   intro: {
     title: string;
-    /** Paragraphs rendered before the quote. Supports inline links via parts. */
+    /** Paragraphs rendered before the quote/stats. Supports inline links via parts. */
     parts: ReadonlyArray<
       ReadonlyArray<{
         text: string;
@@ -41,16 +60,23 @@ export type TrainerDetail = {
       }>
     >;
   };
-  quote: {
+  stats?: readonly TrainerStatItem[];
+  teaches?: {
+    title: string;
+    items: readonly TrainerTeachItem[];
+  };
+  audience?: {
+    title: string;
+    lead?: string;
+    items: readonly string[];
+  };
+  quote?: {
     paragraphs: readonly string[];
     author: string;
     role: string;
-    image: {
-      src: string;
-      alt: string;
-      caption?: string;
-    };
+    image: TrainerMedia;
   };
+  media?: TrainerMedia;
   visit: {
     title: string;
     body: string;
@@ -80,4 +106,3 @@ export type TrainerDetail = {
     sameAs?: readonly string[];
   };
 };
-

@@ -3,10 +3,14 @@
  * @module features/trainers/services
  */
 
+import { MEHEDY_HASAN_DETAIL } from "@/features/trainers/lib/details/mehedy-hasan";
 import { ZOBAYER_HOSEN_DETAIL } from "@/features/trainers/lib/details/zobayer-hosen";
 import type { TrainerDetail, TrainersItem } from "../types";
 
-const TRAINER_DETAILS: readonly TrainerDetail[] = [ZOBAYER_HOSEN_DETAIL];
+const TRAINER_DETAILS: readonly TrainerDetail[] = [
+  ZOBAYER_HOSEN_DETAIL,
+  MEHEDY_HASAN_DETAIL,
+];
 
 /**
  * Rich profile document for a trainer slug, or null when using the catalog fallback.
