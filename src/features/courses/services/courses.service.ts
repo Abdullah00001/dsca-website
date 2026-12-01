@@ -5,6 +5,7 @@
 
 import { INTERMEDIATE_COURSE_DETAIL } from "@/features/courses/lib/details/intermediate";
 import { PROFESSIONAL_COURSE_DETAIL } from "@/features/courses/lib/details/professional";
+import { STARTER_COURSE_DETAIL } from "@/features/courses/lib/details/starter";
 import type { CourseDetail, CoursesItem } from "../types";
 
 /**
@@ -14,6 +15,7 @@ import type { CourseDetail, CoursesItem } from "../types";
 const COURSE_DETAILS: readonly CourseDetail[] = [
   INTERMEDIATE_COURSE_DETAIL,
   PROFESSIONAL_COURSE_DETAIL,
+  STARTER_COURSE_DETAIL,
 ];
 
 /**

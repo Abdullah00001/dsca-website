@@ -59,7 +59,7 @@ export const COURSES_CONTENT = {
       level: "Best value",
       bestFor: "Learners who want Intermediate + Professional without a gap",
       image: "/assets/courses/staff.jpg",
-      href: "/courses",
+      href: "/courses/starter",
     },
     {
       id: "advance",
