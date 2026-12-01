@@ -69,7 +69,7 @@ export const COURSES_CONTENT = {
       level: "Flagship",
       bestFor: "Future head baristas and café operators",
       image: "/assets/courses/lounge.jpg",
-      href: "/courses",
+      href: "/courses/advance",
     },
     {
       id: "food",
