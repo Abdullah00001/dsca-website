@@ -15,6 +15,7 @@ import { PageHero } from "@/components/page/page-hero";
 import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
 import { Button } from "@/components/ui/button";
+import { PageCta } from "@/components/ui/page-cta";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { PHOTO, postPath } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
@@ -24,8 +25,8 @@ import {
   SCA_CAREER_PATHS,
   SCA_COURSES,
   SCA_FAQS,
-  SCA_FINAL_CTA,
   SCA_HERO,
+  SCA_PAGE_CTA,
   SCA_STEPS,
   SCA_TRACKS,
   SCA_WHAT,
@@ -458,21 +459,8 @@ export function ScaView() {
           </div>
         </section>
 
-        {/* Section 10: Final WhatsApp CTA */}
-        <section className={`${scaStyles.finalBand} ${layout.g}`}>
-          <div className={`${layout.in} ${scaStyles.finalInner}`}>
-            <p className={styles.eyebrow} style={{ color: "#ffd666" }}>
-              {SCA_FINAL_CTA.eyebrow}
-            </p>
-            <h2 className={scaStyles.finalTitle}>
-              {SCA_FINAL_CTA.titleLead} <em>{SCA_FINAL_CTA.titleAccent}</em>
-            </h2>
-            <p className={scaStyles.finalBody}>{SCA_FINAL_CTA.body}</p>
-            <Button href={SCA_FINAL_CTA.ctaHref} size="big">
-              {SCA_FINAL_CTA.ctaLabel}
-            </Button>
-          </div>
-        </section>
+        {/* Section 10: Signature PageCta */}
+        <PageCta content={SCA_PAGE_CTA} />
       </div>
     </PagesShell>
   );

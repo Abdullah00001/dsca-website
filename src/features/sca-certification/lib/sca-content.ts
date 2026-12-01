@@ -4,6 +4,7 @@
  */
 
 import { PHOTO, coursePath } from "@/libs/catalog";
+import type { PageCtaContent } from "@/libs/page-cta";
 
 export const SCA_WHATSAPP =
   "https://wa.me/8801810545545?text=Hi%20DSCA%2C%20I%20want%20to%20know%20which%20SCA%20course%20fits%20me";
@@ -295,11 +296,10 @@ export const SCA_FAQS: readonly (readonly [string, string])[] = [
   ],
 ];
 
-export const SCA_FINAL_CTA = {
+export const SCA_PAGE_CTA: PageCtaContent = {
   eyebrow: "WhatsApp Consultation",
-  titleLead: "Tell us your plan. We will match you to an",
-  titleAccent: "SCA-certified Barista course.",
-  body: "Whether the plan is a cafe job in Dhaka next month or a student place abroad next year, send us a message and we will answer on WhatsApp.",
-  ctaLabel: "Message on WhatsApp",
-  ctaHref: SCA_WHATSAPP,
+  titleBefore: "Match to an SCA",
+  titleAccent: "Barista course",
+  body: "Tell us your plan — a cafe job in Dhaka next month or a student place abroad next year — and we will answer on WhatsApp.",
+  cta: { label: "Message on WhatsApp", href: SCA_WHATSAPP },
 } as const;

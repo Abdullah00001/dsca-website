@@ -548,48 +548,6 @@
   text-underline-offset: 3px;
 }
 
-.finalBand {
-  padding-block: clamp(72px, 9vw, 130px);
-  text-align: center;
-  color: #ffffff;
-  background:
-    radial-gradient(800px 420px at 92% -10%, rgba(255, 214, 102, 0.22), transparent 60%),
-    radial-gradient(700px 460px at 0% 110%, rgba(94, 234, 212, 0.18), transparent 62%),
-    linear-gradient(135deg, #0c5a6b 0%, #0a4a5c 55%, #083a4b 100%);
-}
-
-.finalInner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-
-.finalTitle {
-  margin: 0;
-  max-width: 18ch;
-  font: 800 clamp(32px, 5.2vw, 68px) / 0.92 var(--font-display);
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
-.finalTitle em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  text-transform: none;
-  color: #ffd666;
-}
-
-.finalBody {
-  margin: 0;
-  max-width: 54ch;
-  font-size: 17px;
-  line-height: 1.65;
-  color: #eefaf3;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .trackCard:hover {
     transform: translateY(-6px);

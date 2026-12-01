@@ -1,8 +1,547 @@
 /**
- * @fileoverview Gallery view styles
+ * @fileoverview Organic 1:1 gallery layout, GSAP reveals, and responsive styles for /gallery.
  * @module features/gallery/styles/gallery-view.module.css
- *
- * Page chrome/cards use shared `@/components/page/pages.module.css`
- * and reference `dsca-pages.css` via PagesShell. Add feature-only
- * overrides here when needed.
  */
+
+.trustSec {
+  padding-top: clamp(28px, 4vw, 48px);
+}
+
+.trustLedger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 2px solid var(--fg);
+  border-bottom: 1px solid var(--line, #d4d8c8);
+}
+
+.trustCell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 18px;
+  border-left: 1px solid var(--line, #d4d8c8);
+}
+
+.trustCell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.trustCell:last-child {
+  padding-right: 0;
+}
+
+.trustLabel {
+  font: 700 11px / 1.2 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.trustValue {
+  margin: 0;
+  font: 800 clamp(17px, 1.45vw, 22px) / 1.18 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.galleryMain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: clamp(40px, 5vw, 64px);
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filterBtn {
+  padding: 10px 18px;
+  border: 1.5px solid var(--line, #d4d8c8);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--fg);
+  font: 700 13px / 1.2 var(--font-body);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.filterBtn:hover {
+  border-color: var(--gt, #0a7a4b);
+}
+
+.filterActive {
+  border-color: #066b44;
+  background: #066b44;
+  color: #ffffff;
+}
+
+.chaptersWrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: clamp(48px, 6vw, 80px);
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 24px;
+}
+
+.chapterHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line, #d4d8c8);
+}
+
+.chapterIntro {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.squareGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.shotFigure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.shotButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: #06251a;
+  box-shadow: 0 22px 46px -28px rgba(6, 37, 26, 0.48);
+  cursor: pointer;
+  text-align: left;
+}
+
+.shotButton:focus-visible {
+  outline: 3px solid #f2b84a;
+  outline-offset: 3px;
+}
+
+.shotImg {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.shotBadge {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(6, 20, 14, 0.78);
+  color: #ffe08a;
+  font: 700 10px / 1 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.shotButton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgba(6, 20, 14, 0.45));
+  pointer-events: none;
+}
+
+.shotCaption {
+  margin: 0;
+  font: 600 15px / 1.45 var(--font-body);
+  color: var(--fg);
+}
+
+.practiceBand {
+  color: #ffffff;
+}
+
+.practiceSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 5.5vw, 80px);
+  align-items: start;
+}
+
+.practiceIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 16px;
+}
+
+.practiceVerifyLink {
+  color: #ffe08a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inlineLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.inlineLinks a {
+  font: 700 15px / 1.4 var(--font-body);
+  color: #ffe08a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.courseList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid rgba(255, 255, 255, 0.72);
+}
+
+.courseRow a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  text-decoration: none;
+  transition:
+    padding-inline 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.25s ease;
+}
+
+.courseName {
+  font: 800 clamp(18px, 1.8vw, 24px) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.courseDuration {
+  font: 800 12px / 1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffe08a;
+}
+
+.courseArrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  font-size: 16px;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.visitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.visitCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  min-width: 0;
+  padding: clamp(28px, 3.6vw, 44px);
+  border-radius: 32px;
+  color: #ffffff;
+  background:
+    radial-gradient(520px 280px at 100% 0%, rgba(255, 214, 102, 0.22), transparent 62%),
+    linear-gradient(155deg, #066b44 0%, #07784a 58%, #044c30 100%);
+  box-shadow: 0 32px 68px -32px rgba(3, 22, 14, 0.72);
+}
+
+.visitTitle {
+  margin: 0;
+  font: 800 clamp(28px, 3.4vw, 46px) / 0.94 var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.visitTitle em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  color: #ffe08a;
+}
+
+.visitBody {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 500;
+  color: #eefaf3;
+}
+
+.visitFacts {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.visitFacts div {
+  display: grid;
+  gap: 3px;
+}
+
+.visitFacts dt {
+  font: 700 11px / 1.2 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffe08a;
+}
+
+.visitFacts dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.visitFacts a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.visitMapFrame {
+  position: relative;
+  min-width: 0;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 32px;
+  border: 1px solid var(--line, #d4d8c8);
+  background: #06251a;
+  box-shadow: 0 28px 60px -32px rgba(6, 37, 26, 0.48);
+}
+
+.visitMap {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 16, 11, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.lightboxDialog {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: min(100%, 560px);
+  padding: 18px;
+  border-radius: 28px;
+  background: var(--card, #fff);
+  color: var(--fg);
+  box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.8);
+}
+
+.lightboxFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #06251a;
+}
+
+.lightboxFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lightboxCaption {
+  margin: 0;
+  font: 700 16px / 1.45 var(--font-body);
+}
+
+.lightboxControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--line, #d4d8c8);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg);
+  font: 700 16px / 1 var(--font-body);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  border-color: var(--gt, #0a7a4b);
+  color: var(--gt, #0a7a4b);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shotButton:hover .shotImg {
+    transform: scale(1.06);
+  }
+
+  .courseRow a:hover {
+    padding-inline: 14px;
+    background: rgba(242, 184, 74, 0.16);
+  }
+
+  .courseRow a:hover .courseArrow {
+    background: #f2b84a;
+    border-color: #f2b84a;
+    color: #073b2b;
+  }
+}
+
+@media (max-width: 1020px) {
+  .squareGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .trustLedger,
+  .practiceSplit,
+  .visitGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .trustCell {
+    padding: 16px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line, #d4d8c8);
+  }
+
+  .trustCell:first-child {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .squareGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .shotButton {
+    border-radius: 18px;
+  }
+
+  .shotCaption {
+    font-size: 13px;
+  }
+
+  .visitCard,
+  .visitMapFrame {
+    border-radius: 22px;
+  }
+
+  .visitMapFrame {
+    min-height: 280px;
+  }
+
+  .visitCard {
+    padding: 24px 20px;
+  }
+
+  .courseRow a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+
+  .courseDuration {
+    grid-column: 1;
+  }
+
+  .courseArrow {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 400px) {
+  .squareGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterBtn,
+  .shotImg,
+  .courseRow a {
+    transition: none;
+  }
+}
