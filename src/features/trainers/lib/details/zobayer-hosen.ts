@@ -17,7 +17,7 @@ export const ZOBAYER_HOSEN_DETAIL: TrainerDetail = {
   hero: {
     crumbs: [
       { label: "Home", href: "/" },
-      { label: "Trainers", href: "/trainer" },
+      { label: "Trainers", href: "/trainers" },
       { label: "Zobayer Hosen" },
     ],
     role: "Founder and CEO",
@@ -96,7 +96,7 @@ export const ZOBAYER_HOSEN_DETAIL: TrainerDetail = {
   },
   related: {
     title: "Related trainers",
-    cta: { label: "View all trainers", href: "/trainer" },
+    cta: { label: "View all trainers", href: "/trainers" },
     roles: {
       mehedy: "Head of Operations.",
       abdullah: "Brewing Specialist.",

@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import pages from "@/components/page/pages.module.css";
 import { ABOUT_PROGRAMS_CONTENT } from "@/features/about/lib/programs-content";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
-import { COURSE_IMAGE, COURSES, PHOTO } from "@/libs/catalog";
+import { COURSE_IMAGE, COURSES, PHOTO, coursePath, courseSlug } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/about/components/programs-section.module.css";
 
@@ -36,7 +36,9 @@ export function ProgramsSection() {
         <div className={`${pages.grid} ${pages.g3}`}>
           {content.items.map(([title, body, slug]) => {
             const course = COURSES.find((item) => item.id === slug);
-            const href = published.includes(slug) ? `/courses/${slug}` : undefined;
+            const href = published.includes(courseSlug(slug))
+              ? coursePath(slug)
+              : undefined;
             return (
               <Card
                 key={slug}

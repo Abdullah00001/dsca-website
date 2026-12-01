@@ -5,7 +5,7 @@
 import { Card, cardPriceClass } from "@/components/ui/card";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import type { CatalogCourse } from "@/libs/catalog";
-import { COURSE_IMAGE } from "@/libs/catalog";
+import { COURSE_IMAGE, coursePath, courseSlug } from "@/libs/catalog";
 
 /**
  * Props for {@link CourseCard}.
@@ -23,7 +23,9 @@ export type CourseCardProps = {
  * @returns Card link.
  */
 export function CourseCard({ course, fill = false }: CourseCardProps) {
-  const href = listCourseDetailSlugs().includes(course.id) ? `/courses/${course.id}` : undefined;
+  const href = listCourseDetailSlugs().includes(courseSlug(course.id))
+    ? coursePath(course.id)
+    : undefined;
   return (
     <Card
       fill={fill}

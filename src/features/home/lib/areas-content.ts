@@ -25,7 +25,7 @@ export const AREAS_CONTENT = {
   links: [
     { label: "Compare all barista courses →", href: "/courses" },
     { label: "Contact our team →", href: "/contact" },
-    { label: "See all areas →", href: "/locations" },
+    { label: "See all areas →", href: "/location" },
   ] as const,
   areas: [
     {

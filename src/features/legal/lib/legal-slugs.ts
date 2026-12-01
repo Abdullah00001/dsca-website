@@ -6,14 +6,14 @@
 export const LEGAL_PAGES = {
   privacy: {
     title: "Privacy policy",
-    href: "/privacy",
+    href: "/privacy-policy",
     crumb: "Privacy policy",
     titleLead: "Privacy",
     titleAccent: "policy",
   },
   terms: {
     title: "Terms and conditions",
-    href: "/terms",
+    href: "/terms-and-conditions",
     crumb: "Terms and conditions",
     titleLead: "Terms and",
     titleAccent: "conditions",

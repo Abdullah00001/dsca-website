@@ -160,9 +160,9 @@ export function findById<T extends { id: string }>(
 export function linkifyParts(text: string): { text: string; href?: string }[] {
   const rules: [RegExp, string][] = [
     [/read about our trainers and DSCA/, "SPLIT_TRAINERS_DSCA"],
-    [/(read about our trainers|meet our trainers)/i, "/trainer"],
+    [/(read about our trainers|meet our trainers)/i, "/trainers"],
     [/read about DSCA/, "/about"],
-    [/(see (?:all )?the (?:Dhaka )?areas we serve)/i, "/locations"],
+    [/(see (?:all )?the (?:Dhaka )?areas we serve)/i, "/location"],
     [
       /(compare every option in the full barista course guide|compare the full barista course guide|compare all barista courses in Dhaka|compare barista courses in Dhaka)/i,
       "/courses",
@@ -173,7 +173,7 @@ export function linkifyParts(text: string): { text: string; href?: string }[] {
     const parts = text.split("read about our trainers and DSCA");
     return [
       { text: parts[0] ?? "" },
-      { text: "trainers", href: "/trainer" },
+      { text: "trainers", href: "/trainers" },
       { text: " and " },
       { text: "DSCA", href: "/about" },
       { text: parts[1] ?? "" },

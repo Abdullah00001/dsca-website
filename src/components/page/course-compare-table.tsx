@@ -3,7 +3,7 @@
  */
 
 import Link from "next/link";
-import type { CatalogCourse } from "@/libs/catalog";
+import { coursePath, courseSlug, type CatalogCourse } from "@/libs/catalog";
 import styles from "./course-compare-table.module.css";
 
 /** One row in {@link CourseCompareTable}. */
@@ -43,14 +43,20 @@ export function courseCompareRows(
   linked: boolean | readonly string[] = false,
 ): CourseCompareRow[] {
   const allowed = Array.isArray(linked) ? new Set(linked) : null;
-  return courses.map((course) => ({
-    id: course.id,
-    name: course.n,
-    duration: course.d,
-    level: course.lv,
-    fee: course.p,
-    href: linked === true || allowed?.has(course.id) ? `/courses/${course.id}` : undefined,
-  }));
+  return courses.map((course) => {
+    const slug = courseSlug(course.id);
+    return {
+      id: course.id,
+      name: course.n,
+      duration: course.d,
+      level: course.lv,
+      fee: course.p,
+      href:
+        linked === true || allowed?.has(slug) || allowed?.has(course.id)
+          ? coursePath(course.id)
+          : undefined,
+    };
+  });
 }
 
 /**

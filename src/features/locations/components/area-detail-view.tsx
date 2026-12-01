@@ -28,8 +28,10 @@ import {
   HOURS,
   PHOTO,
   TEL,
+  coursePath,
   decodeEntities,
   linkifyParts,
+  locationPath,
   type AreaBlock,
   type AreaPage,
 } from "../lib";
@@ -396,7 +398,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
           photo={PHOTO.bar}
           crumbs={[
             { label: "Home", href: "/" },
-            { label: "Areas we serve", href: "/locations" },
+            { label: "Areas we serve", href: "/location" },
             { label: name },
           ]}
           title={emphasizeAreaTitle(page.h1, name)}
@@ -630,7 +632,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
               <div className={`${detailStyles.asideCard} ${detailStyles.asidePaper}`}>
                 <p className={styles.eyebrow}>Quick links</p>
                 <div className={detailStyles.asideLinks}>
-                  <Link href="/courses/intermediate" className={detailStyles.asideLink}>
+                  <Link href={coursePath("intermediate")} className={detailStyles.asideLink}>
                     <span>3-Day Barista Intermediate</span>
                     <span aria-hidden="true">→</span>
                   </Link>
@@ -638,11 +640,11 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                     <span>Full barista course guide</span>
                     <span aria-hidden="true">→</span>
                   </Link>
-                  <Link href="/trainer" className={detailStyles.asideLink}>
+                  <Link href="/trainers" className={detailStyles.asideLink}>
                     <span>Meet our trainers</span>
                     <span aria-hidden="true">→</span>
                   </Link>
-                  <Link href="/locations" className={detailStyles.asideLink}>
+                  <Link href={locationPath()} className={detailStyles.asideLink}>
                     <span>All Dhaka areas we serve</span>
                     <span aria-hidden="true">→</span>
                   </Link>

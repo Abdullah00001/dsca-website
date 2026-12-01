@@ -8,6 +8,7 @@ import { FOOD_COURSE_DETAIL } from "@/features/courses/lib/details/food";
 import { INTERMEDIATE_COURSE_DETAIL } from "@/features/courses/lib/details/intermediate";
 import { PROFESSIONAL_COURSE_DETAIL } from "@/features/courses/lib/details/professional";
 import { STARTER_COURSE_DETAIL } from "@/features/courses/lib/details/starter";
+import { courseIdFromSlug, courseSlug } from "@/libs/catalog";
 import type { CourseDetail, CoursesItem } from "../types";
 
 /**
@@ -24,21 +25,23 @@ const COURSE_DETAILS: readonly CourseDetail[] = [
 
 /**
  * Detail document for one course, or null when that page is not published.
+ * Accepts either the canonical URL slug (`barista-intermediate`) or internal id (`intermediate`).
  *
- * @param slug - Course route slug.
+ * @param slug - Course route slug or internal id.
  * @returns The document, or null.
  */
 export function getCourseDetail(slug: string): CourseDetail | null {
-  return COURSE_DETAILS.find((detail) => detail.slug === slug) ?? null;
+  const id = courseIdFromSlug(slug);
+  return COURSE_DETAILS.find((detail) => detail.slug === id || detail.slug === slug) ?? null;
 }
 
 /**
- * Slugs that currently have a detail page.
+ * Canonical URL slugs that currently have a detail page.
  *
- * @returns Published detail slugs.
+ * @returns Published detail URL slugs.
  */
 export function listCourseDetailSlugs(): string[] {
-  return COURSE_DETAILS.map((detail) => detail.slug);
+  return COURSE_DETAILS.map((detail) => courseSlug(detail.slug));
 }
 
 /**

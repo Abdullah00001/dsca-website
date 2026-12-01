@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CourseView } from "@/features/courses";
 import { getCourseDetail, listCourseDetailSlugs } from "@/features/courses/services/courses.service";
-import { COURSE_IMAGE, COURSES, findById } from "@/libs/catalog";
+import { COURSE_IMAGE, COURSES, coursePath, findById } from "@/libs/catalog";
 import { SITE_URL, constructMetadata } from "@/libs/seo";
 
 /**
@@ -32,13 +32,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const detail = getCourseDetail(slug);
   if (!detail) return {};
-  const image = COURSE_IMAGE[slug];
+  const image = COURSE_IMAGE[detail.slug];
 
   return constructMetadata({
     title: detail.meta.title,
     description: detail.meta.description,
     image: image ? `${SITE_URL}${image}` : undefined,
-    canonicalUrl: `${SITE_URL}/courses/${slug}`,
+    canonicalUrl: `${SITE_URL}${coursePath(detail.slug)}`,
   });
 }
 
@@ -57,8 +57,8 @@ export default async function CoursePage({
   const detail = getCourseDetail(slug);
   if (!detail) notFound();
 
-  const catalog = findById(COURSES, slug);
-  const canonical = `${SITE_URL}/courses/${slug}`;
+  const catalog = findById(COURSES, detail.slug);
+  const canonical = `${SITE_URL}${coursePath(detail.slug)}`;
   const priceText = detail.fees?.price ?? catalog?.p ?? "4950";
   const numericPrice = priceText.replace(/[^0-9]/g, "") || "4950";
   const duration =

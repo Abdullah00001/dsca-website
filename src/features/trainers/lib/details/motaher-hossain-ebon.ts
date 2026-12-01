@@ -17,7 +17,7 @@ export const MOTAHER_HOSSAIN_EBON_DETAIL: TrainerDetail = {
   hero: {
     crumbs: [
       { label: "Home", href: "/" },
-      { label: "Trainers", href: "/trainer" },
+      { label: "Trainers", href: "/trainers" },
       { label: "Motaher Hossain Ebon" },
     ],
     role: "Head Barista Training Specialist",
@@ -88,7 +88,7 @@ export const MOTAHER_HOSSAIN_EBON_DETAIL: TrainerDetail = {
     cta: { label: "Book a Visit", href: "/contact" },
     links: [
       { label: "Explore barista courses", href: "/courses" },
-      { label: "View all trainers", href: "/trainer" },
+      { label: "View all trainers", href: "/trainers" },
     ],
   },
   faq: {
@@ -118,7 +118,7 @@ export const MOTAHER_HOSSAIN_EBON_DETAIL: TrainerDetail = {
   },
   related: {
     title: "Related trainers",
-    cta: { label: "View all trainers", href: "/trainer" },
+    cta: { label: "View all trainers", href: "/trainers" },
     roles: {
       mehedy: "Head of Operations.",
       zobayer: "Founder & CEO.",

@@ -6,7 +6,7 @@
 import type { Metadata } from "next";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://dsca.academy";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://dsca.com.bd";
 export const SITE_NAME = "Dhaka Specialty Coffee Academy (DSCA)";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/og-image.jpg`;
 

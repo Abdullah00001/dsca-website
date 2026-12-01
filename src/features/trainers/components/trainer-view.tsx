@@ -74,7 +74,7 @@ export function TrainerView({ trainer }: TrainerViewProps) {
       )
     : [
         { label: "Home", href: "/" },
-        { label: "Trainers", href: "/trainer" },
+        { label: "Trainers", href: "/trainers" },
         { label: trainer.n },
       ];
 
@@ -311,7 +311,7 @@ export function TrainerView({ trainer }: TrainerViewProps) {
                     key={course.id}
                     href={
                       course.id === "intermediate"
-                        ? "/courses/intermediate"
+                        ? "/courses/barista-intermediate"
                         : "/courses"
                     }
                     className={pages.courseLink}

@@ -150,7 +150,7 @@ export function AreasSection() {
             {AREAS_CONTENT.areas.map((area) => (
               <li key={area.id}>
                 <Link
-                  href={`/locations/${area.id}`}
+                  href={`/location/barista-course-in-${area.id}`}
                   className={styles.card}
                   data-areas="card"
                 >

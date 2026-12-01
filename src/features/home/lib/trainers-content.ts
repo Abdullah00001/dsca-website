@@ -25,14 +25,14 @@ export const TRAINERS_CONTENT = {
   titleBefore: "We Have The Best Barista Trainers",
   titleAccent: "in Dhaka",
   lead: "Every DSCA course is led by people who work with coffee every day, not classroom lecturers. Our trainers bring competition experience, real cafe management backgrounds, and a real love of the craft to each batch.",
-  cta: { label: "Meet all our trainers", href: "/trainer" },
+  cta: { label: "Meet all our trainers", href: "/trainers" },
   trainers: [
     {
       id: "zobayer",
       name: "Zobayer Hosen",
       role: "Founder & CEO",
       image: "/assets/trainers/zobayer.jpg",
-      href: "/trainer/zobayer-hosen",
+      href: "/trainers/zobayer-hosen",
       bio: "Founded DSCA to professionalise Bangladesh's coffee industry, building the country's first ISO-certified barista training institute from the ground up.",
     },
     {
@@ -40,7 +40,7 @@ export const TRAINERS_CONTENT = {
       name: "Mehedy Hasan",
       role: "Head of Operations",
       image: "/assets/trainers/mehedy.jpg",
-      href: "/trainer/mehedy-hasan",
+      href: "/trainers/mehedy-hasan",
       bio: "Leads academy operations and trains career-entry baristas and working café professionals.",
     },
     {
@@ -48,7 +48,7 @@ export const TRAINERS_CONTENT = {
       name: "Abdullah Al Nahid",
       role: "Brewing Specialist",
       image: "/assets/trainers/abdullah.jpg",
-      href: "/trainer/abdullah-al-nahid",
+      href: "/trainers/abdullah-al-nahid",
       bio: "Precision espresso extraction, specialty brewing methods and latte art educator.",
     },
     {
@@ -56,7 +56,7 @@ export const TRAINERS_CONTENT = {
       name: "Motaher Hossain Ebon",
       role: "Training Specialist",
       image: "/assets/trainers/motaher.jpg",
-      href: "/trainer/motaher-hossain-ebon",
+      href: "/trainers/motaher-hossain-ebon",
       bio: "Hands-on training focused on speed to competency and placement readiness.",
     },
   ] as const satisfies readonly HomeTrainer[],

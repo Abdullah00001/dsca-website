@@ -1,12 +1,12 @@
 /**
- * @fileoverview Trainer profile route.
+ * @fileoverview Trainer profile route (/trainers/[slug]).
  */
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TrainerView } from "@/features/trainers";
 import { getTrainerDetail } from "@/features/trainers/services/trainers.service";
-import { TRAINER_IMAGE, TRAINERS, findBySlug, trainerPath } from "@/libs/catalog";
+import { TRAINERS, TRAINER_IMAGE, findBySlug, trainerPath } from "@/libs/catalog";
 import { SITE_URL, constructMetadata } from "@/libs/seo";
 
 /**
@@ -19,7 +19,7 @@ export function generateStaticParams() {
 }
 
 /**
- * Trainer metadata.
+ * Trainer metadata from the detailed profile document.
  *
  * @param props - Route params.
  * @returns Metadata.
@@ -32,12 +32,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const trainer = findBySlug(TRAINERS, slug);
   if (!trainer) return {};
+
   const detail = getTrainerDetail(slug);
+  const title = detail?.meta.title ?? `${trainer.n} — ${trainer.r} | DSCA`;
+  const description = detail?.meta.description ?? trainer.b;
   const image = TRAINER_IMAGE[trainer.id];
 
   return constructMetadata({
-    title: detail ? detail.meta.title : `${trainer.n} | DSCA Trainers`,
-    description: detail ? detail.meta.description : trainer.b,
+    title,
+    description,
     image: image ? `${SITE_URL}${image}` : undefined,
     canonicalUrl: `${SITE_URL}${trainerPath(trainer)}`,
   });
@@ -86,7 +89,7 @@ export default async function TrainerPage({
           "@type": "ListItem",
           position: 2,
           name: "Trainers",
-          item: `${SITE_URL}/trainer`,
+          item: `${SITE_URL}/trainers`,
         },
         {
           "@type": "ListItem",
@@ -124,3 +127,4 @@ export default async function TrainerPage({
     </>
   );
 }
+

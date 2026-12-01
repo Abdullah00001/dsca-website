@@ -1,41 +1,51 @@
 /**
- * @fileoverview Minimal sitemap until feature routes are rebuilt.
+ * @fileoverview XML sitemap aligned with the live routes on dsca.com.bd.
+ * Excludes non-indexed utility pages such as `/thank-you`.
  * @module app/sitemap
  */
 
 import type { MetadataRoute } from "next";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
-import { AREA_LIST, POSTS, TRAINERS, trainerPath } from "@/libs/catalog";
+import {
+  AREA_LIST,
+  POSTS,
+  TRAINERS,
+  locationPath,
+  postPath,
+  trainerPath,
+} from "@/libs/catalog";
 import { SITE_URL } from "@/libs/seo";
 
 /**
- * Generates the public sitemap for known routes.
+ * Generates the public XML sitemap for live canonical routes.
  *
  * @returns Sitemap entries for the current site surface.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "",
+    "/",
     "/courses",
-    "/trainer",
-    "/locations",
+    "/trainers",
+    "/location",
     "/blog",
     "/about",
     "/certificate",
     "/gallery",
     "/contact",
-    "/privacy",
-    "/terms",
+    "/privacy-policy",
+    "/terms-and-conditions",
     ...listCourseDetailSlugs().map((slug) => `/courses/${slug}`),
     ...TRAINERS.map((trainer) => trainerPath(trainer)),
-    ...POSTS.map((post) => `/blog/${post.id}`),
-    ...AREA_LIST.map((area) => `/locations/${area[0]}`),
+    ...POSTS.map((post) => postPath(post.id)),
+    ...AREA_LIST.map((area) => locationPath(area[0])),
   ];
 
+  const lastModified = new Date();
+
   return paths.map((path) => ({
-    url: `${SITE_URL}${path}`,
-    lastModified: new Date(),
-    changeFrequency: path === "" ? "daily" as const : "weekly" as const,
-    priority: path === "" ? 1 : 0.7,
+    url: path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`,
+    lastModified,
+    changeFrequency: path === "/" ? ("daily" as const) : ("weekly" as const),
+    priority: path === "/" ? 1 : 0.7,
   }));
 }

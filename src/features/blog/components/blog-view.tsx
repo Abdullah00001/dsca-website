@@ -20,6 +20,7 @@ import {
   PHOTO,
   POSTS,
   TRAINER_IMAGE,
+  postPath,
   type CatalogPost,
 } from "../lib";
 import layout from "@/styles/layout.module.css";
@@ -109,7 +110,7 @@ export function BlogView() {
 function PostCard({ post, image }: { post: CatalogPost; image: string }) {
   return (
     <Card
-      href={`/blog/${post.id}`}
+      href={postPath(post.id)}
       imageSrc={image}
       imageAlt=""
       imageSizes="(max-width: 900px) 100vw, 33vw"
@@ -140,7 +141,8 @@ export function PostView({ post }: PostViewProps) {
         photo={PHOTO.staff}
         crumbs={[
           { label: "Home", href: "/" },
-          { label: post.id },
+          { label: "Blog", href: "/blog" },
+          { label: post.n },
         ]}
         title={post.n}
         extra={
@@ -215,7 +217,7 @@ export function PostView({ post }: PostViewProps) {
                 <p style={{ color: "#eefaf3", margin: "12px 0 20px", lineHeight: 1.6 }}>
                   Our 3‑day Barista Intermediate course takes you from curious to confident.
                 </p>
-                <Button href="/courses/intermediate">See the course</Button>
+                <Button href="/courses/barista-intermediate">See the course</Button>
               </div>
             </aside>
           </div>

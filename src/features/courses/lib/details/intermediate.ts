@@ -76,7 +76,7 @@ export const INTERMEDIATE_COURSE_DETAIL: CourseDetail = {
   trainer: {
     title: "Trainer",
     accent: "Trainer",
-    cta: { label: "See full trainer profile", href: "/trainer" },
+    cta: { label: "See full trainer profile", href: "/trainers" },
   },
   fees: {
     title: "Schedule and Fees",

@@ -1,13 +1,13 @@
 /**
- * @fileoverview Locations hub page with Metadata, BreadcrumbList, ItemList, and FAQPage JSON-LD.
+ * @fileoverview Location hub (/location) with Metadata, BreadcrumbList, ItemList, and FAQPage JSON-LD.
  */
 
 import type { Metadata } from "next";
 import { LocationsView, LOCATIONS_HUB_SEO } from "@/features/locations";
-import { AREAS, AREA_LIST, decodeEntities } from "@/libs/catalog";
+import { AREAS, AREA_LIST, decodeEntities, locationPath } from "@/libs/catalog";
 import { SITE_URL, constructMetadata } from "@/libs/seo";
 
-const HUB_CANONICAL = `${SITE_URL}/locations`;
+const HUB_CANONICAL = `${SITE_URL}${locationPath()}`;
 
 export const metadata: Metadata = constructMetadata({
   title: LOCATIONS_HUB_SEO.title,
@@ -16,11 +16,11 @@ export const metadata: Metadata = constructMetadata({
 });
 
 /**
- * Locations hub.
+ * Location hub.
  *
  * @returns Areas hub view and structured data.
  */
-export default function LocationsPage() {
+export default function LocationHubPage() {
   const faqBlock = AREAS.hub.blocks.find((block) => block[0] === "faq");
   const faqItems = Array.isArray(faqBlock?.[2])
     ? (faqBlock[2] as [string, string][]).map(([q, a]) => [
@@ -57,7 +57,7 @@ export default function LocationsPage() {
         "@type": "ListItem",
         position: idx + 1,
         name: decodeEntities(AREAS.areas[area[0]]?.h1 ?? area[2]),
-        url: `${SITE_URL}/locations/${area[0]}`,
+        url: `${SITE_URL}${locationPath(area[0])}`,
       })),
     },
   ];
@@ -88,3 +88,4 @@ export default function LocationsPage() {
     </>
   );
 }
+

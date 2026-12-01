@@ -70,7 +70,7 @@ export const SITE_SOCIAL: readonly SocialItem[] = [
 export const FOOTER_QUICK_LINKS: readonly NavItem[] = [
   { label: "Courses", href: "/courses" },
   { label: "About Us", href: "/about" },
-  { label: "Trainers", href: "/trainer" },
+  { label: "Trainers", href: "/trainers" },
   { label: "Blog", href: "/blog" },
   { label: "Verify certificate", href: "/certificate" },
   { label: "Gallery", href: "/gallery" },
@@ -81,28 +81,28 @@ export const FOOTER_QUICK_LINKS: readonly NavItem[] = [
  * Area links under “Barista Courses by Area”.
  */
 export const FOOTER_AREA_LINKS: readonly NavItem[] = [
-  { label: "Farmgate", href: "/locations/farmgate" },
-  { label: "Indira Road", href: "/locations/indira-road" },
-  { label: "Karwan Bazar", href: "/locations/karwan-bazar" },
-  { label: "Dhanmondi", href: "/locations/dhanmondi" },
-  { label: "Rajabazar", href: "/locations/rajabazar" },
-  { label: "Green Road", href: "/locations/green-road" },
-  { label: "Shahbag", href: "/locations/shahbag" },
-  { label: "Tejgaon", href: "/locations/tejgaon" },
-  { label: "Bijoy Sarani", href: "/locations/bijoy-sarani" },
-  { label: "Agargaon", href: "/locations/agargaon" },
-  { label: "Hatirjheel", href: "/locations/hatirjheel" },
-  { label: "Elephant Road", href: "/locations/elephant-road" },
-  { label: "Mirpur", href: "/locations/mirpur" },
-  { label: "Uttara", href: "/locations/uttara" },
+  { label: "Farmgate", href: "/location/barista-course-in-farmgate" },
+  { label: "Indira Road", href: "/location/barista-course-in-indira-road" },
+  { label: "Karwan Bazar", href: "/location/barista-course-in-karwan-bazar" },
+  { label: "Dhanmondi", href: "/location/barista-course-in-dhanmondi" },
+  { label: "Rajabazar", href: "/location/barista-course-in-rajabazar" },
+  { label: "Green Road", href: "/location/barista-course-in-green-road" },
+  { label: "Shahbag", href: "/location/barista-course-in-shahbag" },
+  { label: "Tejgaon", href: "/location/barista-course-in-tejgaon" },
+  { label: "Bijoy Sarani", href: "/location/barista-course-in-bijoy-sarani" },
+  { label: "Agargaon", href: "/location/barista-course-in-agargaon" },
+  { label: "Hatirjheel", href: "/location/barista-course-in-hatirjheel" },
+  { label: "Elephant Road", href: "/location/barista-course-in-elephant-road" },
+  { label: "Mirpur", href: "/location/barista-course-in-mirpur" },
+  { label: "Uttara", href: "/location/barista-course-in-uttara" },
 ] as const;
 
 /**
  * Legal links in the footer bottom bar.
  */
 export const FOOTER_LEGAL_LINKS: readonly NavItem[] = [
-  { label: "Privacy policy", href: "/privacy" },
-  { label: "Terms and conditions", href: "/terms" },
+  { label: "Privacy policy", href: "/privacy-policy" },
+  { label: "Terms and conditions", href: "/terms-and-conditions" },
 ] as const;
 
 /**

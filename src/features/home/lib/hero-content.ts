@@ -11,7 +11,7 @@ export const HERO_CONTENT = {
       "Open Sat to Fri, 9am to 9pm",
       "Kazi & Chitra Square, Lift 5",
     ] as const,
-    href: "/locations/farmgate",
+    href: "/location/barista-course-in-farmgate",
   },
   eyebrow: "ISO 9001:2015 Certified · Farmgate, Dhaka",
   title: {

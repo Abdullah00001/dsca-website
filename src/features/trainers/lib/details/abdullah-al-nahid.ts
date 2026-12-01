@@ -17,7 +17,7 @@ export const ABDULLAH_AL_NAHID_DETAIL: TrainerDetail = {
   hero: {
     crumbs: [
       { label: "Home", href: "/" },
-      { label: "Trainers", href: "/trainer" },
+      { label: "Trainers", href: "/trainers" },
       { label: "Abdullah Al Nahid" },
     ],
     role: "Brewing Specialist",
@@ -88,7 +88,7 @@ export const ABDULLAH_AL_NAHID_DETAIL: TrainerDetail = {
     cta: { label: "Book a Visit", href: "/contact" },
     links: [
       { label: "See training gallery", href: "/gallery" },
-      { label: "View all trainers", href: "/trainer" },
+      { label: "View all trainers", href: "/trainers" },
     ],
   },
   faq: {
@@ -114,7 +114,7 @@ export const ABDULLAH_AL_NAHID_DETAIL: TrainerDetail = {
   },
   related: {
     title: "Related trainers",
-    cta: { label: "View all trainers", href: "/trainer" },
+    cta: { label: "View all trainers", href: "/trainers" },
     roles: {
       mehedy: "Head of Operations.",
       zobayer: "Founder & CEO.",

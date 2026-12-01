@@ -12,6 +12,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import { COURSES_CONTENT } from "@/features/home/lib/courses-content";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
+import { coursePath, courseSlug } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/courses-section.module.css";
 
@@ -416,7 +417,11 @@ export function CoursesSection() {
           {COURSES_CONTENT.courses.map((course, index) => (
             <Link
               key={course.id}
-              href={listCourseDetailSlugs().includes(course.id) ? `/courses/${course.id}` : "/courses"}
+              href={
+                listCourseDetailSlugs().includes(courseSlug(course.id))
+                  ? coursePath(course.id)
+                  : "/courses"
+              }
               className={styles.row}
               role="listitem"
               data-index={index}

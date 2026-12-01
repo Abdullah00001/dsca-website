@@ -170,14 +170,108 @@ export function findBySlug<T extends { slug: string }>(
   return list.find((item) => item.slug === slug);
 }
 
+/** Internal course id -> canonical URL slug (`DSCA new sitemap`). */
+export const COURSE_SLUG_MAP: Record<string, string> = {
+  intermediate: "barista-intermediate",
+  professional: "barista-professional",
+  starter: "barista-starter-pack",
+  advance: "barista-advance-professional",
+  food: "food-safety-management",
+};
+
+const COURSE_ID_BY_SLUG: Record<string, string> = Object.fromEntries(
+  Object.entries(COURSE_SLUG_MAP).map(([id, slug]) => [slug, id]),
+);
+
 /**
- * Profile path for a trainer.
+ * Canonical URL slug for a course id or slug.
+ */
+export function courseSlug(idOrSlug: string): string {
+  return COURSE_SLUG_MAP[idOrSlug] ?? idOrSlug;
+}
+
+/**
+ * Resolves either a canonical course URL slug or legacy id to the internal course id.
+ */
+export function courseIdFromSlug(slugOrId: string): string {
+  return COURSE_ID_BY_SLUG[slugOrId] ?? slugOrId;
+}
+
+/**
+ * App path for a course detail page (`/courses/{slug}`).
+ */
+export function coursePath(idOrSlug: string): string {
+  return `/courses/${courseSlug(idOrSlug)}`;
+}
+
+/** Internal post id -> canonical URL slug (`DSCA new sitemap`). */
+export const POST_SLUG_MAP: Record<string, string> = {
+  course: "who-should-choose-barista-course-in-dhaka",
+  choose: "how-to-choose-coffee-without-knowing-much",
+  growth: "why-coffee-shops-are-growing-fast-in-bangladesh",
+  career: "barista-career-guide-bangladesh-cafes-hotels-and-freelancing",
+};
+
+const POST_ID_BY_SLUG: Record<string, string> = Object.fromEntries(
+  Object.entries(POST_SLUG_MAP).map(([id, slug]) => [slug, id]),
+);
+
+/**
+ * Canonical URL slug for a blog post id or slug.
+ */
+export function postSlug(idOrSlug: string): string {
+  return POST_SLUG_MAP[idOrSlug] ?? idOrSlug;
+}
+
+/**
+ * Resolves a canonical blog URL slug or legacy id to the internal post id.
+ */
+export function postIdFromSlug(slugOrId: string): string {
+  return POST_ID_BY_SLUG[slugOrId] ?? slugOrId;
+}
+
+/**
+ * App path for a blog post (`/blog/{slug}`).
+ */
+export function postPath(idOrSlug: string): string {
+  return `/blog/${postSlug(idOrSlug)}`;
+}
+
+const LOCATION_SLUG_PREFIX = "barista-course-in-";
+
+/**
+ * Canonical URL slug under `/location/` for a neighbourhood id.
+ */
+export function locationSlug(areaId: string): string {
+  return areaId.startsWith(LOCATION_SLUG_PREFIX)
+    ? areaId
+    : `${LOCATION_SLUG_PREFIX}${areaId}`;
+}
+
+/**
+ * Extracts the catalog area id from `/location/{slug}` (only canonical prefixed slugs).
+ */
+export function areaIdFromLocationSlug(slug: string): string | null {
+  if (!slug.startsWith(LOCATION_SLUG_PREFIX)) return null;
+  const areaId = slug.slice(LOCATION_SLUG_PREFIX.length);
+  return Object.hasOwn(AREAS.areas, areaId) ? areaId : null;
+}
+
+/**
+ * App path for `/location` hub or an individual area page (`/location/barista-course-in-{area}`).
+ */
+export function locationPath(areaId?: string): string {
+  return areaId ? `/location/${locationSlug(areaId)}` : "/location";
+}
+
+/**
+ * Profile path for a trainer (`/trainers/{slug}`).
  *
  * @param trainer - Record with a public slug.
  * @returns App path.
  */
 export function trainerPath(trainer: { slug: string }): string {
-  return `/trainer/${trainer.slug}`;
+  return `/trainers/${trainer.slug}`;
 }
 
 /**
@@ -199,14 +293,14 @@ export function linkifyParts(
   const clean = decodeEntities(text);
 
   const rules: [RegExp, string][] = [
-    [/(read about our trainers|meet our trainers)/i, "/trainer"],
+    [/(read about our trainers|meet our trainers)/i, "/trainers"],
     [/read (about DSCA)/i, "/about"],
-    [/(see (?:all )?the (?:Dhaka )?areas we serve|Dhaka areas we serve|areas we serve)/i, "/locations"],
+    [/(see (?:all )?the (?:Dhaka )?areas we serve|Dhaka areas we serve|areas we serve)/i, "/location"],
     [
       /(compare every option in the full barista course guide|compare the full barista course guide|compare all barista courses in Dhaka|compare barista courses in Dhaka|barista courses in Dhaka|full barista course guide)/i,
       "/courses",
     ],
-    [/\b(Barista Intermediate)\b/, "/courses/intermediate"],
+    [/\b(Barista Intermediate)\b/, "/courses/barista-intermediate"],
   ];
 
   let segments: { text: string; href?: string }[] = [{ text: clean }];
@@ -219,7 +313,7 @@ export function linkifyParts(
       const parts = seg.text.split("read about our trainers and DSCA");
       return [
         { text: parts[0] ?? "" },
-        { text: "trainers", href: "/trainer" },
+        { text: "trainers", href: "/trainers" },
         { text: " and " },
         { text: "DSCA", href: "/about" },
         { text: parts[1] ?? "" },

@@ -1,5 +1,5 @@
 /**
- * @fileoverview Trainers pillar.
+ * @fileoverview Trainers pillar (/trainers).
  */
 
 import type { Metadata } from "next";
@@ -11,41 +11,12 @@ import { SITE_URL, constructMetadata } from "@/libs/seo";
 export const metadata: Metadata = constructMetadata({
   title: TRAINER_PILLAR.meta.title,
   description: TRAINER_PILLAR.meta.description,
-  canonicalUrl: `${SITE_URL}/trainer`,
+  canonicalUrl: `${SITE_URL}/trainers`,
 });
 
 const trainerJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": ["EducationalOrganization", "LocalBusiness"],
-      "@id": `${SITE_URL}/#organization`,
-      name: "Dhaka Specialty Coffee Academy",
-      alternateName: "DSCA",
-      url: `${SITE_URL}/`,
-      telephone: "+8801810545545",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "House 34/A, Indira Road, Farmgate",
-        addressLocality: "Dhaka",
-        postalCode: "1215",
-        addressCountry: "BD",
-      },
-      openingHoursSpecification: {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Saturday",
-          "Sunday",
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-        ],
-        opens: "09:00",
-        closes: "21:00",
-      },
-    },
     {
       "@type": "ItemList",
       name: "DSCA trainers",
@@ -63,7 +34,7 @@ const trainerJsonLd = {
           "@type": "ListItem",
           position: 2,
           name: "Trainers",
-          item: `${SITE_URL}/trainer`,
+          item: `${SITE_URL}/trainers`,
         },
       ],
     },
@@ -83,7 +54,7 @@ const trainerJsonLd = {
  *
  * @returns Pillar view and JSON-LD.
  */
-export default function TrainerPillarPage() {
+export default function TrainersPillarPage() {
   return (
     <>
       <script
@@ -94,3 +65,4 @@ export default function TrainerPillarPage() {
     </>
   );
 }
+

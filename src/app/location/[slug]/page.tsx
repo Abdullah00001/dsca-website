@@ -1,20 +1,27 @@
 /**
- * @fileoverview Neighbourhood page with SEO metadata, BreadcrumbList, and FAQPage JSON-LD.
+ * @fileoverview Neighbourhood page (/location/barista-course-in-[area]) with SEO metadata and JSON-LD.
  */
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AREA_SEO, LocationsView } from "@/features/locations";
-import { AREAS, AREA_LIST, decodeEntities } from "@/libs/catalog";
+import {
+  AREAS,
+  AREA_LIST,
+  areaIdFromLocationSlug,
+  decodeEntities,
+  locationPath,
+  locationSlug,
+} from "@/libs/catalog";
 import { SITE_URL, constructMetadata } from "@/libs/seo";
 
 /**
- * Prebuilds one page per area.
+ * Prebuilds one page per area under `/location/barista-course-in-{area}`.
  *
  * @returns Static params.
  */
 export function generateStaticParams() {
-  return AREA_LIST.map((area) => ({ slug: area[0] }));
+  return AREA_LIST.map((area) => ({ slug: locationSlug(area[0]) }));
 }
 
 /**
@@ -29,11 +36,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const page = AREAS.areas[slug];
-  const name = AREA_LIST.find((area) => area[0] === slug)?.[1];
+  const areaId = areaIdFromLocationSlug(slug);
+  if (!areaId) return {};
+  const page = AREAS.areas[areaId];
+  const name = AREA_LIST.find((area) => area[0] === areaId)?.[1];
   if (!page || !name) return {};
 
-  const seo = AREA_SEO[slug];
+  const seo = AREA_SEO[areaId];
   const title = seo?.title ?? `${decodeEntities(page.h1)} | DSCA`;
   const description =
     seo?.description ?? decodeEntities(String(page.blocks[0]?.[1] ?? ""));
@@ -41,7 +50,7 @@ export async function generateMetadata({
   return constructMetadata({
     title,
     description,
-    canonicalUrl: `${SITE_URL}/locations/${slug}`,
+    canonicalUrl: `${SITE_URL}${locationPath(areaId)}`,
   });
 }
 
@@ -51,18 +60,21 @@ export async function generateMetadata({
  * @param props - Route params.
  * @returns Area view and structured data.
  */
-export default async function LocationPage({
+export default async function LocationAreaPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const page = AREAS.areas[slug];
-  const name = AREA_LIST.find((area) => area[0] === slug)?.[1];
+  const areaId = areaIdFromLocationSlug(slug);
+  if (!areaId) notFound();
+  const page = AREAS.areas[areaId];
+  const name = AREA_LIST.find((area) => area[0] === areaId)?.[1];
   if (!page || !name) notFound();
 
-  const canonical = `${SITE_URL}/locations/${slug}`;
-  const seo = AREA_SEO[slug];
+  const canonical = `${SITE_URL}${locationPath(areaId)}`;
+  const hubUrl = `${SITE_URL}${locationPath()}`;
+  const seo = AREA_SEO[areaId];
   const pageTitle = decodeEntities(page.h1);
 
   const faqBlock = page.blocks.find((block) => block[0] === "faq");
@@ -82,7 +94,7 @@ export default async function LocationPage({
       description:
         seo?.description ?? decodeEntities(String(page.blocks[0]?.[1] ?? "")),
       about: { "@id": `${SITE_URL}/#organization` },
-      isPartOf: { "@id": `${SITE_URL}/locations#webpage` },
+      isPartOf: { "@id": `${hubUrl}#webpage` },
     },
     {
       "@type": "BreadcrumbList",
@@ -92,7 +104,7 @@ export default async function LocationPage({
           "@type": "ListItem",
           position: 2,
           name: "Barista Course in Dhaka: Areas We Serve",
-          item: `${SITE_URL}/locations`,
+          item: hubUrl,
         },
         {
           "@type": "ListItem",
@@ -126,7 +138,8 @@ export default async function LocationPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <LocationsView page={page} name={name} slug={slug} />
+      <LocationsView page={page} name={name} slug={areaId} />
     </>
   );
 }
+

@@ -17,7 +17,7 @@ export const MEHEDY_HASAN_DETAIL: TrainerDetail = {
   hero: {
     crumbs: [
       { label: "Home", href: "/" },
-      { label: "Trainers", href: "/trainer" },
+      { label: "Trainers", href: "/trainers" },
       { label: "Mehedy Hasan" },
     ],
     role: "Head of Operations",
@@ -31,7 +31,7 @@ export const MEHEDY_HASAN_DETAIL: TrainerDetail = {
     parts: [
       [
         { text: "Mehedy Hasan is Head of Operations at " },
-        { text: "Dhaka Specialty Coffee Academy (DSCA)", href: "/trainer" },
+        { text: "Dhaka Specialty Coffee Academy (DSCA)", href: "/trainers" },
         {
           text: " in Farmgate, Dhaka. He trains career-entry baristas and working café professionals, with a focus on espresso technique, equipment handling, and getting students ready for a job quickly.",
         },
@@ -88,7 +88,7 @@ export const MEHEDY_HASAN_DETAIL: TrainerDetail = {
     cta: { label: "Book a Visit", href: "/contact" },
     links: [
       { label: "Explore barista courses", href: "/courses" },
-      { label: "View all trainers", href: "/trainer" },
+      { label: "View all trainers", href: "/trainers" },
     ],
   },
   faq: {
@@ -118,7 +118,7 @@ export const MEHEDY_HASAN_DETAIL: TrainerDetail = {
   },
   related: {
     title: "Related trainers",
-    cta: { label: "View all trainers", href: "/trainer" },
+    cta: { label: "View all trainers", href: "/trainers" },
     roles: {
       zobayer: "Founder & CEO",
       abdullah: "Brewing Specialist.",

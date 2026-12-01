@@ -24,6 +24,7 @@ import {
   COURSES,
   PHOTO,
   linkifyParts,
+  locationPath,
   type AreaBlock,
 } from "../lib";
 
@@ -480,7 +481,7 @@ export function AreaBlocks({ blocks, hub = false }: AreaBlocksProps) {
             ).map((area) => (
               <Link
                 key={area[0]}
-                href={`/locations/${area[0]}`}
+                href={locationPath(area[0])}
                 className={blockStyles.areaCard}
                 data-area-card
               >

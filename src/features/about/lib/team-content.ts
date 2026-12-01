@@ -9,7 +9,7 @@ export const ABOUT_TEAM_CONTENT = {
   titleLead: "Meet the people who teach and",
   titleAccent: "run DSCA",
   lead: "DSCA is led by coffee professionals who still work in the craft. Here are the people behind the academy.",
-  cta: { label: "Our trainers", href: "/trainer" },
+  cta: { label: "Our trainers", href: "/trainers" },
   roles: {
     zobayer: "Founder and CEO",
     mehedy: "Head of Operations",

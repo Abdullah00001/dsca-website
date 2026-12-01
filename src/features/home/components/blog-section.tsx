@@ -10,6 +10,7 @@ import gsap from "gsap";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BLOG_CONTENT } from "@/features/home/lib/blog-content";
+import { postPath } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/blog-section.module.css";
 
@@ -218,7 +219,7 @@ export function BlogSection() {
             {BLOG_CONTENT.posts.map((post) => (
               <li key={post.id}>
                 <Card
-                  href={`/blog/${post.id}`}
+                  href={postPath(post.id)}
                   data-blog="card"
                   imageSrc={post.image}
                   imageAlt={post.alt}
