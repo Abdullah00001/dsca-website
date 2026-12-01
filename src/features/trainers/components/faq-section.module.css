@@ -1,8 +1,19 @@
 /**
- * @fileoverview Space between the FAQ heading and the accordion.
+ * @fileoverview Two-column FAQ split alignment.
  */
 
-.stack {
-  display: grid;
-  gap: 28px;
+.split {
+  align-items: start;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.head {
+  position: sticky;
+  top: 96px;
+}
+
+@media (max-width: 900px) {
+  .head {
+    position: static;
+  }
 }

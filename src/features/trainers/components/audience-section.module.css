@@ -1,7 +1,49 @@
 /**
- * @fileoverview Gap under the audience heading.
+ * @fileoverview Two-column audience cards with oversized index numerals.
  */
 
 .grid {
   margin-top: 40px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 240px;
+  padding: clamp(28px, 3.6vw, 42px);
+  border-radius: 32px;
+  box-shadow: 0 24px 50px -30px rgba(6, 37, 26, 0.35);
+}
+
+.gold {
+  background: #f2b84a;
+  color: #073b2b;
+}
+
+.mint {
+  background: #bfeed6;
+  color: #073b2b;
+}
+
+.num {
+  font: 800 clamp(56px, 6vw, 88px) / 0.85 var(--font-display);
+  letter-spacing: -0.04em;
+  opacity: 0.9;
+}
+
+.body {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+@media (max-width: 900px) {
+  .card {
+    min-height: 0;
+    gap: 20px;
+  }
 }

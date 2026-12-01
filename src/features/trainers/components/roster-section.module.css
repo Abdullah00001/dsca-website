@@ -1,22 +1,126 @@
 /**
- * @fileoverview Space and type for the trainer card grid.
+ * @fileoverview Reference `#trainers` 2-column portrait card grid.
  */
 
 .grid {
+  gap: 28px;
   margin-top: 40px;
 }
 
-.grid :global(h3) {
-  font-size: clamp(30px, 3.4vw, 44px);
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
 }
 
-.grid :global(small) {
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 60%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.9s;
+  pointer-events: none;
+}
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.2;
+  background: #06251a;
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 52%, rgba(6, 20, 14, 0.45));
+  pointer-events: none;
+}
+
+.img {
+  object-fit: cover;
+  object-position: center 18%;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 26px 28px;
+}
+
+.role {
+  align-self: flex-start;
+  color: #073b2b;
+}
+
+.card .name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.bio {
+  margin: 0;
   font-size: 16px;
   line-height: 1.6;
+  font-weight: 500;
+  color: var(--muted);
 }
 
-.foot {
-  display: grid;
-  gap: 14px;
-  justify-items: start;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focusChip {
+  display: inline-block;
+  width: max-content;
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: #e6f4ec;
+  color: #073b2b;
+  font: 700 11px var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cta {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 15px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover::after {
+    transform: translateX(120%);
+  }
+
+  .card:hover .img {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card::after,
+  .img {
+    transition: none;
+  }
 }

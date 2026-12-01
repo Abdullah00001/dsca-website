@@ -36,6 +36,7 @@ export const TRAINER_PILLAR = {
       "1,000+ students trained.",
       "Rated 4.9 on Google by 38+ reviewers.",
     ],
+    ticker: ["Show it", "Then do it", "Taste", "Adjust", "Repeat"] as const,
   },
   roster: {
     title: "Meet the trainers",

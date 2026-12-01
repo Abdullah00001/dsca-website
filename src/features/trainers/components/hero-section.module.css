@@ -5,7 +5,7 @@
 .trust {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 8px 20px;
   margin: 22px 0 0;
   padding: 0;
   list-style: none;
@@ -15,15 +15,16 @@
 
 .trust li {
   position: relative;
+  padding-left: 14px;
 }
 
-.trust li + li::before {
+.trust li::before {
   content: "";
   position: absolute;
-  top: 0.45em;
-  left: -13px;
-  width: 4px;
-  height: 4px;
+  top: 0.55em;
+  left: 0;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #ffe08a;
 }
