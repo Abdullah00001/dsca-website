@@ -3,6 +3,7 @@
  * @module features/trainers/services
  */
 
+import { ABDULLAH_AL_NAHID_DETAIL } from "@/features/trainers/lib/details/abdullah-al-nahid";
 import { MEHEDY_HASAN_DETAIL } from "@/features/trainers/lib/details/mehedy-hasan";
 import { ZOBAYER_HOSEN_DETAIL } from "@/features/trainers/lib/details/zobayer-hosen";
 import type { TrainerDetail, TrainersItem } from "../types";
@@ -10,6 +11,7 @@ import type { TrainerDetail, TrainersItem } from "../types";
 const TRAINER_DETAILS: readonly TrainerDetail[] = [
   ZOBAYER_HOSEN_DETAIL,
   MEHEDY_HASAN_DETAIL,
+  ABDULLAH_AL_NAHID_DETAIL,
 ];
 
 /**
