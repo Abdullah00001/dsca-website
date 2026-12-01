@@ -22,6 +22,7 @@ Before editing this codebase:
 - Do **not** commit unless the user explicitly asks.
 - Do **not** re-add the post-enrol “values / commitments” band unless the user asks.
 - Do **not** remove or rewrite the `<!-- BEGIN:nextjs-agent-rules -->` block in `AGENTS.md`.
+- Every feature follows the **home** architecture. The route renders a view. The view composes section components. Copy lives in `lib/*-content.ts` (or the feature reader the admin writes). Each section has a colocated `*.module.css`. Export the view and sections from the feature barrels. Do not copy the legal scaffold’s fake service or a monolithic page component.
 
 ## Home section change checklist
 

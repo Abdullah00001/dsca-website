@@ -3,7 +3,9 @@
  */
 
 import type { Metadata } from "next";
-import { LegalView, PRIVACY_SECTIONS } from "@/features/legal";
+import { LegalView } from "@/features/legal";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Privacy policy | DSCA",
@@ -16,11 +18,5 @@ export const metadata: Metadata = {
  * @returns Privacy page.
  */
 export default function PrivacyPage() {
-  return (
-    <LegalView
-      crumb="Privacy policy"
-      title={<>Privacy <em>policy</em></>}
-      sections={PRIVACY_SECTIONS}
-    />
-  );
+  return <LegalView slug="privacy" />;
 }

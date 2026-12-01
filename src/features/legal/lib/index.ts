@@ -4,4 +4,5 @@
  */
 
 export * from "./legal-utils";
-export * from "@/libs/catalog";
+export * from "./legal-slugs";
+export * from "./legal-content";

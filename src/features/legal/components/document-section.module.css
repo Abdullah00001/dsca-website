@@ -1,0 +1,151 @@
+/**
+ * @fileoverview Legal document layout: contents rail and article.
+ * @module features/legal/components/document-section.module.css
+ */
+
+.section {
+  padding-block: clamp(56px, 8vw, 120px);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: start;
+}
+
+.rail {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.toc {
+  position: sticky;
+  top: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  z-index: 2;
+}
+
+.tocLabel {
+  margin: 0;
+  font: 700 12px / 1.3 var(--font-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.tocList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layout .toc a.item {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  font: 600 14px / 1.4 var(--font-body);
+  text-decoration: none;
+}
+
+.layout .toc a.item:hover {
+  color: var(--fg);
+}
+
+.layout .toc a.item[data-active="true"] {
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.article {
+  min-width: 0;
+  max-width: 68ch;
+}
+
+.article h2.heading,
+.article p.heading {
+  margin: 56px 0 16px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--fg);
+  scroll-margin-top: 120px;
+}
+
+.article h2.heading:first-of-type,
+.article p.heading:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.subhead {
+  margin: 28px 0 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.paragraph {
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+.list {
+  margin: 0 0 18px;
+  padding-left: 1.2em;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+.list li + li {
+  margin-top: 8px;
+}
+
+.layout .article a.link {
+  color: var(--gt);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.layout .article a.link:hover {
+  color: var(--gold);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .toc {
+    position: static;
+  }
+
+  .tocList {
+    gap: 2px;
+  }
+}

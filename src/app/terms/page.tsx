@@ -3,7 +3,9 @@
  */
 
 import type { Metadata } from "next";
-import { LegalView, TERMS_SECTIONS } from "@/features/legal";
+import { LegalView } from "@/features/legal";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Terms and conditions | DSCA",
@@ -16,11 +18,5 @@ export const metadata: Metadata = {
  * @returns Terms page.
  */
 export default function TermsPage() {
-  return (
-    <LegalView
-      crumb="Terms and conditions"
-      title={<>Terms and <em>conditions</em></>}
-      sections={TERMS_SECTIONS}
-    />
-  );
+  return <LegalView slug="terms" />;
 }
