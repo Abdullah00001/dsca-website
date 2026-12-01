@@ -1,9 +1,10 @@
 /**
- * @fileoverview Enrolment form endpoint — verifies Cloudflare Turnstile.
+ * @fileoverview Enrolment form endpoint — verifies Turnstile, then sends the lead.
  */
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { sendEnquiryEmails } from "@/features/contact/lib/enquiry-mail";
 import { verifyTurnstile } from "@/libs/turnstile-server";
 
 const enrolSchema = z.object({
@@ -49,6 +50,10 @@ export async function POST(request: Request) {
     );
   }
 
-  // Delivery (email / CRM) plugs in here later.
+  const sent = await sendEnquiryEmails(parsed.data);
+  if (!sent) {
+    return NextResponse.json({ error: "Something went wrong." }, { status: 500 });
+  }
+
   return NextResponse.json({ ok: true });
 }

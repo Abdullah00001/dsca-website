@@ -19,7 +19,15 @@ export function FormSection() {
     <section id="form" className={`${pages.section} ${layout.g}`}>
       <div className={`${layout.in} ${styles.layout}`}>
         <ChannelsSection />
-        <EnrolForm heading={false} title={<>Send the <em className="it">form</em></>} />
+        <EnrolForm
+          heading={false}
+          endpoint="/api/contact"
+          title={
+            <>
+              Send the <em className="it">form</em>
+            </>
+          }
+        />
       </div>
     </section>
   );

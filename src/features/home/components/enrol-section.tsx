@@ -61,6 +61,8 @@ type EnrolFormProps = {
   heading?: boolean;
   /** Short heading for the contact form. The home lead stays off. */
   title?: ReactNode;
+  /** POST path. Home stays on the enrol API. Contact uses the enquiry API. */
+  endpoint?: string;
 };
 
 /**
@@ -69,7 +71,11 @@ type EnrolFormProps = {
  * @param props - `heading` shows the home title and lead. `title` is the contact heading.
  * @returns Enrolment form card.
  */
-export function EnrolForm({ heading = true, title }: EnrolFormProps) {
+export function EnrolForm({
+  heading = true,
+  title,
+  endpoint = "/api/enrol",
+}: EnrolFormProps) {
   const captchaRef = useRef<HTMLDivElement>(null);
   const courseWrapRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -167,7 +173,7 @@ export function EnrolForm({ heading = true, title }: EnrolFormProps) {
     setError("");
 
     try {
-      const res = await fetch("/api/enrol", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
