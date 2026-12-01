@@ -200,10 +200,10 @@ export function linkifyParts(
 
   const rules: [RegExp, string][] = [
     [/(read about our trainers|meet our trainers)/i, "/trainer"],
-    [/read about DSCA/i, "/about"],
-    [/(see (?:all )?the (?:Dhaka )?areas we serve|Dhaka areas we serve)/i, "/locations"],
+    [/read (about DSCA)/i, "/about"],
+    [/(see (?:all )?the (?:Dhaka )?areas we serve|Dhaka areas we serve|areas we serve)/i, "/locations"],
     [
-      /(compare every option in the full barista course guide|compare the full barista course guide|compare all barista courses in Dhaka|compare barista courses in Dhaka|full barista course guide)/i,
+      /(compare every option in the full barista course guide|compare the full barista course guide|compare all barista courses in Dhaka|compare barista courses in Dhaka|barista courses in Dhaka|full barista course guide)/i,
       "/courses",
     ],
     [/\b(Barista Intermediate)\b/, "/courses/intermediate"],

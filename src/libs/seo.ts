@@ -55,18 +55,20 @@ export function getOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
-    name: "Dhaka Specialty Coffee Academy (DSCA)",
-    alternateName: "DSCA Barista Academy",
+    "@id": `${SITE_URL}/#organization`,
+    name: "Dhaka Specialty Coffee Academy",
+    alternateName: "DSCA",
     url: SITE_URL,
     logo: `${SITE_URL}/assets/logo.svg`,
     image: `${SITE_URL}/assets/campus.jpg`,
     description:
-      "Bangladesh's first ISO 9001:2015 certified barista training institute in Farmgate, Dhaka. Real machines, twelve students a batch, and job placement support.",
+      "ISO 9001:2015 certified barista training institute in Farmgate, Dhaka. Real commercial espresso machines, small batches, and hands-on café workflow training.",
+    telephone: "+880 1810-545545",
+    email: "dhakaspecialitycoffeeacademy@gmail.com",
     address: {
       "@type": "PostalAddress",
-      streetAddress:
-        "House 34/A, Indira Road, Farmgate (Kazi & Chitra Square, Lift-5)",
-      addressLocality: "Dhaka",
+      streetAddress: "House 34/A, Indira Road, Kazi & Chitra Square, Lift 5",
+      addressLocality: "Farmgate, Dhaka",
       postalCode: "1215",
       addressCountry: "BD",
     },
@@ -75,8 +77,27 @@ export function getOrganizationJsonLd() {
       latitude: "23.7584",
       longitude: "90.3854",
     },
-    telephone: "+8801810545545",
-    openingHours: "Sa-Fr 09:00-21:00",
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Saturday",
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+        ],
+        opens: "09:00",
+        closes: "19:00",
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: "Friday",
+        opens: "15:00",
+        closes: "19:00",
+      },
+    ],
     sameAs: [
       "https://www.facebook.com/dhakaspecialitycoffeeacademy",
       "https://www.instagram.com/dhakaspecialitycoffeeccademy/",

@@ -21,6 +21,10 @@
 
 .question {
   flex: 1;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
 }
 
 .plus {

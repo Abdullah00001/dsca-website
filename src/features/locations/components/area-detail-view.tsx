@@ -226,7 +226,10 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
   } = parseAreaBlocks(page.blocks.slice(1));
 
   const hoursRow = routeRows.find(([k]) => /hours/i.test(k))?.[1] ?? HOURS;
-  const batchFact = slug === "farmgate" ? "5 to 6 students" : "Up to 12 students";
+  const hasSmallFiveSix = page.blocks.some(
+    (block) => block[0] === "p" && /batches of 5 to 6/i.test(String(block[1] ?? "")),
+  );
+  const batchFact = hasSmallFiveSix ? "5 to 6 students" : "Up to 12 students";
   const hoursLedgerValue = /friday 3:00 pm/i.test(hoursRow)
     ? "Sat–Thu 9–7 · Fri 3–7"
     : "Sat–Fri, 9am–9pm";
@@ -453,7 +456,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
               </figure>
 
               {leadChapter ? (
-                <article className={detailStyles.chapter} data-chapter>
+                <section className={detailStyles.chapter} data-chapter>
                   <p className={detailStyles.chapterTag}>Campus overview</p>
                   {leadChapter.heading ? (
                     <h2 className={detailStyles.chapterTitle} data-chapter-heading>
@@ -471,7 +474,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                       </p>
                     ))}
                   </div>
-                </article>
+                </section>
               ) : null}
 
               {routeRows.length > 0 ? (
@@ -480,24 +483,28 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                   <h2 className={detailStyles.chapterTitle} data-chapter-heading>
                     {emphasizeLast(routeHeading)}
                   </h2>
-                  <dl className={detailStyles.routeList}>
-                    {routeRows.map(([label, value], idx) => (
-                      <div key={label} className={detailStyles.routeRow} data-chapter-item>
-                        <span className={detailStyles.routeIndex}>
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <dt className={detailStyles.routeLabel}>{label}</dt>
-                        <dd className={detailStyles.routeValue}>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <table className={detailStyles.routeTable} aria-label={routeHeading}>
+                    <tbody>
+                      {routeRows.map(([label, value], idx) => (
+                        <tr key={label} className={detailStyles.routeRow} data-chapter-item>
+                          <th scope="row" className={detailStyles.routeHead}>
+                            <span className={detailStyles.routeIndex} aria-hidden="true">
+                              {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            {label}
+                          </th>
+                          <td className={detailStyles.routeValue}>{value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </section>
               ) : null}
 
               {storyChapters.map((chapter, idx) => {
                 const isLastStory = idx === storyChapters.length - 1;
                 return (
-                  <article
+                  <section
                     key={chapter.heading ?? idx}
                     className={detailStyles.chapter}
                     data-chapter
@@ -531,7 +538,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                         </figcaption>
                       </figure>
                     ) : null}
-                  </article>
+                  </section>
                 );
               })}
 
@@ -574,7 +581,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                       Call: +880 1810-545545
                     </Button>
                   </div>
-                  <div className={detailStyles.closeMeta}>
+                  <address className={detailStyles.closeMeta}>
                     <div>
                       <strong>Dhaka Specialty Coffee Academy (DSCA)</strong>
                       {ADDRESS}
@@ -590,7 +597,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                       <br />
                       Hours: {hoursRow}
                     </div>
-                  </div>
+                  </address>
                 </section>
               ) : null}
             </div>
@@ -600,7 +607,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                 <p className={styles.eyebrow} style={{ color: "#073b2b" }}>
                   Visit the academy
                 </p>
-                <h2 className={detailStyles.asideTitle}>Indira Road, Farmgate</h2>
+                <p className={detailStyles.asideTitle}>Indira Road, Farmgate</p>
                 <div className={detailStyles.asidePhoto}>
                   <Image
                     src={PHOTO.int1}

@@ -159,7 +159,7 @@ export function FaqList({ items, tone = "light" }: FaqListProps) {
       {items.map(([question, answer], index) => (
         <details key={question} open={index === 0}>
           <summary>
-            <span className={styles.question}>{question}</span>
+            <h3 className={styles.question}>{question}</h3>
             <span className={styles.plus} aria-hidden="true">
               +
             </span>

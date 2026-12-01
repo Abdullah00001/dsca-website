@@ -92,6 +92,9 @@ export const FOOTER_AREA_LINKS: readonly NavItem[] = [
   { label: "Bijoy Sarani", href: "/locations/bijoy-sarani" },
   { label: "Agargaon", href: "/locations/agargaon" },
   { label: "Hatirjheel", href: "/locations/hatirjheel" },
+  { label: "Elephant Road", href: "/locations/elephant-road" },
+  { label: "Mirpur", href: "/locations/mirpur" },
+  { label: "Uttara", href: "/locations/uttara" },
 ] as const;
 
 /**
