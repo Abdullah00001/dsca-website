@@ -14,6 +14,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import Script from "next/script";
 import gsap from "gsap";
 import {
@@ -54,7 +55,42 @@ declare global {
   }
 }
 
-type Status = "idle" | "submitting" | "success" | "error";
+type Status = "idle" | "submitting" | "error";
+
+type FieldErrors = {
+  name?: string;
+  email?: string;
+  phone?: string;
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Required-field messages shown under the controls.
+ *
+ * @param data - Submitted form data.
+ * @returns Errors keyed by field name.
+ */
+function fieldErrorsFrom(data: FormData): FieldErrors {
+  const errors: FieldErrors = {};
+  const name = String(data.get("name") ?? "").trim();
+  const phone = String(data.get("phone") ?? "").trim();
+  const email = String(data.get("email") ?? "").trim();
+
+  if (name.length < 2) {
+    errors.name = ENROL_CONTENT.requiredName;
+  }
+  if (phone.length < 6) {
+    errors.phone = ENROL_CONTENT.requiredPhone;
+  }
+  if (!email) {
+    errors.email = ENROL_CONTENT.requiredEmail;
+  } else if (!EMAIL_PATTERN.test(email)) {
+    errors.email = ENROL_CONTENT.invalidEmail;
+  }
+
+  return errors;
+}
 
 type EnrolFormProps = {
   /** Home keeps its title and lead. Contact passes its own heading. */
@@ -78,13 +114,21 @@ export function EnrolForm({
 }: EnrolFormProps) {
   const captchaRef = useRef<HTMLDivElement>(null);
   const courseWrapRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const captchaMountId = useId();
   const listboxId = useId();
+  const successTitleId = useId();
+  const nameErrorId = useId();
+  const emailErrorId = useId();
+  const phoneErrorId = useId();
 
   const [token, setToken] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [successOpen, setSuccessOpen] = useState(false);
   const [courseOpen, setCourseOpen] = useState(false);
   const [course, setCourse] = useState<CourseOption>(ENROL_COURSE_OPTIONS[0]!);
 
@@ -112,6 +156,27 @@ export function EnrolForm({
       document.removeEventListener("keydown", onKey);
     };
   }, [courseOpen]);
+
+  useEffect(() => {
+    if (!successOpen) {
+      return;
+    }
+
+    closeRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSuccessOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [successOpen]);
 
   /**
    * Mounts the Turnstile widget once the Cloudflare script is ready.
@@ -162,15 +227,31 @@ export function EnrolForm({
 
     const form = event.currentTarget;
     const data = new FormData(form);
+    const nextFieldErrors = fieldErrorsFrom(data);
+    const missingCaptcha = !token;
 
-    if (!token) {
-      setError("Please complete the captcha.");
+    setFieldErrors(nextFieldErrors);
+    setError(missingCaptcha ? "Please complete the captcha." : "");
+
+    if (Object.keys(nextFieldErrors).length > 0 || missingCaptcha) {
       setStatus("error");
+      const firstInvalid = nextFieldErrors.name
+        ? "name"
+        : nextFieldErrors.email
+          ? "email"
+          : nextFieldErrors.phone
+            ? "phone"
+            : null;
+      const control = firstInvalid
+        ? form.elements.namedItem(firstInvalid)
+        : null;
+      if (control instanceof HTMLInputElement) {
+        control.focus();
+      }
       return;
     }
 
     setStatus("submitting");
-    setError("");
 
     try {
       const res = await fetch(endpoint, {
@@ -193,7 +274,16 @@ export function EnrolForm({
         throw new Error(body?.error ?? "Something went wrong.");
       }
 
-      setStatus("success");
+      form.reset();
+      setCourse(ENROL_COURSE_OPTIONS[0]!);
+      setFieldErrors({});
+      setError("");
+      setToken("");
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+      }
+      setStatus("idle");
+      setSuccessOpen(true);
     } catch (err) {
       setStatus("error");
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -211,18 +301,12 @@ export function EnrolForm({
         strategy="afterInteractive"
         onLoad={mountTurnstile}
       />
-      {status === "success" ? (
-            <div className={styles.success}>
-              <h2 className={styles.successTitle}>
-                {ENROL_CONTENT.successTitleBefore}{" "}
-                <em className={styles.accent}>
-                  {ENROL_CONTENT.successTitleAccent}
-                </em>
-              </h2>
-              <p className={styles.successBody}>{ENROL_CONTENT.successBody}</p>
-            </div>
-          ) : (
-            <form className={styles.form} onSubmit={onSubmit} noValidate>
+      <form
+        ref={formRef}
+        className={styles.form}
+        onSubmit={onSubmit}
+        noValidate
+      >
               {heading ? (
                 <>
                   <h2 id="enrol-heading" className={styles.title}>
@@ -242,12 +326,23 @@ export function EnrolForm({
               <Field
                 label={ENROL_CONTENT.fields.name.label}
                 htmlFor={ENROL_CONTENT.fields.name.id}
+                error={fieldErrors.name}
+                errorId={nameErrorId}
               >
                 <Input
                   id={ENROL_CONTENT.fields.name.id}
                   name="name"
                   required
                   autoComplete="name"
+                  disabled={status === "submitting"}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? nameErrorId : undefined}
+                  className={fieldErrors.name ? styles.invalid : undefined}
+                  onChange={() =>
+                    setFieldErrors((current) =>
+                      current.name ? { ...current, name: undefined } : current,
+                    )
+                  }
                 />
               </Field>
 
@@ -255,17 +350,31 @@ export function EnrolForm({
                 <Field
                   label={ENROL_CONTENT.fields.email.label}
                   htmlFor={ENROL_CONTENT.fields.email.id}
+                  error={fieldErrors.email}
+                  errorId={emailErrorId}
                 >
                   <Input
                     id={ENROL_CONTENT.fields.email.id}
                     name="email"
                     type="email"
+                    required
                     autoComplete="email"
+                    disabled={status === "submitting"}
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? emailErrorId : undefined}
+                    className={fieldErrors.email ? styles.invalid : undefined}
+                    onChange={() =>
+                      setFieldErrors((current) =>
+                        current.email ? { ...current, email: undefined } : current,
+                      )
+                    }
                   />
                 </Field>
                 <Field
                   label={ENROL_CONTENT.fields.phone.label}
                   htmlFor={ENROL_CONTENT.fields.phone.id}
+                  error={fieldErrors.phone}
+                  errorId={phoneErrorId}
                 >
                   <Input
                     id={ENROL_CONTENT.fields.phone.id}
@@ -273,6 +382,15 @@ export function EnrolForm({
                     type="tel"
                     required
                     autoComplete="tel"
+                    disabled={status === "submitting"}
+                    aria-invalid={Boolean(fieldErrors.phone)}
+                    aria-describedby={fieldErrors.phone ? phoneErrorId : undefined}
+                    className={fieldErrors.phone ? styles.invalid : undefined}
+                    onChange={() =>
+                      setFieldErrors((current) =>
+                        current.phone ? { ...current, phone: undefined } : current,
+                      )
+                    }
                   />
                 </Field>
               </div>
@@ -293,6 +411,7 @@ export function EnrolForm({
                     aria-expanded={courseOpen}
                     aria-controls={listboxId}
                     aria-labelledby={`${ENROL_CONTENT.fields.course.id}-label`}
+                    disabled={status === "submitting"}
                     onClick={() => setCourseOpen((open) => !open)}
                     onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
                       if (event.key === "ArrowDown" || event.key === "Enter") {
@@ -347,6 +466,7 @@ export function EnrolForm({
                   id={ENROL_CONTENT.fields.note.id}
                   name="note"
                   rows={4}
+                  disabled={status === "submitting"}
                 />
               </Field>
 
@@ -360,17 +480,62 @@ export function EnrolForm({
 
               <button
                 type="submit"
-                className={`${buttonStyles.btn} ${styles.submit}`}
+                className={`${buttonStyles.btn} ${styles.submit}${
+                  status === "submitting" ? ` ${styles.submitBusy}` : ""
+                }`}
                 data-magnetic="btn"
                 disabled={status === "submitting"}
+                aria-busy={status === "submitting"}
               >
                 <span className={styles.submitLabel}>
-                  {ENROL_CONTENT.submitLabel}
+                  {status === "submitting"
+                    ? ENROL_CONTENT.sendingLabel
+                    : ENROL_CONTENT.submitLabel}
                 </span>
-                <i className={buttonStyles.icon}>→</i>
+                <i className={buttonStyles.icon} aria-hidden="true">
+                  {status === "submitting" ? (
+                    <span className={styles.brew} />
+                  ) : (
+                    "→"
+                  )}
+                </i>
               </button>
-            </form>
-          )}
+      </form>
+      {successOpen
+        ? createPortal(
+            <div className={styles.modalRoot}>
+              <button
+                type="button"
+                className={styles.modalBackdrop}
+                aria-label={ENROL_CONTENT.closeLabel}
+                onClick={() => setSuccessOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={successTitleId}
+                className={styles.modal}
+              >
+                <h2 id={successTitleId} className={styles.successTitle}>
+                  {ENROL_CONTENT.successTitleBefore}{" "}
+                  <em className={styles.accent}>
+                    {ENROL_CONTENT.successTitleAccent}
+                  </em>
+                </h2>
+                <p className={styles.successBody}>{ENROL_CONTENT.successBody}</p>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  className={`${buttonStyles.btn} ${styles.modalClose}`}
+                  onClick={() => setSuccessOpen(false)}
+                >
+                  {ENROL_CONTENT.closeLabel}
+                </button>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

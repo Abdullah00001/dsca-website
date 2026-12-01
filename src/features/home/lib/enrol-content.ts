@@ -36,6 +36,12 @@ export const ENROL_CONTENT = {
     },
   },
   submitLabel: "Confirm My Enrolment",
+  sendingLabel: "Sending",
+  closeLabel: "Close",
+  requiredName: "Enter your full name.",
+  requiredEmail: "Enter your email address.",
+  requiredPhone: "Enter your phone number.",
+  invalidEmail: "Enter a valid email address.",
   successTitleBefore: "Thank",
   successTitleAccent: "you",
   successBody:

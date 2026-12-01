@@ -29,6 +29,10 @@ export interface FieldProps {
   children: ReactNode;
   /** Optional class name on the field wrapper. */
   className?: string;
+  /** Shown under the control when the field is invalid. */
+  error?: string;
+  /** Id of the error text, for `aria-describedby`. */
+  errorId?: string;
 }
 
 /**
@@ -43,6 +47,8 @@ export function Field({
   labelId,
   children,
   className,
+  error,
+  errorId,
 }: FieldProps) {
   return (
     <div className={[styles.field, className].filter(Boolean).join(" ")}>
@@ -52,6 +58,11 @@ export function Field({
         <span id={labelId}>{label}</span>
       )}
       {children}
+      {error ? (
+        <p id={errorId} className={styles.fieldError} role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

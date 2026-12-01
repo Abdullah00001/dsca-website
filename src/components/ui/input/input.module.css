@@ -48,6 +48,13 @@
   box-shadow: 0 0 0 4px rgba(242, 184, 74, 0.3);
 }
 
+.fieldError {
+  margin: 0;
+  font: 600 13px / 1.4 var(--font-body);
+  letter-spacing: 0;
+  color: #b82105;
+}
+
 @media (max-width: 767px) {
   .control,
   .textarea {

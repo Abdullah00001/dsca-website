@@ -9,10 +9,7 @@ import { verifyTurnstile } from "@/libs/turnstile-server";
 
 const enrolSchema = z.object({
   name: z.string().trim().min(2).max(120),
-  email: z.union([
-    z.literal(""),
-    z.string().trim().email().max(160),
-  ]),
+  email: z.string().trim().email().max(160),
   phone: z.string().trim().min(6).max(40),
   course: z.string().trim().min(1).max(80),
   note: z.string().trim().max(1000).optional().default(""),
