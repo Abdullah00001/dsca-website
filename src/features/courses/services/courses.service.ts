@@ -4,6 +4,7 @@
  */
 
 import { ADVANCE_COURSE_DETAIL } from "@/features/courses/lib/details/advance";
+import { FOOD_COURSE_DETAIL } from "@/features/courses/lib/details/food";
 import { INTERMEDIATE_COURSE_DETAIL } from "@/features/courses/lib/details/intermediate";
 import { PROFESSIONAL_COURSE_DETAIL } from "@/features/courses/lib/details/professional";
 import { STARTER_COURSE_DETAIL } from "@/features/courses/lib/details/starter";
@@ -18,6 +19,7 @@ const COURSE_DETAILS: readonly CourseDetail[] = [
   PROFESSIONAL_COURSE_DETAIL,
   STARTER_COURSE_DETAIL,
   ADVANCE_COURSE_DETAIL,
+  FOOD_COURSE_DETAIL,
 ];
 
 /**

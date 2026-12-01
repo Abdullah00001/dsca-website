@@ -79,7 +79,7 @@ export const COURSES_CONTENT = {
       level: "Add-on",
       bestFor: "Anyone who handles food and drink in a café",
       image: "/assets/courses/hall.jpg",
-      href: "/courses",
+      href: "/courses/food",
     },
   ] as const satisfies readonly HomeCourse[],
 } as const;
