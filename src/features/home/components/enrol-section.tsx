@@ -12,6 +12,7 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import Script from "next/script";
 import gsap from "gsap";
@@ -28,6 +29,7 @@ import {
   inputControlClass,
 } from "@/components/ui/input";
 import styles from "@/features/home/components/enrol-section.module.css";
+import { TURNSTILE_SITE_KEY } from "@/libs/turnstile";
 
 type CourseOption = (typeof ENROL_COURSE_OPTIONS)[number];
 
@@ -42,6 +44,8 @@ declare global {
           "expired-callback"?: () => void;
           "error-callback"?: () => void;
           theme?: "light" | "dark" | "auto";
+          size?: "normal" | "compact" | "flexible";
+          appearance?: "always" | "execute" | "interaction-only";
         },
       ) => string;
       reset: (widgetId?: string) => void;
@@ -50,21 +54,22 @@ declare global {
   }
 }
 
-/** Cloudflare always-pass test site key when env is unset. */
-const TURNSTILE_SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "1x00000000000000000000AA";
-
 type Status = "idle" | "submitting" | "success" | "error";
 
-/**
- * Dark forest enrolment band with Cloudflare Turnstile on the form.
- *
- * @returns Enrol section for the home page.
- */
-export function EnrolSection() {
-  "use no memo";
+type EnrolFormProps = {
+  /** Home keeps its title and lead. Contact passes its own heading. */
+  heading?: boolean;
+  /** Short heading for the contact form. The home lead stays off. */
+  title?: ReactNode;
+};
 
-  const rootRef = useRef<HTMLElement>(null);
+/**
+ * Home enrolment card — same fields, captcha, and submit on the contact page.
+ *
+ * @param props - `heading` shows the home title and lead. `title` is the contact heading.
+ * @returns Enrolment form card.
+ */
+export function EnrolForm({ heading = true, title }: EnrolFormProps) {
   const captchaRef = useRef<HTMLDivElement>(null);
   const courseWrapRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -102,67 +107,6 @@ export function EnrolSection() {
     };
   }, [courseOpen]);
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) {
-      return;
-    }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    const card = root.querySelector<HTMLElement>("[data-enrol='card']");
-    const shine = root.querySelector<HTMLElement>("[data-enrol='shine']");
-
-    let observer: IntersectionObserver | null = null;
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        paused: true,
-        defaults: { ease: "power3.out" },
-      });
-
-      if (shine) {
-        tl.fromTo(
-          shine,
-          { xPercent: -130, opacity: 0.55 },
-          { xPercent: 130, opacity: 0, duration: 1.05, ease: "power2.inOut" },
-          0,
-        );
-      }
-
-      if (card) {
-        tl.fromTo(
-          card,
-          { opacity: 0, y: 40, scale: 0.97 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.8,
-            immediateRender: false,
-          },
-          0.08,
-        );
-      }
-
-      observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            tl.play();
-            observer?.disconnect();
-          }
-        },
-        { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
-      );
-      observer.observe(root);
-    }, root);
-
-    return () => {
-      observer?.disconnect();
-      ctx.revert();
-    };
-  }, []);
-
   /**
    * Mounts the Turnstile widget once the Cloudflare script is ready.
    */
@@ -174,7 +118,9 @@ export function EnrolSection() {
 
     widgetIdRef.current = window.turnstile.render(host, {
       sitekey: TURNSTILE_SITE_KEY,
-      theme: "auto",
+      theme: "light",
+      size: "normal",
+      appearance: "always",
       callback: (value) => {
         setToken(value);
         setError("");
@@ -253,21 +199,13 @@ export function EnrolSection() {
   };
 
   return (
-    <section
-      ref={rootRef}
-      id="enrol"
-      className={styles.section}
-      aria-labelledby="enrol-heading"
-    >
+    <div className={styles.card} data-enrol="card">
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onLoad={mountTurnstile}
       />
-      <span className={styles.shine} data-enrol="shine" aria-hidden="true" />
-      <div className={`${layout.g} ${styles.inner}`}>
-        <div className={styles.card} data-enrol="card">
-          {status === "success" ? (
+      {status === "success" ? (
             <div className={styles.success}>
               <h2 className={styles.successTitle}>
                 {ENROL_CONTENT.successTitleBefore}{" "}
@@ -279,15 +217,21 @@ export function EnrolSection() {
             </div>
           ) : (
             <form className={styles.form} onSubmit={onSubmit} noValidate>
-              <h2 id="enrol-heading" className={styles.title}>
-                <span className={styles.line}>{ENROL_CONTENT.titleLine1}</span>
-                <span className={styles.line}>{ENROL_CONTENT.titleLine2}</span>
-                <span className={styles.line}>
-                  {ENROL_CONTENT.titleDash}{" "}
-                  <em className={styles.accent}>{ENROL_CONTENT.titleAccent}</em>
-                </span>
-              </h2>
-              <p className={styles.lead}>{ENROL_CONTENT.lead}</p>
+              {heading ? (
+                <>
+                  <h2 id="enrol-heading" className={styles.title}>
+                    <span className={styles.line}>{ENROL_CONTENT.titleLine1}</span>
+                    <span className={styles.line}>{ENROL_CONTENT.titleLine2}</span>
+                    <span className={styles.line}>
+                      {ENROL_CONTENT.titleDash}{" "}
+                      <em className={styles.accent}>{ENROL_CONTENT.titleAccent}</em>
+                    </span>
+                  </h2>
+                  <p className={styles.lead}>{ENROL_CONTENT.lead}</p>
+                </>
+              ) : title ? (
+                <h2 className={styles.title}>{title}</h2>
+              ) : null}
 
               <Field
                 label={ENROL_CONTENT.fields.name.label}
@@ -421,7 +365,91 @@ export function EnrolSection() {
               </button>
             </form>
           )}
-        </div>
+    </div>
+  );
+}
+
+/**
+ * Dark forest enrolment band with Cloudflare Turnstile on the form.
+ *
+ * @returns Enrol section for the home page.
+ */
+export function EnrolSection() {
+  "use no memo";
+
+  const rootRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const card = root.querySelector<HTMLElement>("[data-enrol='card']");
+    const shine = root.querySelector<HTMLElement>("[data-enrol='shine']");
+
+    let observer: IntersectionObserver | null = null;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: "power3.out" },
+      });
+
+      if (shine) {
+        tl.fromTo(
+          shine,
+          { xPercent: -130, opacity: 0.55 },
+          { xPercent: 130, opacity: 0, duration: 1.05, ease: "power2.inOut" },
+          0,
+        );
+      }
+
+      if (card) {
+        tl.fromTo(
+          card,
+          { opacity: 0, y: 40, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.8,
+            immediateRender: false,
+          },
+          0.08,
+        );
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            tl.play();
+            observer?.disconnect();
+          }
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
+      );
+      observer.observe(root);
+    }, root);
+
+    return () => {
+      observer?.disconnect();
+      ctx.revert();
+    };
+  }, []);
+
+  return (
+    <section
+      ref={rootRef}
+      id="enrol"
+      className={styles.section}
+      aria-labelledby="enrol-heading"
+    >
+      <span className={styles.shine} data-enrol="shine" aria-hidden="true" />
+      <div className={`${layout.g} ${styles.inner}`}>
+        <EnrolForm />
       </div>
     </section>
   );

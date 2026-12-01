@@ -235,7 +235,12 @@
 }
 
 .captcha {
+  width: 300px;
+  max-width: 100%;
   min-height: 65px;
+  overflow: visible;
+  color-scheme: light;
+  background: #fff;
 }
 
 .error {

@@ -1,0 +1,17 @@
+/**
+ * @fileoverview Contact form beside the rocket cards.
+ * @module features/contact/components/form-section.module.css
+ */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

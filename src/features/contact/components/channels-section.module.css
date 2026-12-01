@@ -1,0 +1,120 @@
+/**
+ * @fileoverview Rocket column for the contact methods.
+ * @module features/contact/components/channels-section.module.css
+ */
+
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+.route {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.stack {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin: 0;
+  padding: 8px 36px;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  width: min(100%, 460px);
+  min-height: 150px;
+  padding: 30px 32px;
+  border-radius: 32px;
+  text-decoration: none;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45);
+}
+
+.stack a.card.mint {
+  background: linear-gradient(135deg, #c9f2dc, #8fdcb5);
+  color: #073b2b;
+}
+
+.stack a.card.forest {
+  background: linear-gradient(135deg, #08804f, #055a39);
+  color: #fff;
+}
+
+.stack a.card.gold {
+  background: linear-gradient(135deg, #ffd666, #f2a81f);
+  color: #073b2b;
+}
+
+.stack a.card.paper {
+  background: #fff;
+  color: #073b2b;
+}
+
+.left {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(7, 59, 43, 0.1);
+  color: inherit;
+}
+
+.forest .icon {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.copy {
+  min-width: 0;
+}
+
+.card strong {
+  display: block;
+  font: 800 clamp(22px, 2.2vw, 30px) / 1.05 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.card p {
+  margin: 10px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .stack {
+    padding-inline: 8px;
+  }
+
+  .card {
+    width: min(100%, 420px);
+  }
+}
