@@ -181,46 +181,68 @@ export function trainerPath(trainer: { slug: string }): string {
 }
 
 /**
- * Turns reference hash links inside area closers into app routes.
+ * Decodes basic HTML entities present in imported reference strings.
+ */
+export function decodeEntities(text: string): string {
+  return text.replace(/&amp;/g, "&");
+}
+
+/**
+ * Turns reference links inside area prose and closers into app routes.
  *
  * @param text - Plain sentence from `AREAS`.
- * @returns Text with markdown-like link markers left as plain text segments.
+ * @returns Segments with optional internal `href` targets.
  */
 export function linkifyParts(
   text: string,
 ): { text: string; href?: string }[] {
+  const clean = decodeEntities(text);
+
   const rules: [RegExp, string][] = [
-    [/read about our trainers and DSCA/, "SPLIT_TRAINERS_DSCA"],
     [/(read about our trainers|meet our trainers)/i, "/trainer"],
-    [/read about DSCA/, "/about"],
-    [/(see (?:all )?the (?:Dhaka )?areas we serve)/i, "/locations"],
+    [/read about DSCA/i, "/about"],
+    [/(see (?:all )?the (?:Dhaka )?areas we serve|Dhaka areas we serve)/i, "/locations"],
     [
-      /(compare every option in the full barista course guide|compare the full barista course guide|compare all barista courses in Dhaka|compare barista courses in Dhaka)/i,
+      /(compare every option in the full barista course guide|compare the full barista course guide|compare all barista courses in Dhaka|compare barista courses in Dhaka|full barista course guide)/i,
       "/courses",
     ],
+    [/\b(Barista Intermediate)\b/, "/courses/intermediate"],
   ];
 
-  if (/read about our trainers and DSCA/.test(text)) {
-    const parts = text.split("read about our trainers and DSCA");
-    return [
-      { text: parts[0] ?? "" },
-      { text: "trainers", href: "/trainer" },
-      { text: " and " },
-      { text: "DSCA", href: "/about" },
-      { text: parts[1] ?? "" },
-    ];
+  let segments: { text: string; href?: string }[] = [{ text: clean }];
+
+  if (/read about our trainers and DSCA/.test(clean)) {
+    segments = segments.flatMap((seg) => {
+      if (seg.href || !/read about our trainers and DSCA/.test(seg.text)) {
+        return [seg];
+      }
+      const parts = seg.text.split("read about our trainers and DSCA");
+      return [
+        { text: parts[0] ?? "" },
+        { text: "trainers", href: "/trainer" },
+        { text: " and " },
+        { text: "DSCA", href: "/about" },
+        { text: parts[1] ?? "" },
+      ];
+    });
   }
 
   for (const [pattern, href] of rules) {
-    const match = pattern.exec(text);
-    if (!match || match.index === undefined) continue;
-    const label = match[1] ?? match[0];
-    return [
-      { text: text.slice(0, match.index) },
-      { text: label, href },
-      { text: text.slice(match.index + match[0].length) },
-    ];
+    segments = segments.flatMap((seg) => {
+      if (seg.href) return [seg];
+      const match = pattern.exec(seg.text);
+      if (!match || match.index === undefined) return [seg];
+      const label = match[1] ?? match[0];
+      const fullIdx = seg.text.indexOf(label, match.index);
+      const before = seg.text.slice(0, fullIdx);
+      const after = seg.text.slice(fullIdx + label.length);
+      return [
+        ...(before ? [{ text: before }] : []),
+        { text: label, href },
+        ...(after ? [{ text: after }] : []),
+      ];
+    });
   }
 
-  return [{ text }];
+  return segments.filter((seg) => seg.text.length > 0);
 }

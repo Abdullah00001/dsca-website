@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LocationsView } from "@/features/locations";
-import { AREAS, AREA_LIST } from "@/libs/catalog";
+import { AREAS, AREA_LIST, decodeEntities } from "@/libs/catalog";
 
 /**
  * Prebuilds one page per area.
@@ -32,8 +32,8 @@ export async function generateMetadata({
   const name = AREA_LIST.find((area) => area[0] === slug)?.[1];
   if (!page || !name) return {};
   return {
-    title: page.h1,
-    description: String(page.blocks[0]?.[1] ?? ""),
+    title: decodeEntities(page.h1),
+    description: decodeEntities(String(page.blocks[0]?.[1] ?? "")),
   };
 }
 
