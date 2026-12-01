@@ -160,7 +160,7 @@ export function findById<T extends { id: string }>(
 export function linkifyParts(text: string): { text: string; href?: string }[] {
   const rules: [RegExp, string][] = [
     [/read about our trainers and DSCA/, "SPLIT_TRAINERS_DSCA"],
-    [/(read about our trainers|meet our trainers)/i, "/trainers"],
+    [/(read about our trainers|meet our trainers)/i, "/trainer"],
     [/read about DSCA/, "/about"],
     [/(see (?:all )?the (?:Dhaka )?areas we serve)/i, "/locations"],
     [
@@ -173,7 +173,7 @@ export function linkifyParts(text: string): { text: string; href?: string }[] {
     const parts = text.split("read about our trainers and DSCA");
     return [
       { text: parts[0] ?? "" },
-      { text: "trainers", href: "/trainers" },
+      { text: "trainers", href: "/trainer" },
       { text: " and " },
       { text: "DSCA", href: "/about" },
       { text: parts[1] ?? "" },

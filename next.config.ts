@@ -15,6 +15,66 @@ const nextConfig: NextConfig = {
         destination: "/contact",
         statusCode: 301,
       },
+      {
+        source: "/trainers",
+        destination: "/trainer",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/",
+        destination: "/trainer",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/zobayer",
+        destination: "/trainer/zobayer-hosen",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/zobayer/",
+        destination: "/trainer/zobayer-hosen",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/mehedy",
+        destination: "/trainer/mehedy-hasan",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/mehedy/",
+        destination: "/trainer/mehedy-hasan",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/abdullah",
+        destination: "/trainer/abdullah-al-nahid",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/abdullah/",
+        destination: "/trainer/abdullah-al-nahid",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/motaher",
+        destination: "/trainer/motaher-hossain-ebon",
+        statusCode: 301,
+      },
+      {
+        source: "/trainers/motaher/",
+        destination: "/trainer/motaher-hossain-ebon",
+        statusCode: 301,
+      },
+      {
+        source: "/trainner",
+        destination: "/trainer",
+        statusCode: 301,
+      },
+      {
+        source: "/trainner/",
+        destination: "/trainer",
+        statusCode: 301,
+      },
     ];
   },
   turbopack: {

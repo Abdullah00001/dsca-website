@@ -177,6 +177,7 @@
   "trainers": [
     {
       "id": "zobayer",
+      "slug": "zobayer-hosen",
       "n": "Zobayer Hosen",
       "r": "Founder & CEO",
       "g": "c1",
@@ -189,6 +190,7 @@
     },
     {
       "id": "mehedy",
+      "slug": "mehedy-hasan",
       "n": "Mehedy Hasan",
       "r": "Head of Academy Operations",
       "g": "c2",
@@ -201,6 +203,7 @@
     },
     {
       "id": "abdullah",
+      "slug": "abdullah-al-nahid",
       "n": "Abdullah Al Nahid",
       "r": "Coffee Brewing Specialist",
       "g": "c3",
@@ -213,6 +216,7 @@
     },
     {
       "id": "motaher",
+      "slug": "motaher-hossain-ebon",
       "n": "Motaher Hossain Ebon",
       "r": "Head Barista Training Specialist",
       "g": "c4",

@@ -2,7 +2,6 @@
  * @fileoverview Trainer profile (reference `pages.trainer`).
  */
 
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageCta } from "@/components/ui/page-cta";
@@ -11,13 +10,12 @@ import { PageHero } from "@/components/page/page-hero";
 import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
 import {
-  COURSES,
   PHOTO,
   TRAINER_IMAGE,
   TRAINERS,
+  trainerPath,
   type CatalogTrainer,
 } from "../lib";
-import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import layout from "@/styles/layout.module.css";
 
 /**
@@ -57,7 +55,8 @@ export function TrainerView({ trainer }: TrainerViewProps) {
         photo={PHOTO.staff}
         crumbs={[
           { label: "Home", href: "/" },
-          { label: trainer.id },
+          { label: "Trainers", href: "/trainer" },
+          { label: trainer.n },
         ]}
         title={accentLast(trainer.n)}
         extra={
@@ -70,41 +69,16 @@ export function TrainerView({ trainer }: TrainerViewProps) {
         }
       />
       <section className={`${styles.section} ${layout.g}`}>
-        <div className={`${layout.in} ${styles.split}`}>
-          <div className={styles.prose}>
-            <h2 style={{ marginTop: 0 }}>About {first}</h2>
-            <p>{trainer.b}</p>
-            <p>Google reviewers describe the DSCA trainers as knowledgeable, friendly, patient and supportive.</p>
-            <h2>Teaching focus</h2>
-            <ul>
-              {trainer.f.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-          <aside className={`${styles.aside} ${styles.panel}`}>
-            <p className={styles.eyebrow}>Courses</p>
-            {COURSES.slice(0, 4).map((course) => {
-              const href = listCourseDetailSlugs().includes(course.id) ? `/courses/${course.id}` : undefined;
-              const body = (
-                <>
-                  {course.n}
-                  <small>
-                    {course.d} · {course.p}
-                  </small>
-                </>
-              );
-              return href ? (
-                <Link key={course.id} className={styles.courseLink} href={href}>
-                  {body}
-                </Link>
-              ) : (
-                <span key={course.id} className={styles.courseLink}>
-                  {body}
-                </span>
-              );
-            })}
-          </aside>
+        <div className={`${layout.in} ${styles.prose}`}>
+          <h2 style={{ marginTop: 0 }}>About {first}</h2>
+          <p>{trainer.b}</p>
+          <p>Google reviewers describe the DSCA trainers as knowledgeable, friendly, patient and supportive.</p>
+          <h2>Teaching focus</h2>
+          <ul>
+            {trainer.f.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </div>
       </section>
       <section className={`${styles.section} ${styles.band} ${layout.g}`}>
@@ -116,7 +90,7 @@ export function TrainerView({ trainer }: TrainerViewProps) {
             {others.map((item) => (
               <Card
                 key={item.id}
-                href={`/trainers/${item.id}`}
+                href={trainerPath(item)}
                 imageSrc={TRAINER_IMAGE[item.id]}
                 imageAlt=""
                 imageSizes="(max-width: 900px) 100vw, 33vw"

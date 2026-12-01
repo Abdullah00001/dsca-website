@@ -4,4 +4,5 @@
  */
 
 export * from "./trainers-utils";
+export * from "./pillar-content";
 export * from "@/libs/catalog";

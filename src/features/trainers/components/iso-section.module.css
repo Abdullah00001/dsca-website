@@ -1,0 +1,7 @@
+/**
+ * @fileoverview ISO copy width.
+ */
+
+.copy {
+  max-width: 78ch;
+}

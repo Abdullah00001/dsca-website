@@ -1,0 +1,22 @@
+/**
+ * @fileoverview Space and type for the trainer card grid.
+ */
+
+.grid {
+  margin-top: 40px;
+}
+
+.grid :global(h3) {
+  font-size: clamp(30px, 3.4vw, 44px);
+}
+
+.grid :global(small) {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.foot {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}

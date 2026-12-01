@@ -70,7 +70,7 @@ export const SITE_SOCIAL: readonly SocialItem[] = [
 export const FOOTER_QUICK_LINKS: readonly NavItem[] = [
   { label: "Courses", href: "/courses" },
   { label: "About Us", href: "/about" },
-  { label: "Trainers", href: "/trainers" },
+  { label: "Trainers", href: "/trainer" },
   { label: "Blog", href: "/blog" },
   { label: "Verify certificate", href: "/certificate" },
   { label: "Gallery", href: "/gallery" },

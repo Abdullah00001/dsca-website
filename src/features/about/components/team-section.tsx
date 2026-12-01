@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import pages from "@/components/page/pages.module.css";
 import { ABOUT_TEAM_CONTENT } from "@/features/about/lib/team-content";
-import { TRAINER_IMAGE, TRAINERS } from "@/libs/catalog";
+import { TRAINER_IMAGE, TRAINERS, trainerPath } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/about/components/team-section.module.css";
 
@@ -32,7 +32,7 @@ export function TeamSection() {
           {TRAINERS.map((trainer) => (
             <Card
               key={trainer.id}
-              href={`/trainers/${trainer.id}`}
+              href={trainerPath(trainer)}
               imageSrc={TRAINER_IMAGE[trainer.id]}
               imageAlt={`${trainer.n}, ${roles[trainer.id] ?? trainer.r}`}
               imageSizes="(max-width: 800px) 100vw, 25vw"

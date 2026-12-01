@@ -26,6 +26,8 @@ export type CatalogCourse = {
 /** One trainer from the reference `T` array. */
 export type CatalogTrainer = {
   id: string;
+  /** Public profile slug, `/trainer/{slug}`. */
+  slug: string;
   n: string;
   r: string;
   g: string;
@@ -156,6 +158,29 @@ export function findById<T extends { id: string }>(
 }
 
 /**
+ * Finds a trainer by the public slug.
+ *
+ * @param list - Trainer rows.
+ * @param slug - Profile slug.
+ */
+export function findBySlug<T extends { slug: string }>(
+  list: readonly T[],
+  slug: string,
+): T | undefined {
+  return list.find((item) => item.slug === slug);
+}
+
+/**
+ * Profile path for a trainer.
+ *
+ * @param trainer - Record with a public slug.
+ * @returns App path.
+ */
+export function trainerPath(trainer: { slug: string }): string {
+  return `/trainer/${trainer.slug}`;
+}
+
+/**
  * Turns reference hash links inside area closers into app routes.
  *
  * @param text - Plain sentence from `AREAS`.
@@ -166,7 +191,7 @@ export function linkifyParts(
 ): { text: string; href?: string }[] {
   const rules: [RegExp, string][] = [
     [/read about our trainers and DSCA/, "SPLIT_TRAINERS_DSCA"],
-    [/(read about our trainers|meet our trainers)/i, "/trainers"],
+    [/(read about our trainers|meet our trainers)/i, "/trainer"],
     [/read about DSCA/, "/about"],
     [/(see (?:all )?the (?:Dhaka )?areas we serve)/i, "/locations"],
     [
@@ -179,7 +204,7 @@ export function linkifyParts(
     const parts = text.split("read about our trainers and DSCA");
     return [
       { text: parts[0] ?? "" },
-      { text: "trainers", href: "/trainers" },
+      { text: "trainers", href: "/trainer" },
       { text: " and " },
       { text: "DSCA", href: "/about" },
       { text: parts[1] ?? "" },

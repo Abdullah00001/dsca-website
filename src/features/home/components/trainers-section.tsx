@@ -206,7 +206,7 @@ export function TrainersSection() {
         {TRAINERS_CONTENT.trainers.map((trainer) => (
           <Link
             key={trainer.id}
-            href="/trainers"
+            href={trainer.href}
             className={styles.card}
             role="listitem"
           >

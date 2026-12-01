@@ -19,7 +19,7 @@ export interface NavItem {
 export const NAV_PRIMARY: readonly NavItem[] = [
   { label: "Courses", href: "/courses" },
   { label: "Locations", href: "/locations" },
-  { label: "Trainers", href: "/trainers" },
+  { label: "Trainers", href: "/trainer" },
   { label: "Blog", href: "/blog" },
 ] as const;
 
@@ -30,7 +30,7 @@ export const NAV_MENU: readonly NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Courses", href: "/courses" },
   { label: "Locations", href: "/locations" },
-  { label: "Trainers", href: "/trainers" },
+  { label: "Trainers", href: "/trainer" },
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Certificate", href: "/certificate" },

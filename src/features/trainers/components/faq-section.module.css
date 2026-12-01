@@ -1,0 +1,8 @@
+/**
+ * @fileoverview Space between the FAQ heading and the accordion.
+ */
+
+.stack {
+  display: grid;
+  gap: 28px;
+}
