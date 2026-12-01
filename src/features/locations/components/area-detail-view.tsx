@@ -606,7 +606,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
 
             <aside className={styles.aside}>
               <div className={`${detailStyles.asideCard} ${detailStyles.asideGold}`}>
-                <p className={styles.eyebrow} style={{ color: "#073b2b" }}>
+                <p className={styles.eyebrow} style={{ color: "#ffe08a" }}>
                   Visit the academy
                 </p>
                 <p className={detailStyles.asideTitle}>Indira Road, Farmgate</p>
@@ -624,9 +624,7 @@ export function AreaDetailView({ page, name, slug }: AreaDetailViewProps) {
                   <br />
                   {hoursRow}
                 </p>
-                <Button href={GMAP} variant="dark">
-                  Google Maps
-                </Button>
+                <Button href={GMAP}>Google Maps</Button>
               </div>
 
               <div className={`${detailStyles.asideCard} ${detailStyles.asidePaper}`}>

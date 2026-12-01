@@ -398,7 +398,7 @@ export function CertificateView() {
                   See how Specialty Coffee Association training works at DSCA.
                 </p>
                 <div className={certStyles.scaActions}>
-                  <Button href="/sca-certification" variant="dark">
+                  <Button href="/sca-certification">
                     Explore SCA Certification
                   </Button>
                 </div>

@@ -1,23 +1,20 @@
 /**
- * @fileoverview Farmgate academy highlight band on the locations hub.
+ * @fileoverview Farmgate academy visit card and embedded Google Map on `/location`.
  * @module features/locations/components/academy-highlight
  */
 
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { Button } from "@/components/ui/button";
+import { MAP_CONTENT } from "@/features/home/lib/map-content";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
-import { ADDRESS, HOURS, PHOTO } from "@/features/locations/lib";
+import { ADDRESS, HOURS, PHONE, TEL } from "@/features/locations/lib";
 import hubStyles from "@/features/locations/styles/locations-view.module.css";
 
-const GMAP =
-  "https://www.google.com/maps/search/?api=1&query=Dhaka+Specialty+Coffee+Academy+Farmgate";
-
 /**
- * Asymmetric photo + warm gold Farmgate card with GSAP entrance.
+ * Interactive Farmgate map + deep-emerald DSCA campus card with GSAP entrance.
  *
  * @returns Academy highlight grid.
  */
@@ -32,15 +29,14 @@ export function AcademyHighlight() {
 
     let stop = () => {};
     const ctx = gsap.context(() => {
-      const photo = root.querySelector<HTMLElement>(`.${hubStyles.academyPhoto}`);
-      const img = photo?.querySelector("img");
+      const mapFrame = root.querySelector<HTMLElement>(`.${hubStyles.academyMapFrame}`);
       const card = root.querySelector<HTMLElement>(`.${hubStyles.academyCard}`);
 
       stop = playOnEnter(root, () => {
         const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
-        if (photo) {
+        if (mapFrame) {
           tl.fromTo(
-            photo,
+            mapFrame,
             { clipPath: "inset(8% 4% round 32px)", opacity: 0.4 },
             {
               clipPath: "inset(0% 0% round 32px)",
@@ -49,20 +45,6 @@ export function AcademyHighlight() {
               ease: "power4.out",
               immediateRender: false,
               clearProps: "clipPath,opacity",
-            },
-            0,
-          );
-        }
-        if (img) {
-          tl.fromTo(
-            img,
-            { scale: 1.09 },
-            {
-              scale: 1,
-              duration: 1.1,
-              ease: "power2.out",
-              immediateRender: false,
-              clearProps: "transform",
             },
             0,
           );
@@ -93,32 +75,51 @@ export function AcademyHighlight() {
 
   return (
     <div ref={rootRef} className={hubStyles.academyGrid}>
-      <div className={hubStyles.academyPhoto}>
-        <Image
-          src={PHOTO.int1}
-          alt="Dhaka Specialty Coffee Academy campus on Indira Road, Farmgate"
-          fill
-          sizes="(max-width: 900px) 100vw, 55vw"
-          className={hubStyles.academyImg}
+      <div className={hubStyles.academyMapFrame}>
+        <iframe
+          src={MAP_CONTENT.embedSrc}
+          title={MAP_CONTENT.embedTitle}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
         />
       </div>
+
       <div className={hubStyles.academyCard}>
         <p className={hubStyles.academyEyebrow}>The academy</p>
         <h2 className={hubStyles.academyTitle}>
           Farmgate, <em className={hubStyles.academyAccent}>Dhaka</em>
         </h2>
-        <p className={hubStyles.academyBody}>
-          {ADDRESS}
-          <br />
-          Open {HOURS}
+        <p className={hubStyles.academyLead}>
+          Walk in to inspect our espresso machines, meet our instructors, and plan your batch schedule in person.
         </p>
+
+        <dl className={hubStyles.academyFacts}>
+          <div className={hubStyles.academyFact}>
+            <dt>Address</dt>
+            <dd>
+              <address style={{ fontStyle: "normal" }}>{ADDRESS}</address>
+            </dd>
+          </div>
+          <div className={hubStyles.academyFact}>
+            <dt>Open hours</dt>
+            <dd>{HOURS}</dd>
+          </div>
+          <div className={hubStyles.academyFact}>
+            <dt>Hotline</dt>
+            <dd>
+              <a href={TEL}>{PHONE}</a>
+            </dd>
+          </div>
+        </dl>
+
         <div className={hubStyles.academyCta}>
-          <Button href={GMAP} variant="dark">
-            Google Maps
+          <Button href="/contact">Book a Campus Visit</Button>
+          <Button href={MAP_CONTENT.directionsHref} variant="ghost">
+            Get Directions
           </Button>
         </div>
       </div>
     </div>
   );
 }
-

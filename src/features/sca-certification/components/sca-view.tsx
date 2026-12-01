@@ -431,7 +431,7 @@ export function ScaView() {
                 <div>
                   <strong>{SCA_CAREER_PATHS.ctaLead}</strong>
                 </div>
-                <Button href={SCA_WHATSAPP} variant="dark">
+                <Button href={SCA_WHATSAPP}>
                   {SCA_CAREER_PATHS.ctaLabel}
                 </Button>
               </div>
