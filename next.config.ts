@@ -68,6 +68,9 @@ const REDIRECT_PAIRS: readonly [string, string][] = [
     "/blog/barista-career-guide-bangladesh-cafes-hotels-and-freelancing",
   ],
 
+  // Legacy certificate verification URL -> /certificate?code=:roll
+  ["/verify-certificate/:roll", "/certificate?code=:roll"],
+
   // Legal -> /privacy-policy & /terms-and-conditions
   ["/privacy", "/privacy-policy"],
   ["/terms", "/terms-and-conditions"],
@@ -81,6 +84,18 @@ const nextConfig: NextConfig = {
       { source, destination, statusCode: 301 as const },
       { source: `${source}/`, destination, statusCode: 301 as const },
     ]);
+  },
+  async headers() {
+    return [
+      {
+        source: "/dsca-739482/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
+      {
+        source: "/api/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
   },
   turbopack: {
     rules: {

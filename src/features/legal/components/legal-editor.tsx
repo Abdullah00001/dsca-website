@@ -7,6 +7,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { ADMIN_LEGAL_PATH } from "@/libs/admin-paths";
 import { AdminSignOut } from "@/features/legal/components/admin-sign-out";
 import { LEGAL_PAGES, type LegalSlug } from "@/features/legal/lib/legal-slugs";
 import layout from "@/styles/layout.module.css";
@@ -94,7 +95,7 @@ export function LegalEditor({ slug, initialBody, updatedLabel }: LegalEditorProp
             <Link className={styles.quiet} href={page.href}>
               View page
             </Link>
-            <Link className={styles.quiet} href="/admin/legal">
+            <Link className={styles.quiet} href={ADMIN_LEGAL_PATH}>
               All documents
             </Link>
             <AdminSignOut />

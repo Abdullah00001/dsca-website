@@ -7,6 +7,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { ADMIN_LEGAL_PATH } from "@/libs/admin-paths";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/legal/components/admin.module.css";
 
@@ -35,7 +36,7 @@ export function AdminLogin() {
         setError("That password did not match.");
         return;
       }
-      router.push("/admin/legal");
+      router.push(ADMIN_LEGAL_PATH);
       router.refresh();
     } catch {
       setError("Could not sign in. Try again.");

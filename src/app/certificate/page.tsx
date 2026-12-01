@@ -4,7 +4,10 @@
 
 import type { Metadata } from "next";
 import { CertificateView } from "@/features/certificate";
+import { verifyCertificateByCode } from "@/libs/db/certificates";
 import { SITE_URL, constructMetadata } from "@/libs/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = constructMetadata({
   title: "Verify a DSCA Certificate | DSCA",
@@ -45,14 +48,30 @@ const jsonLd = {
  *
  * @returns Certificate verification view and structured data.
  */
-export default function CertificatePage() {
+export default async function CertificatePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ code?: string; roll?: string }>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const initialCode = (params.code ?? params.roll ?? "").trim();
+  const initialCert = initialCode ? await verifyCertificateByCode(initialCode) : null;
+  const initialResult = initialCode
+    ? initialCert
+      ? ({ status: "ok", certificate: initialCert } as const)
+      : ({ status: "bad" } as const)
+    : null;
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <CertificateView />
+      <CertificateView
+        initialCode={initialCode}
+        initialResult={initialResult}
+      />
     </>
   );
 }

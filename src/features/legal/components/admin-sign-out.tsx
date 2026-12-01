@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ADMIN_BASE_PATH } from "@/libs/admin-paths";
 import styles from "@/features/legal/components/admin.module.css";
 
 /**
@@ -22,7 +23,7 @@ export function AdminSignOut() {
     setPending(true);
     try {
       await fetch("/api/admin/session", { method: "DELETE" });
-      router.push("/admin");
+      router.push(ADMIN_BASE_PATH);
       router.refresh();
     } finally {
       setPending(false);

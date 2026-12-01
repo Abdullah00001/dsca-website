@@ -27,7 +27,48 @@ import certStyles from "../styles/certificate-view.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SAMPLE_CERT_ID = "DSCA-2026-0001";
+const SAMPLE_CERT_ID = "1001";
+
+type VerifiedCertificate = {
+  roll: string;
+  studentName: string;
+  courseName: string;
+  issueDate: string;
+  certificatePdf: string;
+};
+
+function formatIssueDate(raw: string): string {
+  const clean = raw.trim();
+  if (!clean) return "Verified Active";
+  const parsed = new Date(`${clean}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime())) return clean;
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function toDownloadUrl(rawUrl: string): string {
+  const clean = rawUrl.trim();
+  const driveMatch = clean.match(/https:\/\/drive\.google\.com\/file\/d\/([^/]+)/i);
+  if (driveMatch?.[1]) {
+    return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
+  }
+  return clean;
+}
+
+function toPreviewUrl(rawUrl: string): string {
+  const clean = rawUrl.trim();
+  const driveMatch = clean.match(/https:\/\/drive\.google\.com\/file\/d\/([^/]+)/i);
+  if (driveMatch?.[1]) {
+    return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+  }
+  return clean.includes("#")
+    ? clean
+    : `${clean}#toolbar=0&navpanes=0&view=FitH`;
+}
 
 const STEPS = [
   [
@@ -47,13 +88,31 @@ const STEPS = [
   ],
 ] as const;
 
+export type CertificateViewProps = {
+  initialCode?: string;
+  initialResult?:
+    | { status: "ok"; certificate: VerifiedCertificate }
+    | { status: "bad" }
+    | null;
+};
+
 /**
  * Certificate verification page with GSAP reveals and SCA certification cross-link.
  */
-export function CertificateView() {
+export function CertificateView({
+  initialCode = "",
+  initialResult = null,
+}: CertificateViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [certInput, setCertInput] = useState("");
-  const [result, setResult] = useState<"ok" | "bad" | null>(null);
+  const [certInput, setCertInput] = useState(initialCode);
+  const [loading, setLoading] = useState(false);
+  const [copiedRoll, setCopiedRoll] = useState<string | null>(null);
+  const [result, setResult] = useState<
+    | { status: "ok"; certificate: VerifiedCertificate }
+    | { status: "bad" }
+    | { status: "error"; message: string }
+    | null
+  >(initialResult);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -190,19 +249,67 @@ export function CertificateView() {
     };
   }, []);
 
-  const verifyValue = (raw: string) => {
-    const clean = raw.trim().toUpperCase();
-    setResult(clean === SAMPLE_CERT_ID ? "ok" : "bad");
+  const verifyValue = async (raw: string) => {
+    const clean = raw.trim();
+    if (!clean) {
+      setResult({ status: "error", message: "Please enter a certificate roll or ID." });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `/api/certificates/verify?code=${encodeURIComponent(clean)}`,
+        { cache: "no-store" },
+      );
+      if (response.status === 404) {
+        setResult({ status: "bad" });
+        return;
+      }
+      const data = (await response.json()) as {
+        found?: boolean;
+        certificate?: VerifiedCertificate;
+        error?: string;
+      };
+      if (!response.ok || !data.found || !data.certificate) {
+        setResult({
+          status: "error",
+          message: data.error || "Unable to verify right now. Please try again.",
+        });
+        return;
+      }
+      setResult({ status: "ok", certificate: data.certificate });
+    } catch {
+      setResult({
+        status: "error",
+        message: "Connection interrupted while verifying. Please try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    verifyValue(certInput);
+    void verifyValue(certInput);
   };
 
   const handleTrySample = () => {
     setCertInput(SAMPLE_CERT_ID);
-    verifyValue(SAMPLE_CERT_ID);
+    void verifyValue(SAMPLE_CERT_ID);
+  };
+
+  const handleCopyVerifyLink = async (roll: string) => {
+    const shareUrl = `${window.location.origin}/certificate?code=${encodeURIComponent(roll)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedRoll(roll);
+      setTimeout(() => {
+        setCopiedRoll((prev) => (prev === roll ? null : prev));
+      }, 2200);
+    } catch {
+      // Clipboard unavailable in insecure context
+    }
   };
 
   return (
@@ -244,14 +351,14 @@ export function CertificateView() {
                     className={certStyles.verifyInput}
                   />
                 </div>
-                <button className={`${btn.btn} ${btn.dark}`} type="submit">
-                  <span>Verify</span>
+                <button className={btn.btn} type="submit" disabled={loading}>
+                  <span>{loading ? "Verifying" : "Verify"}</span>
                   <i className={btn.icon}>→</i>
                 </button>
               </form>
 
               <div className={certStyles.sampleRow} data-cert-hero>
-                <span>Test lookup with sample ID:</span>
+                <span>Test lookup with sample roll:</span>
                 <button
                   type="button"
                   onClick={handleTrySample}
@@ -261,32 +368,128 @@ export function CertificateView() {
                 </button>
               </div>
 
-              {result === "ok" ? (
+              {result?.status === "ok" ? (
                 <div className={`${certStyles.resultCard} ${certStyles.resultOk}`} role="status">
-                  <div className={certStyles.resultHead}>
-                    <h2 className={certStyles.resultTitle}>Certificate verified</h2>
-                    <span className={`${certStyles.resultBadge} ${certStyles.badgeOk}`}>
-                      Authentic
+                  <div className={certStyles.credentialBand}>
+                    <div className={certStyles.credentialSeal}>
+                      <span className={certStyles.sealIcon} aria-hidden="true">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                      </span>
+                      <p className={certStyles.sealLabel}>DSCA Official Credential</p>
+                    </div>
+                    <span className={certStyles.authPill}>
+                      <span className={certStyles.authDot} aria-hidden="true" />
+                      Authentic · Verified
                     </span>
                   </div>
-                  <dl className={certStyles.resultMeta}>
-                    <div>
-                      <dt>Student</dt>
-                      <dd>Sample Student</dd>
+
+                  <div className={certStyles.credentialBody}>
+                    <div className={certStyles.recipientRow}>
+                      <p className={certStyles.recipientKicker}>Awarded To</p>
+                      <span className={certStyles.rollChip}>
+                        Roll #{result.certificate.roll}
+                      </span>
                     </div>
-                    <div>
-                      <dt>Course</dt>
-                      <dd>Barista Professional, 10 days</dd>
+
+                    <h2 className={certStyles.recipientName}>
+                      {result.certificate.studentName}
+                    </h2>
+
+                    <div className={certStyles.coursePill}>
+                      <span className={certStyles.coursePillTag}>Program</span>
+                      <span>{result.certificate.courseName}</span>
                     </div>
-                    <div>
-                      <dt>Issued</dt>
-                      <dd>14 March 2026</dd>
+
+                    <dl className={certStyles.credentialMeta}>
+                      <div>
+                        <dt>Issued By</dt>
+                        <dd>DSCA Farmgate</dd>
+                      </div>
+                      <div>
+                        <dt>Issue Status</dt>
+                        <dd>{formatIssueDate(result.certificate.issueDate)}</dd>
+                      </div>
+                      <div>
+                        <dt>Standard</dt>
+                        <dd>ISO 9001:2015</dd>
+                      </div>
+                    </dl>
+
+                    <div className={certStyles.credentialActions}>
+                      {result.certificate.certificatePdf ? (
+                        <>
+                          <a
+                            href={toDownloadUrl(result.certificate.certificatePdf)}
+                            target="_blank"
+                            rel="noreferrer"
+                            download={`DSCA-Certificate-${result.certificate.roll}.pdf`}
+                            data-magnetic="btn"
+                            className={btn.btn}
+                          >
+                            <span>Download Certificate</span>
+                            <i className={btn.icon}>↓</i>
+                          </a>
+                          <button
+                            type="button"
+                            className={certStyles.copyBtn}
+                            onClick={() => void handleCopyVerifyLink(result.certificate.roll)}
+                          >
+                            {copiedRoll === result.certificate.roll
+                              ? "Link Copied ✓"
+                              : "Copy Verify Link"}
+                          </button>
+                        </>
+                      ) : (
+                        <div className={certStyles.pendingCard}>
+                          <p className={certStyles.pendingTitle}>
+                            Digital certificate not ready yet
+                          </p>
+                          <p className={certStyles.pendingNotice}>
+                            This graduate record is verified in our registry, while the downloadable PDF is still being prepared. Please contact us to receive your copy.
+                          </p>
+                          <div className={certStyles.pendingLinks}>
+                            <Link href="/contact" className={certStyles.pendingActionLink}>
+                              Contact Us →
+                            </Link>
+                            <a
+                              href={WHATSAPP}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={certStyles.pendingActionLink}
+                            >
+                              WhatsApp DSCA ↗
+                            </a>
+                            <button
+                              type="button"
+                              className={certStyles.copyBtn}
+                              style={{ minHeight: 34, padding: "0 14px", fontSize: 11 }}
+                              onClick={() => void handleCopyVerifyLink(result.certificate.roll)}
+                            >
+                              {copiedRoll === result.certificate.roll
+                                ? "Link Copied ✓"
+                                : "Copy Verify Link"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  </dl>
+                  </div>
                 </div>
               ) : null}
 
-              {result === "bad" ? (
+              {result?.status === "bad" ? (
                 <div className={`${certStyles.resultCard} ${certStyles.resultBad}`} role="status">
                   <div className={certStyles.resultHead}>
                     <h2 className={certStyles.resultTitle}>No certificate found</h2>
@@ -295,7 +498,7 @@ export function CertificateView() {
                     </span>
                   </div>
                   <p className={certStyles.resultBody}>
-                    Check the number and try again, or{" "}
+                    Check the certificate number and try again, or{" "}
                     <a href={WHATSAPP} target="_blank" rel="noreferrer">
                       message DSCA on WhatsApp
                     </a>{" "}
@@ -303,24 +506,80 @@ export function CertificateView() {
                   </p>
                 </div>
               ) : null}
+
+              {result?.status === "error" ? (
+                <div className={`${certStyles.resultCard} ${certStyles.resultBad}`} role="status">
+                  <div className={certStyles.resultHead}>
+                    <h2 className={certStyles.resultTitle}>Verification notice</h2>
+                    <span className={`${certStyles.resultBadge} ${certStyles.badgeBad}`}>
+                      Retry
+                    </span>
+                  </div>
+                  <p className={certStyles.resultBody}>{result.message}</p>
+                </div>
+              ) : null}
             </div>
 
             <div className={certStyles.specimenWrap}>
-              <div className={certStyles.specimenCard}>
-                <div className={certStyles.specimenFrame}>
-                  <Image
-                    src={PHOTO.cert}
-                    alt="DSCA ISO 9001:2015 certificate"
-                    width={440}
-                    height={570}
-                    className={certStyles.specimenImg}
-                  />
-                </div>
-                <div className={certStyles.specimenFoot}>
-                  <p className={certStyles.specimenCaption}>DSCA ISO 9001:2015 certificate</p>
-                  <span className={certStyles.specimenId}>{SAMPLE_CERT_ID}</span>
-                </div>
-              </div>
+              {(() => {
+                const verifiedPdf =
+                  result?.status === "ok" ? result.certificate.certificatePdf : "";
+                return (
+                  <div
+                    className={`${certStyles.specimenCard} ${
+                      verifiedPdf ? certStyles.specimenCardPreview : ""
+                    }`.trim()}
+                  >
+                    <div
+                      className={`${certStyles.specimenFrame} ${
+                        verifiedPdf ? certStyles.specimenFramePreview : ""
+                      }`.trim()}
+                    >
+                      {verifiedPdf ? (
+                        <iframe
+                          key={verifiedPdf}
+                          src={toPreviewUrl(verifiedPdf)}
+                          title={`Certificate PDF preview for ${result?.status === "ok" ? result.certificate.studentName : "DSCA graduate"}`}
+                          className={certStyles.specimenIframe}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <Image
+                          src={PHOTO.cert}
+                          alt="DSCA ISO 9001:2015 certificate"
+                          width={440}
+                          height={570}
+                          className={certStyles.specimenImg}
+                        />
+                      )}
+                    </div>
+                    <div className={certStyles.specimenFoot}>
+                      <p className={certStyles.specimenCaption}>
+                        {result?.status === "ok"
+                          ? `Holder · ${result.certificate.studentName}`
+                          : "DSCA ISO 9001:2015 certificate"}
+                      </p>
+                      <div className={certStyles.specimenFootMeta}>
+                        <span className={certStyles.specimenId}>
+                          {result?.status === "ok"
+                            ? `Roll #${result.certificate.roll}`
+                            : `Roll #${SAMPLE_CERT_ID}`}
+                        </span>
+                        {verifiedPdf ? (
+                          <a
+                            href={verifiedPdf}
+                            target="_blank"
+                            rel="noreferrer"
+                            className={certStyles.specimenOpen}
+                          >
+                            Open ↗
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </header>
@@ -339,7 +598,7 @@ export function CertificateView() {
               </div>
               <div className={certStyles.ledgerCell} data-cert-ledger>
                 <dt className={certStyles.ledgerLabel}>Lookup ID format</dt>
-                <dd className={certStyles.ledgerValue}>DSCA-YYYY-XXXX</dd>
+                <dd className={certStyles.ledgerValue}>Roll No. (e.g. 1001)</dd>
               </div>
               <div className={certStyles.ledgerCell} data-cert-ledger>
                 <dt className={certStyles.ledgerLabel}>International track</dt>

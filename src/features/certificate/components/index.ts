@@ -4,3 +4,4 @@
  */
 
 export * from "./certificate-view";
+export * from "./admin-certificates-view";
