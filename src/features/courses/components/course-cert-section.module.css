@@ -41,6 +41,23 @@
   }
 }
 
+@media (max-width: 600px) {
+  .actions {
+    margin-top: 22px;
+  }
+
+  .frameWrap {
+    padding: 8px 4px;
+  }
+
+  .paper {
+    width: min(100%, 340px);
+    padding: 10px;
+    border-radius: 16px;
+    transform: rotate(1deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .paper {
     transition: none;

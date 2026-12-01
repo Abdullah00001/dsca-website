@@ -6,6 +6,8 @@
   position: sticky;
   top: 96px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 24px;
   align-self: start;
   overflow: hidden;
@@ -66,6 +68,8 @@
 
 .priceBlock {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 6px;
   padding-bottom: 22px;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.24);
@@ -129,6 +133,8 @@
 
 .action {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 
 .note {
@@ -153,6 +159,45 @@
 @media (max-width: 900px) {
   .card {
     position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    gap: 18px;
+    padding: 22px 20px;
+    border-radius: 24px;
+  }
+
+  .head {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .priceBlock {
+    padding-bottom: 16px;
+  }
+
+  .price {
+    font-size: clamp(38px, 11vw, 48px);
+  }
+
+  .facts {
+    gap: 10px;
+  }
+
+  .fact {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .note {
+    align-items: flex-start;
+    padding-top: 14px;
+  }
+
+  .noteDot {
+    margin-top: 6px;
   }
 }
 

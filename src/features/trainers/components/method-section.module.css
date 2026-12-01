@@ -220,6 +220,28 @@
   }
 }
 
+@media (max-width: 600px) {
+  .stack {
+    gap: 14px;
+  }
+
+  .card {
+    top: calc(76px + var(--card-index, 0) * 10px);
+    gap: 14px;
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .title {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+
+  .body {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud,
   .deckBack {

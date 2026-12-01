@@ -1,0 +1,340 @@
+/**
+ * @fileoverview Styles for natural DSCA area cards, GSAP zig-zag rows, and FAQ split.
+ */
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: clamp(56px, 7vw, 96px);
+}
+
+.introBlock {
+  width: 100%;
+  max-width: 680px;
+  min-width: 0;
+}
+
+.areasBlock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 28px;
+}
+
+.areasHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+
+.hubSearch {
+  margin: 0;
+  width: min(100%, 340px);
+}
+
+.areaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.areaCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 176px;
+  padding: 24px 26px;
+  border-radius: 26px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #d4d8c8);
+  color: var(--fg);
+  text-decoration: none;
+  box-shadow: 0 20px 44px -32px rgba(6, 37, 26, 0.35);
+  transition:
+    background 0.32s ease,
+    border-color 0.32s ease,
+    color 0.32s ease,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s ease;
+}
+
+.areaKicker {
+  font: 700 11px / 1.2 var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gt, #0a7a4b);
+  transition: color 0.32s ease;
+}
+
+.areaTitle {
+  font: 800 clamp(22px, 2vw, 28px) / 1.04 var(--font-display);
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.areaFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  font: 500 14px / 1.45 var(--font-body);
+  color: var(--muted);
+  transition: color 0.32s ease;
+}
+
+.areaArrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 17px;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.32s ease,
+    color 0.32s ease;
+}
+
+.zigzagList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: clamp(52px, 7vw, 92px);
+}
+
+.zigzagRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: clamp(28px, 5.5vw, 80px);
+  align-items: center;
+}
+
+.zigzagReverse {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+}
+
+.zigzagMedia {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5 / 4;
+  border-radius: 32px;
+  background: #06251a;
+  box-shadow: 0 32px 68px -32px rgba(6, 37, 26, 0.52);
+  will-change: transform;
+}
+
+.zigzagMedia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 62%, rgba(6, 20, 14, 0.28));
+  pointer-events: none;
+}
+
+.zigzagImg {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.zigzagBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  width: 100%;
+  gap: 18px;
+  max-width: 54ch;
+}
+
+.zigzagTitle {
+  margin: 0;
+  font: 800 clamp(28px, 3.2vw, 46px) / 0.94 var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.zigzagTitle em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.zigzagCopy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 14px;
+}
+
+.zigzagCopy p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.72;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.zigzagCopy a {
+  color: var(--gt, #0a7a4b);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.zigzagAction {
+  margin-top: 6px;
+}
+
+.zigzagReverse .zigzagMedia {
+  order: 2;
+}
+
+.zigzagReverse .zigzagBody {
+  order: 1;
+  justify-self: end;
+}
+
+.feesBlock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 24px;
+}
+
+.faqSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 5vw, 68px);
+  align-items: start;
+}
+
+.faqHead {
+  position: sticky;
+  top: 96px;
+  min-width: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .areaCard:hover {
+    background: #f2b84a;
+    border-color: #f2b84a;
+    color: #073b2b;
+    transform: translateY(-6px);
+    box-shadow: 0 30px 56px -28px rgba(6, 37, 26, 0.5);
+  }
+
+  .areaCard:hover .areaKicker,
+  .areaCard:hover .areaFoot {
+    color: #073b2b;
+  }
+
+  .areaCard:hover .areaArrow {
+    background: #073b2b;
+    color: #f2b84a;
+    transform: translateX(4px);
+  }
+
+  .zigzagRow:hover .zigzagImg {
+    transform: scale(1.05);
+  }
+}
+
+@media (max-width: 960px) {
+  .areaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .zigzagRow,
+  .zigzagReverse,
+  .faqSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .zigzagReverse .zigzagMedia,
+  .zigzagReverse .zigzagBody {
+    order: 0;
+    justify-self: stretch;
+  }
+
+  .faqHead {
+    position: static;
+  }
+}
+
+@media (max-width: 767px) {
+  .stack {
+    gap: 48px;
+  }
+
+  .areasHeader {
+    gap: 14px;
+  }
+
+  .hubSearch {
+    width: 100%;
+  }
+
+  .zigzagList {
+    gap: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .areaGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .areaCard {
+    min-height: 0;
+    padding: 20px;
+    border-radius: 22px;
+    gap: 12px;
+  }
+
+  .areaTitle {
+    font-size: clamp(20px, 6.2vw, 26px);
+  }
+
+  .zigzagMedia {
+    aspect-ratio: 4 / 3;
+    border-radius: 22px;
+  }
+
+  .zigzagTitle {
+    font-size: clamp(24px, 7.2vw, 34px);
+  }
+
+  .zigzagCopy p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .areaCard,
+  .areaKicker,
+  .areaFoot,
+  .areaArrow,
+  .zigzagImg {
+    transition: none;
+  }
+
+  .zigzagMedia {
+    will-change: auto;
+  }
+}

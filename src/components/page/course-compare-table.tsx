@@ -61,7 +61,7 @@ export function courseCompareRows(
  */
 export function CourseCompareTable({ rows, surface = false }: CourseCompareTableProps) {
   return (
-    <div className={surface ? styles.surface : undefined}>
+    <div className={`${styles.wrap} ${surface ? styles.surface : ""}`.trim()}>
       <div className={styles.scroll}>
         <table className={styles.table} aria-label="Course comparison">
           <thead>

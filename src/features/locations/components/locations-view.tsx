@@ -10,18 +10,15 @@ import { AreaBlocks } from "./area-blocks";
 import { PageHero } from "@/components/page/page-hero";
 import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
+import viewStyles from "../styles/locations-view.module.css";
 import {
   ADDRESS,
   HOURS,
   PAL,
-  PHONE,
   PHOTO,
-  TEL,
-  linkifyParts,
   type AreaPage,
 } from "../lib";
 import layout from "@/styles/layout.module.css";
-import Link from "next/link";
 
 const STATS = [
   ["12", "students per batch, never more"],
@@ -42,55 +39,12 @@ export type LocationsViewProps = {
 };
 
 /**
- * Closer band under an area page (reference `closeBand`).
- *
- * @param props - Close-block title and paragraph.
- * @returns Dark closer.
- */
-function CloseBand({ title, body }: { title: string; body: string }) {
-  const parts = linkifyParts(body);
-  return (
-    <section className={`${styles.section} ${styles.band} ${layout.g}`}>
-      <div className={`${layout.in} ${styles.closer}`}>
-        <h2 className={styles.display} style={{ marginBottom: 24 }}>
-          {title}
-        </h2>
-        <p className={styles.sub} style={{ marginTop: 0, maxWidth: 720 }}>
-          {parts.map((part, index) =>
-            part.href ? (
-              <Link key={index} href={part.href}>{part.text}</Link>
-            ) : (
-              <span key={index}>{part.text}</span>
-            ),
-          )}
-        </p>
-        <div className={styles.actions}>
-          <Button href="/contact">Enroll Now</Button>
-          <Button href="/courses" variant="ghost">See Upcoming Batches</Button>
-          <Button href={TEL} variant="line">Call: {PHONE}</Button>
-        </div>
-        <address style={{ fontStyle: "normal", lineHeight: 1.8, color: "#eefaf3", marginTop: 28 }}>
-          <b style={{ color: "#fff" }}>Dhaka Specialty Coffee Academy (DSCA)</b>
-          <br />
-          {ADDRESS}
-          <br />
-          Phone: <a href={TEL} style={{ color: "#fff", fontWeight: 600 }}>{PHONE}</a>
-          <br />
-          Hours: {HOURS}
-        </address>
-      </div>
-    </section>
-  );
-}
-
-/**
  * Areas hub, or one neighbourhood page.
  *
  * @param props - Page copy and optional area name.
  * @returns Locations page.
  */
 export function LocationsView({ page, name, slug }: LocationsViewProps) {
-  const close = page.blocks.find((block) => block[0] === "close");
   const title = name ? page.h1.replace(name, `†${name}†`) : page.h1;
   const titleNode = name ? (
     <>
@@ -132,7 +86,7 @@ export function LocationsView({ page, name, slug }: LocationsViewProps) {
       />
       {name ? (
         <section className={`${layout.g} ${styles.lift}`}>
-          <div className={`${layout.in} ${styles.grid} ${styles.g4}`} style={{ gap: 16 }}>
+          <div className={`${layout.in} ${viewStyles.statsGrid}`}>
             {STATS.map(([figure, label], index) => (
               <div key={figure} className={`${styles.stat} ${styles[PAL[index]]}`}>
                 <b>{figure}</b>
@@ -143,8 +97,8 @@ export function LocationsView({ page, name, slug }: LocationsViewProps) {
         </section>
       ) : null}
       <section className={`${styles.section} ${layout.g}`}>
-        <div className={`${layout.in} ${name ? styles.split : styles.narrow}`}>
-          <AreaBlocks blocks={page.blocks.slice(1)} />
+        <div className={`${layout.in} ${name ? styles.split : ""}`}>
+          <AreaBlocks blocks={page.blocks.slice(1)} hub={!name} />
           {name ? (
             <aside className={styles.aside}>
               <div className={`${styles.panel} ${styles.gold}`}>
@@ -170,9 +124,6 @@ export function LocationsView({ page, name, slug }: LocationsViewProps) {
           ) : null}
         </div>
       </section>
-      {close ? (
-        <CloseBand title={String(close[1])} body={String(close[2])} />
-      ) : null}
       <PageCta content={PAGE_CTA_DIRECTIONS} />
     </PagesShell>
   );

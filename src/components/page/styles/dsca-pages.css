@@ -7,6 +7,8 @@
   --serif: var(--font-serif);
   --body: var(--font-body);
   cursor: default;
+  max-width: 100%;
+  overflow-x: clip;
 }
 .dsca-pages img {
   max-width: 100%;
@@ -20,7 +22,9 @@
   padding-right: max(clamp(20px, 4vw, 48px), env(safe-area-inset-right, 0px));
 }
 .dsca-pages .in {
+  width: 100%;
   max-width: 1360px;
+  min-width: 0;
   margin: 0 auto;
 }
 .dsca-pages h1,
@@ -477,6 +481,9 @@
   }
 }
 @media (max-width: 767px) {
+  .dsca-pages .ph0 {
+    padding-top: 112px;
+  }
   .dsca-pages .sec h2,
   .dsca-pages .ph0 h1,
   .dsca-pages .h2s,

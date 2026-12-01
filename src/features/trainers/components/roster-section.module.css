@@ -118,6 +118,30 @@
   }
 }
 
+@media (max-width: 600px) {
+  .grid {
+    gap: 20px;
+    margin-top: 28px;
+  }
+
+  .cover {
+    aspect-ratio: 4 / 3.8;
+  }
+
+  .body {
+    gap: 12px;
+    padding: 20px 20px 22px;
+  }
+
+  .card .name {
+    font-size: clamp(26px, 7.8vw, 34px);
+  }
+
+  .bio {
+    font-size: 15px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card::after,
   .img {

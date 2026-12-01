@@ -68,6 +68,8 @@
 
 .story {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 36px;
 }
 
@@ -102,6 +104,8 @@
 
 .subBlock {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 18px;
 }
 
@@ -125,6 +129,8 @@
 
 .teachList {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 14px;
 }
 
@@ -267,6 +273,8 @@
 
 .visitCard {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 20px;
   padding: clamp(26px, 3vw, 34px);
   border-radius: 32px;
@@ -339,6 +347,8 @@
 
 .linksPanel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 4px;
 }
 
@@ -408,10 +418,75 @@
 }
 
 @media (max-width: 600px) {
+  .heroTitle {
+    margin-top: 16px;
+    font-size: clamp(26px, 7.6vw, 36px);
+    line-height: 0.96;
+  }
+
+  .heroTitleShort {
+    font-size: clamp(34px, 10.5vw, 48px);
+  }
+
+  .portrait {
+    aspect-ratio: 4 / 4.2;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .story {
+    gap: 28px;
+  }
+
   .statsGrid,
   .audienceGrid,
   .teachCard {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statCard {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .teachCard {
+    padding: 18px;
+    border-radius: 20px;
+    gap: 12px;
+  }
+
+  .audienceCard {
+    padding: 20px;
+    border-radius: 20px;
+    gap: 14px;
+  }
+
+  .audienceNum {
+    font-size: 34px;
+  }
+
+  .quoteCard {
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+
+  .quoteBody {
+    gap: 14px;
+    font-size: clamp(19px, 5.2vw, 22px);
+  }
+
+  .mediaWrap {
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+  }
+
+  .visitCard {
+    padding: 22px 20px;
+    border-radius: 24px;
+    gap: 16px;
+  }
+
+  .relatedHead {
+    margin-bottom: 24px;
   }
 }
 

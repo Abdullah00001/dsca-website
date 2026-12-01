@@ -1,7 +1,14 @@
+.wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
 .surface {
   color: #fff;
   border-radius: 28px;
   padding: 8px 12px 4px;
+  overflow: hidden;
   background:
     radial-gradient(800px 420px at 100% 0%, rgba(255, 214, 102, 0.3), transparent 60%),
     radial-gradient(700px 420px at 0% 100%, rgba(120, 255, 190, 0.2), transparent 62%),
@@ -60,4 +67,21 @@
 .name a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .surface {
+    border-radius: 20px;
+    padding: 6px 8px 4px;
+  }
+
+  .table th {
+    padding: 12px 10px;
+    font-size: 11px;
+  }
+
+  .table td {
+    padding: 14px 10px;
+    font-size: 15px;
+  }
 }

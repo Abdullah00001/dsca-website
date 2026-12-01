@@ -1,8 +1,154 @@
 /**
- * @fileoverview Locations view styles
+ * @fileoverview Locations hub academy highlight styles.
  * @module features/locations/styles/locations-view.module.css
- *
- * Page chrome/cards use shared `@/components/page/pages.module.css`
- * and reference `dsca-pages.css` via PagesShell. Add feature-only
- * overrides here when needed.
  */
+
+.academyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.academyPhoto {
+  position: relative;
+  min-width: 0;
+  min-height: 380px;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #06251a;
+  box-shadow: 0 28px 60px -32px rgba(6, 37, 26, 0.55);
+}
+
+.academyPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(6, 20, 14, 0.72));
+  pointer-events: none;
+}
+
+.academyImg {
+  object-fit: cover;
+  object-position: center;
+}
+
+.academyLabel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding: 24px 28px;
+  color: #ffffff;
+  font: 700 11px / 1.3 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+.academyCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 18px;
+  padding: clamp(28px, 4vw, 52px);
+  border-radius: 32px;
+  background: #f2b84a;
+  color: #073b2b;
+  box-shadow: 0 28px 60px -32px rgba(6, 37, 26, 0.45);
+}
+
+.academyEyebrow {
+  margin: 0;
+  font: 700 12px / 1.3 var(--font-body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #073b2b;
+}
+
+.academyTitle {
+  margin: 0;
+  font: 800 clamp(36px, 4.6vw, 68px) / 0.9 var(--font-display);
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: #073b2b;
+}
+
+.academyAccent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  color: #8a2d10;
+}
+
+.academyBody {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: #073b2b;
+}
+
+.academyCta {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .academyGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .academyPhoto {
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 600px) {
+  .academyGrid {
+    gap: 16px;
+  }
+
+  .academyPhoto {
+    min-height: 220px;
+    border-radius: 22px;
+  }
+
+  .academyLabel {
+    padding: 18px 20px;
+  }
+
+  .academyCard {
+    padding: 24px 20px;
+    border-radius: 22px;
+    gap: 14px;
+  }
+
+  .academyTitle {
+    font-size: clamp(32px, 9.5vw, 44px);
+  }
+
+  .academyBody {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+}
+
+@media (max-width: 400px) {
+  .statsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
