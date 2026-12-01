@@ -33,7 +33,7 @@ export function CourseRelatedSection({ course }: CourseRelatedSectionProps) {
         </h2>
         <div className={`${styles.grid} ${styles.g3}`}>
           {others.map((item) => (
-            <CourseCard key={item.id} course={item} />
+            <CourseCard key={item.id} course={item} fill />
           ))}
         </div>
       </div>

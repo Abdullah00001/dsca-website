@@ -218,10 +218,13 @@
   display: grid;
   gap: 24px;
 }
+.dsca-pages .equalCards {
+  grid-auto-rows: 1fr;
+}
 .dsca-pages .equalCards > *:not([hidden]) {
   display: flex;
 }
-.dsca-pages .equalCards > * > a {
+.dsca-pages .equalCards > *:not([hidden]) > * {
   flex: 1;
   width: 100%;
 }

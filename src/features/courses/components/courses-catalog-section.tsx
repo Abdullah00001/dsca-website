@@ -32,8 +32,8 @@ export function CoursesCatalogSection() {
       stops.push(playOnEnter(root, () => {
         const timeline = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
         const filters = root.querySelector("[aria-label='Filter courses']");
-        const cards = root.querySelectorAll(".equalCards > :not([hidden]) > a");
-        const covers = root.querySelectorAll(".equalCards > :not([hidden]) > a > div:first-child");
+        const cards = root.querySelectorAll(".equalCards > :not([hidden]) > *");
+        const covers = root.querySelectorAll(".equalCards > :not([hidden]) > * > div:first-child");
         if (filters) {
           timeline.fromTo(
             filters,
@@ -79,7 +79,7 @@ export function CoursesCatalogSection() {
       const grid = root.querySelector(".equalCards");
       if (grid) {
         const changes = new MutationObserver(() => {
-          const visible = grid.querySelectorAll(":scope > :not([hidden]) > a");
+          const visible = grid.querySelectorAll(":scope > :not([hidden]) > *");
           if (visible.length === 0) {
             return;
           }
