@@ -16,7 +16,7 @@ type TurnstileResponse = {
  */
 export async function verifyTurnstile(token: string, ip: string | null): Promise<boolean> {
   const secret =
-    process.env.TURNSTILE_SECRET_KEY ??
+    process.env.TURNSTILE_SECRET_KEY?.trim() ||
     // Cloudflare always-pass test secret for local / unset env.
     "1x0000000000000000000000000000000AA";
 

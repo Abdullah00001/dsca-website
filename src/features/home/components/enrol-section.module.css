@@ -249,6 +249,16 @@
   color: #b82105;
 }
 
+:root[data-theme="dark"] .error {
+  color: #ff9c8a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .error {
+    color: #ff9c8a;
+  }
+}
+
 .invalid {
   border-color: #b82105;
 }
