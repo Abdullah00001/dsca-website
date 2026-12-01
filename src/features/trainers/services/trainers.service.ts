@@ -3,7 +3,20 @@
  * @module features/trainers/services
  */
 
-import type { TrainersItem } from "../types";
+import { ZOBAYER_HOSEN_DETAIL } from "@/features/trainers/lib/details/zobayer-hosen";
+import type { TrainerDetail, TrainersItem } from "../types";
+
+const TRAINER_DETAILS: readonly TrainerDetail[] = [ZOBAYER_HOSEN_DETAIL];
+
+/**
+ * Rich profile document for a trainer slug, or null when using the catalog fallback.
+ *
+ * @param slug - Trainer route slug.
+ * @returns Profile detail document, or null.
+ */
+export function getTrainerDetail(slug: string): TrainerDetail | null {
+  return TRAINER_DETAILS.find((detail) => detail.slug === slug) ?? null;
+}
 
 /**
  * Fetches Trainers data items with simulated latency.

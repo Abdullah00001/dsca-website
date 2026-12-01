@@ -4,3 +4,4 @@
  */
 
 export * from "./trainers.types";
+export * from "./trainer-detail";
