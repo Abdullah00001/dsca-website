@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/blog",
     "/about",
     "/certificate",
+    "/sca-certification",
     "/gallery",
     "/contact",
     "/privacy-policy",

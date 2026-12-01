@@ -73,6 +73,7 @@ export const FOOTER_QUICK_LINKS: readonly NavItem[] = [
   { label: "Trainers", href: "/trainers" },
   { label: "Blog", href: "/blog" },
   { label: "Verify certificate", href: "/certificate" },
+  { label: "SCA Certification", href: "/sca-certification" },
   { label: "Gallery", href: "/gallery" },
   { label: "Contact Us", href: "/contact" },
 ] as const;
