@@ -1,0 +1,164 @@
+/**
+ * @fileoverview Editorial DSCA fee card (`Schedule and Fees`).
+ */
+
+.card {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 24px;
+  align-self: start;
+  overflow: hidden;
+  padding: clamp(26px, 3vw, 34px);
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  background:
+    radial-gradient(420px 240px at 100% 0%, rgba(255, 214, 102, 0.28), transparent 62%),
+    radial-gradient(380px 260px at 0% 100%, rgba(120, 255, 190, 0.16), transparent 64%),
+    linear-gradient(155deg, #066b44 0%, #07784a 56%, #044c30 100%);
+  box-shadow: 0 38px 80px -34px rgba(3, 22, 14, 0.85);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.1) 48%,
+    transparent 62%
+  );
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  margin: 0;
+  font: 700 12px / 1.2 var(--font-body);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffe08a;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #f2b84a;
+  color: #073b2b;
+  font: 800 11px / 1 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.priceBlock {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 22px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.24);
+}
+
+.priceLabel {
+  font: 600 12px / 1.2 var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(238, 250, 243, 0.72);
+}
+
+.priceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.price {
+  font: 800 clamp(46px, 4.2vw, 60px) / 0.92 var(--font-display);
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.compare {
+  font: 600 17px / 1 var(--font-body);
+  color: rgba(238, 250, 243, 0.65);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(4, 34, 22, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fact dt {
+  font: 700 10px / 1.2 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffe08a;
+}
+
+.fact dd {
+  margin: 0;
+  font: 600 14px / 1.35 var(--font-body);
+  color: #ffffff;
+  overflow-wrap: break-word;
+}
+
+.action {
+  display: grid;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font: 500 13px / 1.45 var(--font-body);
+  color: #dff5e8;
+}
+
+.noteDot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f2b84a;
+}
+
+@media (max-width: 900px) {
+  .card {
+    position: static;
+  }
+}
+
+@media (max-width: 440px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

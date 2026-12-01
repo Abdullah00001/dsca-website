@@ -21,6 +21,7 @@
   overflow: hidden;
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
   min-height: var(--component-button-min-height);
   padding: 0 10px 0 30px;

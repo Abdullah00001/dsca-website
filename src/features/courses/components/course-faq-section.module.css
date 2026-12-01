@@ -1,0 +1,20 @@
+/**
+ * @fileoverview Two-column FAQ split alignment.
+ */
+
+.split {
+  align-items: start;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+.head {
+  position: sticky;
+  top: 96px;
+}
+
+@media (max-width: 900px) {
+  .head {
+    position: static;
+  }
+}
+

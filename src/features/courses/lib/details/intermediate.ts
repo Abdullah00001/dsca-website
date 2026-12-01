@@ -17,7 +17,7 @@ export const INTERMEDIATE_COURSE_DETAIL: CourseDetail = {
     crumbs: [
       { label: "Home", href: "/" },
       { label: "Courses", href: "/courses" },
-      { label: "intermediate" },
+      { label: "Barista Intermediate Course" },
     ],
     title: "Barista Intermediate Course in Dhaka",
     accent: "Dhaka",

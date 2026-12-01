@@ -5,9 +5,13 @@
 
 import { PageCta } from "@/components/ui/page-cta";
 import { PagesShell } from "@/components/page/pages-shell";
+import { CourseCertSection } from "@/features/courses/components/course-cert-section";
 import { CourseDetailSection } from "@/features/courses/components/course-detail-section";
+import { CourseFaqSection } from "@/features/courses/components/course-faq-section";
+import { CourseGlanceSection } from "@/features/courses/components/course-glance-section";
 import { CourseHeroSection } from "@/features/courses/components/course-hero-section";
 import { CourseRelatedSection } from "@/features/courses/components/course-related-section";
+import { COURSE_DETAIL_CONTENT } from "@/features/courses/lib/detail-content";
 import { COURSES, findById, type CatalogCourse } from "@/features/courses/lib";
 import type { CourseDetail } from "@/features/courses/types/course-detail";
 import { PAGE_CTA_POUR } from "@/libs/page-cta";
@@ -21,18 +25,14 @@ export type CourseViewProps = {
 
 /**
  * Reads one at-a-glance cell.
- *
- * @param detail - Course document.
- * @param label - Cell label.
- * @returns The cell value, when present.
  */
 function fact(detail: CourseDetail, label: string): string | undefined {
   return detail.glance?.facts.find((item) => item.label === label)?.value;
 }
 
 /**
- * One course in the existing photo, syllabus, and fee-card layout.
- * Copy comes from the course document; the day plan stays on the catalog record.
+ * Full course detail page: photo hero, at-a-glance strip, syllabus/benefits/trainer
+ * split beside the sticky fee card, certification band, FAQ, related courses, and CTA.
  *
  * @param props - Course document.
  * @returns Course page.
@@ -54,21 +54,51 @@ export function CourseView({ detail }: CourseViewProps) {
     best: detail.audience?.body ?? catalog.best,
   };
 
+  const faqItems = detail.faq?.items ?? COURSE_DETAIL_CONTENT.faq;
+  const ctaContent = detail.footer
+    ? { ...PAGE_CTA_POUR, cta: detail.footer.cta }
+    : PAGE_CTA_POUR;
+
   return (
     <PagesShell>
       <CourseHeroSection
         course={course}
         title={detail.hero.title}
+        accent={detail.hero.accent}
+        crumbs={detail.hero.crumbs}
         maxStudents={fact(detail, "Batch size")}
+        enroll={detail.hero.enroll}
       />
+      {detail.glance ? (
+        <CourseGlanceSection
+          title={detail.glance.title}
+          accent={detail.glance.accent}
+          facts={detail.glance.facts}
+        />
+      ) : null}
       <CourseDetailSection
         course={course}
-        faq={detail.faq?.items}
+        detail={detail}
         batchValue={fact(detail, "Batch size")}
         nextValue={fact(detail, "Batch starts")}
       />
+      {detail.certification ? (
+        <CourseCertSection
+          title={detail.certification.title}
+          accent={detail.certification.accent}
+          body={detail.certification.body}
+          image={detail.certification.image}
+          imageAlt={detail.certification.imageAlt}
+          cta={detail.certification.cta}
+        />
+      ) : null}
+      <CourseFaqSection
+        title={detail.faq?.title ?? "Frequently Asked Questions"}
+        accent={detail.faq?.accent}
+        items={faqItems}
+      />
       <CourseRelatedSection course={course} />
-      <PageCta content={PAGE_CTA_POUR} />
+      <PageCta content={ctaContent} />
     </PagesShell>
   );
 }

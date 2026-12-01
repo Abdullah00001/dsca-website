@@ -1,0 +1,49 @@
+/**
+ * @fileoverview Two-column course certification band.
+ */
+
+.split {
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+
+.actions {
+  margin-top: 32px;
+}
+
+.frameWrap {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px 8px;
+}
+
+.paper {
+  width: min(100%, 400px);
+  padding: 12px;
+  border-radius: 20px;
+  background: #fbf6ec;
+  box-shadow: 0 40px 80px -30px #000;
+  transform: rotate(2deg);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.certImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .paper:hover {
+    transform: rotate(0deg) translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper {
+    transition: none;
+  }
+}
+

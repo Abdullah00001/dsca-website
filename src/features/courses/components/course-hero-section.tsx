@@ -3,11 +3,17 @@
  * @module features/courses/components/course-hero-section
  */
 
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
+import gsap from "gsap";
 import { PageHero } from "@/components/page/page-hero";
+import { Button } from "@/components/ui/button";
 import styles from "@/components/page/pages.module.css";
+import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { COURSE_DETAIL_CONTENT } from "@/features/courses/lib/detail-content";
-import type { CatalogCourse } from "@/features/courses/lib";
+import { COURSE_IMAGE, type CatalogCourse } from "@/features/courses/lib";
+import type { CourseDetailCrumb, CourseDetailLink } from "@/features/courses/types/course-detail";
 
 /**
  * Props for {@link CourseHeroSection}.
@@ -16,17 +22,32 @@ export type CourseHeroSectionProps = {
   course: CatalogCourse;
   /** Headline when it differs from the catalog name. */
   title?: string;
+  /** Substring inside `title` emphasized in serif italic. */
+  accent?: string;
+  /** Breadcrumbs override from the course document. */
+  crumbs?: readonly CourseDetailCrumb[];
   /** Third tag. Defaults to the shared batch label. */
   maxStudents?: string;
+  /** Primary enroll CTA in the hero. */
+  enroll?: CourseDetailLink;
 };
 
 /**
- * Puts the last word of a course name in the gold italic accent.
- *
- * @param name - Course title.
- * @returns Title with the last word emphasised.
+ * Emphasizes `accent` (or the last word) in gold italic.
  */
-function accentLast(name: string): ReactNode {
+function emphasize(name: string, accent?: string): ReactNode {
+  if (accent) {
+    const idx = name.indexOf(accent);
+    if (idx >= 0) {
+      return (
+        <>
+          {name.slice(0, idx)}
+          <em className="it">{accent}</em>
+          {name.slice(idx + accent.length)}
+        </>
+      );
+    }
+  }
   const index = name.lastIndexOf(" ");
   if (index < 0) {
     return name;
@@ -39,31 +60,138 @@ function accentLast(name: string): ReactNode {
 }
 
 /**
- * Hero for one course, with duration, level, and who it is for.
+ * Hero for one course, with photo backdrop, enroll CTA, tags, and best-for line.
  *
- * @param props - Course record.
+ * @param props - Course record and optional detail overrides.
  * @returns Hero landmark.
  */
-export function CourseHeroSection({ course, title, maxStudents }: CourseHeroSectionProps) {
-  return (
-    <PageHero
-      crumbs={[
+export function CourseHeroSection({
+  course,
+  title,
+  accent,
+  crumbs,
+  maxStudents,
+  enroll,
+}: CourseHeroSectionProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let stop = () => {};
+    const ctx = gsap.context(() => {
+      const hero = root.querySelector("header");
+      if (!hero) {
+        return;
+      }
+      stop = playOnEnter(hero, () => {
+        const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+        const photo = hero.querySelector(".hbg");
+        const crumbEl = hero.querySelector("[aria-label='Breadcrumb']");
+        const h1 = hero.querySelector("h1");
+        const em = hero.querySelector("h1 em");
+        const sub = hero.querySelector(".sub");
+        const actions = hero.querySelector(`.${styles.actions}`);
+
+        if (photo) {
+          tl.fromTo(
+            photo,
+            { scale: 1.1 },
+            { scale: 1, duration: 1.4, ease: "power2.out", immediateRender: false, clearProps: "transform" },
+            0,
+          );
+        }
+        if (crumbEl) {
+          tl.fromTo(
+            crumbEl,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.45, immediateRender: false, clearProps: "opacity,transform" },
+            0.05,
+          );
+        }
+        if (h1) {
+          tl.fromTo(
+            h1,
+            { opacity: 0, y: 26 },
+            { opacity: 1, y: 0, duration: 0.75, immediateRender: false, clearProps: "opacity,transform" },
+            0.1,
+          );
+        }
+        if (em) {
+          tl.fromTo(
+            em,
+            { scale: 0.92, y: 8 },
+            { scale: 1, y: 0, duration: 0.55, ease: "back.out(2)", immediateRender: false, clearProps: "transform" },
+            0.2,
+          );
+        }
+        if (sub) {
+          tl.fromTo(
+            sub,
+            { opacity: 0, y: 18 },
+            { opacity: 1, y: 0, duration: 0.55, immediateRender: false, clearProps: "opacity,transform" },
+            0.24,
+          );
+        }
+        if (actions) {
+          tl.fromTo(
+            actions,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.45, immediateRender: false, clearProps: "opacity,transform" },
+            0.32,
+          );
+        }
+        return tl;
+      });
+    }, root);
+
+    return () => {
+      stop();
+      ctx.revert();
+    };
+  }, []);
+
+  const breadcrumbItems = crumbs
+    ? crumbs.map((item) =>
+        item.href ? { label: item.label, href: item.href } : { label: item.label },
+      )
+    : [
         { label: "Home", href: "/" },
         { label: "Courses", href: "/courses" },
-        { label: course.id },
-      ]}
-      title={accentLast(title ?? course.n)}
-      sub={course.t}
-      extra={
-        <>
-          <div className={styles.tags}>
-            <span className={styles.tag}>{course.d}</span>
-            <span className={styles.tag}>{course.lv}</span>
-            <span className={styles.tag}>{maxStudents ?? COURSE_DETAIL_CONTENT.maxStudents}</span>
-          </div>
-          <p className={styles.best}>{COURSE_DETAIL_CONTENT.bestPrefix} {course.best}</p>
-        </>
-      }
-    />
+        { label: course.n },
+      ];
+
+  return (
+    <div ref={rootRef}>
+      <PageHero
+        photo={COURSE_IMAGE[course.id]}
+        photoAlt={`${course.n} training session at DSCA Farmgate`}
+        crumbs={breadcrumbItems}
+        title={emphasize(title ?? course.n, accent)}
+        sub={course.t}
+        extra={
+          <>
+            {enroll ? (
+              <div className={styles.actions}>
+                <Button href={enroll.href}>{enroll.label}</Button>
+              </div>
+            ) : null}
+            <div className={styles.tags}>
+              <span className={styles.tag}>{course.d}</span>
+              <span className={styles.tag}>{course.lv}</span>
+              <span className={styles.tag}>
+                {maxStudents ?? COURSE_DETAIL_CONTENT.maxStudents}
+              </span>
+            </div>
+            <p className={styles.best}>
+              {COURSE_DETAIL_CONTENT.bestPrefix} {course.best}
+            </p>
+          </>
+        }
+      />
+    </div>
   );
 }
