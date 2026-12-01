@@ -69,6 +69,7 @@
 
 .body {
   padding: 24px 26px 28px;
+  color: var(--fg);
 }
 
 .name {
@@ -79,6 +80,7 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  color: var(--fg);
 }
 
 .excerpt {
@@ -90,6 +92,7 @@
 
 .footer {
   margin-top: 18px;
+  color: var(--fg);
 }
 
 .fill {
@@ -111,6 +114,7 @@
 
 .price {
   font: 800 28px / 1 var(--font-display);
+  color: var(--fg);
 }
 
 .price s {

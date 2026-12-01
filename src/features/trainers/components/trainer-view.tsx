@@ -357,7 +357,7 @@ export function TrainerView({ trainer }: TrainerViewProps) {
               )}
             </h2>
             {detail ? (
-              <Button href={detail.related.cta.href} variant="line">
+              <Button href={detail.related.cta.href} variant="ghost">
                 {detail.related.cta.label}
               </Button>
             ) : null}
