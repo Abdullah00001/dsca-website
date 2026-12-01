@@ -1,139 +1,330 @@
 /**
- * @fileoverview Blog index and article (reference `pages.blog` / `pages.post`).
+ * @fileoverview Blog pillar hub (`/blog`) and native guide article (`/blog/[slug]`).
+ * @module features/blog/components/blog-view
  */
 
 "use client";
 
+import { useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { PageCta } from "@/components/ui/page-cta";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
 import btn from "@/components/ui/button/button.module.css";
-import { FilterBar, FilterItem } from "@/components/page/filter-bar";
 import { PageHero } from "@/components/page/page-hero";
 import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
-import {
-  PHOTO,
-  POSTS,
-  TRAINER_IMAGE,
-  postPath,
-  type CatalogPost,
-} from "../lib";
 import layout from "@/styles/layout.module.css";
+import {
+  ALL_PILLAR_ARTICLES,
+  BLOG_ARTICLES,
+  BLOG_HERO,
+  BLOG_PAGE_CTA,
+  BLOG_TOPICS,
+  FEATURED_ARTICLE,
+  PHOTO,
+  TRAINER_IMAGE,
+  type BlogArticle,
+  type BlogTopicId,
+} from "../lib";
+import { BlogArticleCard } from "./blog-article-card";
+import blogStyles from "../styles/blog-view.module.css";
 
-const FILTERS = ["All", "Guide", "Career", "Industry", "Brewing"] as const;
+const INITIAL_PAGE_SIZE = 6;
 
-const COVERS = [PHOTO.lounge, PHOTO.bar, PHOTO.hall, PHOTO.staff, PHOTO.staff2, PHOTO.int1];
+const CATEGORY_FILTER_OPTIONS: readonly { id: BlogTopicId; label: string }[] = [
+  { id: "all", label: "All Categories" },
+  ...BLOG_TOPICS.map((topic) => ({ id: topic.id, label: topic.label })),
+];
 
 /**
- * Blog listing with featured guide and category filter.
- *
- * @returns Blog page.
+ * Blog Knowledge Hub (`/blog`) implementing SEO layer, topic chips, featured 1200x630 guide,
+ * category-wise filterable & searchable article cards with pagination.
  */
 export function BlogView() {
-  const [joined, setJoined] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeTopic, setActiveTopic] = useState<BlogTopicId>("all");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_PAGE_SIZE);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredArticles = useMemo(() => {
+    return BLOG_ARTICLES.filter((article) => {
+      if (activeTopic !== "all" && article.topicId !== activeTopic) {
+        return false;
+      }
+      if (!normalizedQuery) {
+        return true;
+      }
+      const haystack = [
+        article.title,
+        article.category,
+        article.excerpt,
+        ...article.keywords,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(normalizedQuery);
+    });
+  }, [activeTopic, normalizedQuery]);
+
+  const visibleArticles = filteredArticles.slice(0, visibleCount);
+  const remainingCount = Math.max(0, filteredArticles.length - visibleArticles.length);
+  const activeTopicObj =
+    activeTopic === "all"
+      ? undefined
+      : BLOG_TOPICS.find((topic) => topic.id === activeTopic);
+
+  const hasActiveFilters = activeTopic !== "all" || normalizedQuery.length > 0;
+
+  function handleSelectCategoryPill(topicId: BlogTopicId) {
+    setActiveTopic(topicId);
+    setVisibleCount(INITIAL_PAGE_SIZE);
+  }
+
+  function handleResetFilters() {
+    setSearchQuery("");
+    setActiveTopic("all");
+    setVisibleCount(INITIAL_PAGE_SIZE);
+  }
+
+  function handleSearchSubmit(event: FormEvent) {
+    event.preventDefault();
+  }
 
   return (
     <PagesShell>
+      {/* Section 1: Header + Primary CTA */}
       <PageHero
-        photo={PHOTO.lounge}
+        photo={BLOG_HERO.photo}
+        photoAlt={BLOG_HERO.photoAlt}
         crumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
-        title={<>Free barista <em className="it">guides</em></>}
-        sub="Written by the instructors who train you. From choosing your first beans to what a barista career in Bangladesh looks like."
+        title={
+          <>
+            {BLOG_HERO.titleBefore}{" "}
+            <em className="it">{BLOG_HERO.titleAccent}</em>
+          </>
+        }
+        sub={BLOG_HERO.subhead}
+        extra={
+          <div className={styles.actions}>
+            <Button href={BLOG_HERO.primaryCta.href}>
+              {BLOG_HERO.primaryCta.label}
+            </Button>
+          </div>
+        }
       />
-      <section className={`${styles.section} ${layout.g}`}>
+
+      {/* Featured Article (1200 x 630 ratio media + authentic forest card) */}
+      <section
+        className={`${styles.section} ${blogStyles.featuredSection} ${layout.g}`}
+        aria-label="Featured guide"
+      >
         <div className={layout.in}>
-          <FilterBar label="Filter guides" filters={FILTERS}>
-            <div className={`${styles.grid} ${styles.g3}`}>
-              {POSTS.map((post, index) => (
-                <FilterItem key={post.id} value={post.c}>
-                  <PostCard post={post} image={COVERS[index % COVERS.length]} />
-                </FilterItem>
-              ))}
+          <article className={blogStyles.featuredBanner}>
+            <div className={blogStyles.featuredMedia}>
+              <Image
+                src={FEATURED_ARTICLE.image}
+                alt={FEATURED_ARTICLE.imageAlt}
+                fill
+                sizes="(max-width: 1080px) 100vw, 55vw"
+                className={blogStyles.featuredImg}
+              />
+              <div className={blogStyles.featuredBadgeRow}>
+                <span className={blogStyles.featuredPill}>Featured guide</span>
+                <span className={blogStyles.featuredReadBadge}>
+                  {FEATURED_ARTICLE.readTime} read
+                </span>
+              </div>
             </div>
-          </FilterBar>
+
+            <div className={blogStyles.featuredContent}>
+              <p className={blogStyles.featuredMeta}>
+                Featured guide · {FEATURED_ARTICLE.date}
+              </p>
+              <h2 className={blogStyles.featuredTitle}>{FEATURED_ARTICLE.title}</h2>
+              <p className={blogStyles.featuredExcerpt}>{FEATURED_ARTICLE.excerpt}</p>
+              <div className={blogStyles.featuredActions}>
+                <Button href={`/blog/${FEATURED_ARTICLE.slug}`}>
+                  Read full blog
+                </Button>
+              </div>
+            </div>
+          </article>
         </div>
       </section>
-      <section className={`${styles.section} ${styles.soft} ${layout.g}`}>
-        <div className={`${layout.in} ${styles.grid} ${styles.g2}`}>
-          <div>
-            <h2 className={styles.display}>
-              Barista tips, <em className="it">in your inbox</em>
-            </h2>
-            <p className={styles.sub}>One useful email when we publish a guide or open a batch.</p>
+
+      {/* Section 4: Latest Guides + Category Filters + Search + Cards Grid + Pagination */}
+      <section
+        id="latest-guides"
+        className={`${styles.section} ${blogStyles.articlesSection} ${layout.g}`}
+        aria-labelledby="latest-guides-heading"
+      >
+        <div className={layout.in}>
+          <div className={blogStyles.controlsBar}>
+            <div>
+              <p className={styles.eyebrow}>Editorial Archive</p>
+              <h2 id="latest-guides-heading" className={styles.display}>
+                Latest <em className="it">Guides</em>
+              </h2>
+            </div>
+
+            <div className={blogStyles.controlsRight}>
+              <form
+                className={blogStyles.searchForm}
+                role="search"
+                onSubmit={handleSearchSubmit}
+              >
+                <label htmlFor="blog-hub-search" className="sr-only">
+                  Search coffee guides
+                </label>
+                <span className={blogStyles.searchIcon} aria-hidden="true">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </span>
+                <input
+                  id="blog-hub-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => {
+                    setSearchQuery(event.target.value);
+                    setVisibleCount(INITIAL_PAGE_SIZE);
+                  }}
+                  placeholder={BLOG_HERO.searchPlaceholder}
+                  className={blogStyles.searchInput}
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    className={blogStyles.searchClear}
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </form>
+            </div>
           </div>
-          {joined ? (
-            <b style={{ font: "800 28px var(--font-display)", color: "#ffe08a" }}>
-              You are on the list. Thank you.
-            </b>
-          ) : (
-            <form
-              className={styles.newsletter}
-              onSubmit={(event: FormEvent) => {
-                event.preventDefault();
-                setJoined(true);
-              }}
-            >
-              <label htmlFor="guide-email" className="sr-only" style={{ position: "absolute", left: -9999 }}>
-                Email
-              </label>
-              <Input
-                id="guide-email"
-                type="email"
-                required
-                placeholder="Your email"
-                style={{ width: "auto", flex: "1 1 240px" }}
-              />
-              <button className={btn.btn} type="submit">
-                <span>Sign up</span>
-                <i className={btn.icon}>→</i>
+
+          <div
+            className={blogStyles.categoryBar}
+            role="group"
+            aria-label="Filter guides by category"
+          >
+            {CATEGORY_FILTER_OPTIONS.map((option) => {
+              const isSelected = activeTopic === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => handleSelectCategoryPill(option.id)}
+                  className={`${blogStyles.categoryPill} ${
+                    isSelected ? blogStyles.categoryPillActive : ""
+                  }`.trim()}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {hasActiveFilters ? (
+            <div className={blogStyles.activeFiltersRow}>
+              <span className={blogStyles.sectionCount}>
+                {filteredArticles.length}{" "}
+                {filteredArticles.length === 1 ? "guide" : "guides"} shown
+              </span>
+              {activeTopicObj ? (
+                <span className={blogStyles.activeChip}>
+                  Topic: {activeTopicObj.label}
+                </span>
+              ) : null}
+              {normalizedQuery ? (
+                <span className={blogStyles.activeChip}>
+                  Search: &ldquo;{searchQuery.trim()}&rdquo;
+                </span>
+              ) : null}
+              <button
+                type="button"
+                className={blogStyles.topicResetBtn}
+                onClick={handleResetFilters}
+              >
+                Reset filters
               </button>
-            </form>
+            </div>
+          ) : null}
+
+          {visibleArticles.length > 0 ? (
+            <>
+              <div className={blogStyles.articlesGrid}>
+                {visibleArticles.map((article) => (
+                  <BlogArticleCard key={article.slug} article={article} />
+                ))}
+              </div>
+
+              {remainingCount > 0 ? (
+                <div className={blogStyles.loadMoreWrap}>
+                  <button
+                    type="button"
+                    className={`${btn.btn} ${btn.line}`.trim()}
+                    onClick={() => setVisibleCount(filteredArticles.length)}
+                  >
+                    <span>Load More ({remainingCount} more)</span>
+                    <i className={btn.icon}>→</i>
+                  </button>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div className={blogStyles.emptyState}>
+              <p className={blogStyles.emptyText}>
+                No guides match your search yet. Try another word, or browse by topic above.
+              </p>
+              <button
+                type="button"
+                className={blogStyles.topicResetBtn}
+                onClick={handleResetFilters}
+              >
+                Show all guides
+              </button>
+            </div>
           )}
         </div>
       </section>
-      <PageCta content={PAGE_CTA_ENROLL} />
-    </PagesShell>
-  );
-}
 
-/**
- * One guide card.
- *
- * @param props - Post and cover.
- * @returns Card link.
- */
-function PostCard({ post, image }: { post: CatalogPost; image: string }) {
-  return (
-    <Card
-      href={postPath(post.id)}
-      imageSrc={image}
-      imageAlt=""
-      imageSizes="(max-width: 900px) 100vw, 33vw"
-      tag={`${post.c} · ${post.m} read`}
-      title={post.n}
-      excerpt={post.s}
-    />
+      {/* Signature Closing CTA */}
+      <PageCta content={BLOG_PAGE_CTA} />
+    </PagesShell>
   );
 }
 
 /**
  * Props for {@link PostView}.
  */
-export type PostViewProps = { post: CatalogPost };
+export type PostViewProps = { article: BlogArticle };
 
 /**
- * Article page. The reference uses one shared body for every guide.
- *
- * @param props - Post record.
- * @returns Article.
+ * Native article detail view linked from `/blog` cards.
  */
-export function PostView({ post }: PostViewProps) {
-  const more = POSTS.filter((item) => item.id !== post.id).slice(0, 3);
+export function PostView({ article }: PostViewProps) {
+  const more = ALL_PILLAR_ARTICLES.filter((item) => item.slug !== article.slug).slice(
+    0,
+    3,
+  );
 
   return (
     <PagesShell>
@@ -142,62 +333,83 @@ export function PostView({ post }: PostViewProps) {
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Blog", href: "/blog" },
-          { label: post.n },
+          { label: article.title },
         ]}
-        title={post.n}
+        title={article.title}
         extra={
           <div className={styles.actions}>
             <span className={`${styles.tag} ${styles.tagGold}`}>
-              {post.c} · {post.m} read
+              {article.category} · {article.readTime} read
             </span>
             <span className={styles.author}>
               <span className={`${styles.avatar} ${styles.avatarSm}`}>
                 <Image src={TRAINER_IMAGE.abdullah} alt="" width={44} height={44} />
               </span>
-              Abdullah Al Nahid, Brewing Specialist · October 2026
+              Abdullah Al Nahid, Brewing Specialist · {article.date}
             </span>
           </div>
         }
       />
+
       <section className={`${styles.section} ${layout.g}`} style={{ paddingTop: 56 }}>
         <div className={layout.in}>
           <div className={`${styles.photo} ${styles.photoCover}`}>
-            <Image src={PHOTO.lounge} alt="" fill sizes="100vw" />
-            <span>Cover · {post.n}</span>
+            <Image src={article.image} alt={article.imageAlt} fill sizes="100vw" />
+            <span>Cover · {article.title}</span>
           </div>
+
           <div className={`${styles.split} ${styles.splitNarrow}`} style={{ marginTop: 56 }}>
             <article className={styles.prose}>
-              <p>
-                {post.s} Here is a simple way to think about it, even if you know almost nothing.
-              </p>
-              <h2>Start with what you already like</h2>
-              <p>
-                Think about the drinks you enjoy. If you love sweet, creamy drinks, begin with milk-based coffee such as a latte or flat white. If you prefer a strong short drink, try an espresso or an americano. Your taste in familiar drinks is the best map you have.
-              </p>
-              <blockquote className={styles.quote}>
-                &ldquo;Good coffee is not luck. It is a series of small decisions made carefully.&rdquo;
-                <footer>Abdullah Al Nahid</footer>
-              </blockquote>
-              <h2>Understand roast level in a minute</h2>
-              <div className={`${styles.grid} ${styles.g3}`} style={{ gap: 14, marginBottom: 28 }}>
-                <div className={`${styles.swatch} ${styles.gold}`}>
-                  <b>Light</b>
-                  <p>Bright, fruity, tea-like.</p>
-                </div>
-                <div className={`${styles.swatch} ${styles.mint}`}>
-                  <b>Medium</b>
-                  <p>Balanced and sweet. The safest start.</p>
-                </div>
-                <div className={`${styles.swatch} ${styles.ink}`}>
-                  <b>Dark</b>
-                  <p>Bold and smoky. Great with milk.</p>
-                </div>
-              </div>
-              <h2>Taste, note, adjust</h2>
-              <p>
-                Sip slowly and ask three questions: is it sweet, sour or bitter? Sour usually means under-extracted, bitter means over-extracted. Changing the grind a little finer or coarser fixes most problems. This habit of tasting and adjusting is exactly what we teach in class.
-              </p>
+              <p>{article.excerpt}</p>
+
+              {article.sections && article.sections.length > 0 ? (
+                <>
+                  {article.sections.map((section) => (
+                    <section key={section.heading}>
+                      <h2>{section.heading}</h2>
+                      {section.paragraphs.map((paragraph, idx) => (
+                        <p key={idx}>{paragraph}</p>
+                      ))}
+                    </section>
+                  ))}
+                  <blockquote className={styles.quote}>
+                    &ldquo;Good coffee is not luck. It is a series of small decisions made carefully.&rdquo;
+                    <footer>Abdullah Al Nahid, DSCA</footer>
+                  </blockquote>
+                </>
+              ) : (
+                <>
+                  <h2>Start with what you already like</h2>
+                  <p>
+                    Think about the drinks you enjoy. If you love sweet, creamy drinks, begin with milk-based coffee such as a latte or flat white. If you prefer a strong short drink, try an espresso or an americano. Your taste in familiar drinks is the best map you have.
+                  </p>
+                  <blockquote className={styles.quote}>
+                    &ldquo;Good coffee is not luck. It is a series of small decisions made carefully.&rdquo;
+                    <footer>Abdullah Al Nahid</footer>
+                  </blockquote>
+                  <h2>Understand roast level in a minute</h2>
+                  <div className={`${styles.grid} ${styles.g3}`} style={{ gap: 14, marginBottom: 28 }}>
+                    <div className={`${styles.swatch} ${styles.gold}`}>
+                      <b>Light</b>
+                      <p>Bright, fruity, tea-like.</p>
+                    </div>
+                    <div className={`${styles.swatch} ${styles.mint}`}>
+                      <b>Medium</b>
+                      <p>Balanced and sweet. The safest start.</p>
+                    </div>
+                    <div className={`${styles.swatch} ${styles.ink}`}>
+                      <b>Dark</b>
+                      <p>Bold and smoky. Great with milk.</p>
+                    </div>
+                  </div>
+                  <h2>Taste, note, adjust</h2>
+                  <p>
+                    Sip slowly and ask three questions: is it sweet, sour or bitter? Sour usually means under-extracted, bitter means over-extracted. Changing the grind a little finer or coarser fixes most problems. This habit of tasting and adjusting is exactly what we teach in class.
+                  </p>
+                </>
+              )}
             </article>
+
             <aside className={styles.aside}>
               <div className={styles.panel}>
                 <div className={styles.author}>
@@ -205,7 +417,9 @@ export function PostView({ post }: PostViewProps) {
                     <Image src={TRAINER_IMAGE.abdullah} alt="" width={72} height={72} />
                   </span>
                   <div>
-                    <b style={{ font: "800 20px var(--font-display)", textTransform: "uppercase" }}>Abdullah Al Nahid</b>
+                    <b style={{ font: "800 20px var(--font-display)", textTransform: "uppercase" }}>
+                      Abdullah Al Nahid
+                    </b>
                     <div className={styles.muted}>Brewing Specialist</div>
                   </div>
                 </div>
@@ -223,18 +437,20 @@ export function PostView({ post }: PostViewProps) {
           </div>
         </div>
       </section>
+
       <section className={`${styles.section} ${styles.band} ${layout.g}`}>
         <div className={layout.in}>
           <h2 className={styles.display} style={{ marginBottom: 40 }}>
             Keep <em className="it">reading</em>
           </h2>
-          <div className={`${styles.grid} ${styles.g3}`}>
-            {more.map((item, index) => (
-              <PostCard key={item.id} post={item} image={COVERS[index % COVERS.length]} />
+          <div className={blogStyles.articlesGrid}>
+            {more.map((item) => (
+              <BlogArticleCard key={item.slug} article={item} />
             ))}
           </div>
         </div>
       </section>
+
       <PageCta content={PAGE_CTA_ENROLL} />
     </PagesShell>
   );

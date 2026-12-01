@@ -1,0 +1,141 @@
+/**
+ * @fileoverview Shared blog editorial card styles used on both `/` Home and `/blog`.
+ * @module features/blog/components/blog-article-card.module.css
+ */
+
+.articleCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 30px;
+  border: 1px solid var(--line, #d4d8c8);
+  background: var(--card, #ffffff);
+  color: var(--fg);
+  text-decoration: none;
+  box-shadow: 0 24px 50px -32px rgba(6, 37, 26, 0.45);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.45s ease,
+    border-color 0.25s ease;
+}
+
+.articleCard:hover {
+  transform: translateY(-8px);
+  border-color: var(--gt, #0a7a4b);
+  box-shadow: 0 36px 64px -30px rgba(6, 37, 26, 0.56);
+}
+
+.articleCover {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #06251a;
+}
+
+.articleImg {
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.articleCard:hover .articleImg {
+  transform: scale(1.06);
+}
+
+.articleCover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 20, 14, 0.08) 40%, rgba(6, 20, 14, 0.72));
+  pointer-events: none;
+}
+
+.articleCoverBadges {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.articleCategory {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #f2b84a;
+  color: #073b2b;
+  font: 800 11px / 1.1 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.articleBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 26px 26px;
+}
+
+.articleMeta {
+  margin: 0;
+  font: 700 12px / 1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gt, #0a7a4b);
+}
+
+.articleTitle {
+  margin: 0;
+  font: 800 22px / 1.12 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.articleExcerpt {
+  margin: 0;
+  font: 500 15px / 1.55 var(--font-body);
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.articleFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line, #d4d8c8);
+  font: 700 14px / 1.2 var(--font-body);
+  color: var(--gt, #0a7a4b);
+}
+
+@media (max-width: 600px) {
+  .articleCard {
+    border-radius: 22px;
+  }
+
+  .articleBody {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .articleCard,
+  .articleImg {
+    transition: none;
+  }
+}
+

@@ -5,13 +5,12 @@
  */
 
 import type { MetadataRoute } from "next";
+import { listAllBlogSlugs } from "@/features/blog";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import {
   AREA_LIST,
-  POSTS,
   TRAINERS,
   locationPath,
-  postPath,
   trainerPath,
 } from "@/libs/catalog";
 import { SITE_URL } from "@/libs/seo";
@@ -37,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terms-and-conditions",
     ...listCourseDetailSlugs().map((slug) => `/courses/${slug}`),
     ...TRAINERS.map((trainer) => trainerPath(trainer)),
-    ...POSTS.map((post) => postPath(post.id)),
+    ...listAllBlogSlugs().map((slug) => `/blog/${slug}`),
     ...AREA_LIST.map((area) => locationPath(area[0])),
   ];
 

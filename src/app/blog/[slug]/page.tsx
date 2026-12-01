@@ -1,12 +1,16 @@
 /**
- * @fileoverview Blog article route.
+ * @fileoverview Blog article route (/blog/[slug]) with Article and BreadcrumbList JSON-LD.
  */
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PostView } from "@/features/blog";
-import { POSTS, findById, postIdFromSlug, postPath, postSlug } from "@/libs/catalog";
-import { SITE_URL, constructMetadata } from "@/libs/seo";
+import {
+  PostView,
+  listAllBlogSlugs,
+  resolveBlogArticle,
+} from "@/features/blog";
+import { POSTS, findById, postIdFromSlug } from "@/libs/catalog";
+import { SITE_URL, constructMetadata, getArticleJsonLd } from "@/libs/seo";
 
 /**
  * Prebuilds one page per guide using canonical blog slugs.
@@ -14,7 +18,7 @@ import { SITE_URL, constructMetadata } from "@/libs/seo";
  * @returns Static params.
  */
 export function generateStaticParams() {
-  return POSTS.map((post) => ({ slug: postSlug(post.id) }));
+  return listAllBlogSlugs().map((slug) => ({ slug }));
 }
 
 /**
@@ -29,13 +33,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = findById(POSTS, postIdFromSlug(slug));
-  if (!post) return {};
+  const catalogPost = findById(POSTS, postIdFromSlug(slug));
+  const article = resolveBlogArticle(slug, catalogPost);
+  if (!article) return {};
 
   return constructMetadata({
-    title: `${post.n} | DSCA`,
-    description: post.s,
-    canonicalUrl: `${SITE_URL}${postPath(post.id)}`,
+    title: `${article.title} | DSCA`,
+    description: article.excerpt,
+    image: `${SITE_URL}${article.image}`,
+    canonicalUrl: `${SITE_URL}/blog/${article.slug}`,
   });
 }
 
@@ -43,7 +49,7 @@ export async function generateMetadata({
  * Guide article.
  *
  * @param props - Route params.
- * @returns Article.
+ * @returns Article with structured data.
  */
 export default async function BlogPostPage({
   params,
@@ -51,7 +57,44 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = findById(POSTS, postIdFromSlug(slug));
-  if (!post) notFound();
-  return <PostView post={post} />;
+  const catalogPost = findById(POSTS, postIdFromSlug(slug));
+  const article = resolveBlogArticle(slug, catalogPost);
+  if (!article) notFound();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      getArticleJsonLd({
+        title: article.title,
+        excerpt: article.excerpt,
+        author: "Abdullah Al Nahid",
+        publishedDate: article.isoDate,
+        slug: article.slug,
+        image: `${SITE_URL}${article.image}`,
+      }),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: article.title,
+            item: `${SITE_URL}/blog/${article.slug}`,
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <PostView article={article} />
+    </>
+  );
 }

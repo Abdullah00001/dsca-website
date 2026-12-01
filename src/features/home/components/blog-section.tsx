@@ -8,9 +8,8 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { BlogArticleCard } from "@/features/blog";
 import { BLOG_CONTENT } from "@/features/home/lib/blog-content";
-import { postPath } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/blog-section.module.css";
 
@@ -218,19 +217,19 @@ export function BlogSection() {
           <ul className={styles.grid}>
             {BLOG_CONTENT.posts.map((post) => (
               <li key={post.id}>
-                <Card
-                  href={postPath(post.id)}
+                <BlogArticleCard
                   data-blog="card"
-                  imageSrc={post.image}
-                  imageAlt={post.alt}
                   imageSizes="(max-width: 899px) 100vw, 33vw"
-                  tag={
-                    <>
-                      {post.category} · {post.minutes} read
-                    </>
-                  }
-                  title={post.title}
-                  excerpt={post.excerpt}
+                  article={{
+                    slug: post.id,
+                    category: post.category,
+                    title: post.title,
+                    excerpt: post.excerpt,
+                    date: post.date,
+                    readTime: post.minutes,
+                    image: post.image,
+                    imageAlt: post.alt,
+                  }}
                 />
               </li>
             ))}
