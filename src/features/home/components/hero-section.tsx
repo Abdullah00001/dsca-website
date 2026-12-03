@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
@@ -18,10 +18,14 @@ import {
   HERO_LOGO_SRC,
   HERO_VIDEO_SRC,
 } from "@/features/home/lib/hero-content";
+import { enableHomeScrollTriggerStability } from "@/features/home/lib/home-utils";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/hero-section.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  enableHomeScrollTriggerStability();
+}
 
 const HEADER_LOGO_ID = "dsca-header-logo";
 
@@ -59,10 +63,42 @@ export function HeroSection() {
   const flyerRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLParagraphElement>(null);
   const journeyRef = useRef<HTMLDivElement>(null);
+  const [videoSrcReady, setVideoSrcReady] = useState(false);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) {
+      return;
+    }
+
+    let idleId = 0;
+    let timerId = 0;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(
+        () => setVideoSrcReady(true),
+        { timeout: 1200 },
+      );
+    } else {
+      timerId = window.setTimeout(() => setVideoSrcReady(true), 400);
+    }
+
+    return () => {
+      if (idleId && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) {
+    if (!video || !videoSrcReady) {
       return;
     }
 
@@ -111,6 +147,7 @@ export function HeroSection() {
       void video.play().catch(() => undefined);
     }
 
+    video.load();
     video.addEventListener("timeupdate", onTimeUpdate);
     video.addEventListener("ended", onEnded);
     syncPlayback();
@@ -120,7 +157,7 @@ export function HeroSection() {
       video.removeEventListener("ended", onEnded);
       reduce.removeEventListener("change", syncPlayback);
     };
-  }, []);
+  }, [videoSrcReady]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -200,7 +237,9 @@ export function HeroSection() {
       `.${styles.journeyGlow}`,
     );
 
-    const ctx = gsap.context(() => {
+    let ctx: gsap.Context | null = null;
+    const rafId = window.requestAnimationFrame(() => {
+      ctx = gsap.context(() => {
       // Resolved after the timeline is built (logo time / total duration).
       let dockAtProgress = HERO_LOGO_DOCK_AT;
 
@@ -345,10 +384,12 @@ export function HeroSection() {
       tl.to(overlay, { opacity: 0.78, duration: 0.35 }, 0.55);
 
       dockAtProgress = HERO_LOGO_DOCK_AT / Math.max(tl.duration(), 0.001);
-    }, root);
+      }, root);
+    });
 
     return () => {
-      ctx.revert();
+      window.cancelAnimationFrame(rafId);
+      ctx?.revert();
       delete html.dataset.heroLogo;
     };
   }, []);
@@ -364,13 +405,16 @@ export function HeroSection() {
           <video
             ref={videoRef}
             className={styles.video}
+            poster="/assets/hero-poster.webp"
             autoPlay
             muted
             playsInline
-            preload="auto"
+            preload="none"
             aria-hidden="true"
           >
-            <source src={HERO_VIDEO_SRC} type="video/mp4" />
+            {videoSrcReady ? (
+              <source src={HERO_VIDEO_SRC} type="video/mp4" />
+            ) : null}
           </video>
         </div>
         <div className={styles.scrim} aria-hidden="true" />

@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { VIDEO_CONTENT } from "@/features/home/lib/video-content";
 import layout from "@/styles/layout.module.css";
@@ -20,6 +20,27 @@ export function VideoSection() {
   "use no memo";
 
   const rootRef = useRef<HTMLElement>(null);
+  const [embedActive, setEmbedActive] = useState(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || embedActive) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setEmbedActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "450px 0px", threshold: 0.01 },
+    );
+    observer.observe(root);
+
+    return () => observer.disconnect();
+  }, [embedActive]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -134,14 +155,17 @@ export function VideoSection() {
             {VIDEO_CONTENT.lead}
           </p>
           <div className={styles.frame} data-video="frame">
-            <iframe
-              className={styles.player}
-              src={VIDEO_CONTENT.embedSrc}
-              title={VIDEO_CONTENT.embedTitle}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-            />
+            {embedActive ? (
+              <iframe
+                className={styles.player}
+                src={VIDEO_CONTENT.embedSrc}
+                title={VIDEO_CONTENT.embedTitle}
+                loading="lazy"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            ) : null}
           </div>
         </div>
       </div>

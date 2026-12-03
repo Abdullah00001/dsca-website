@@ -131,6 +131,7 @@ export function EnrolForm({
   const [successOpen, setSuccessOpen] = useState(false);
   const [courseOpen, setCourseOpen] = useState(false);
   const [course, setCourse] = useState<CourseOption>(ENROL_COURSE_OPTIONS[0]!);
+  const [turnstileReady, setTurnstileReady] = useState(false);
 
   useEffect(() => {
     if (!courseOpen) {
@@ -205,6 +206,29 @@ export function EnrolForm({
   };
 
   useEffect(() => {
+    const form = formRef.current;
+    if (!form || turnstileReady) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setTurnstileReady(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "500px 0px", threshold: 0.01 },
+    );
+    observer.observe(form);
+
+    return () => observer.disconnect();
+  }, [turnstileReady]);
+
+  useEffect(() => {
+    if (!turnstileReady) {
+      return;
+    }
     mountTurnstile();
     const timer = window.setInterval(() => {
       if (widgetIdRef.current) {
@@ -226,7 +250,7 @@ export function EnrolForm({
         widgetIdRef.current = null;
       }
     };
-  }, []);
+  }, [turnstileReady]);
 
   /**
    * Posts the enrolment payload after Turnstile has a fresh token.
@@ -310,14 +334,18 @@ export function EnrolForm({
 
   return (
     <div className={styles.card} data-enrol="card">
-      <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-        strategy="afterInteractive"
-        onLoad={mountTurnstile}
-      />
+      {turnstileReady ? (
+        <Script
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+          strategy="afterInteractive"
+          onLoad={mountTurnstile}
+        />
+      ) : null}
       <form
         ref={formRef}
         className={styles.form}
+        onFocusCapture={() => setTurnstileReady(true)}
+        onPointerDownCapture={() => setTurnstileReady(true)}
         onSubmit={onSubmit}
         noValidate
       >

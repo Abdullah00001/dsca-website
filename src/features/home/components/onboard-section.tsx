@@ -24,7 +24,7 @@ gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 const GOAL_TILTS = [-4, 3, -2, 5, -3] as const;
 /** Rocket artwork points up — MotionPath autoRotate offset (deg). */
 const ROCKET_ANGLE = 90;
-const ROCKET_SRC = "/assets/rocket.svg";
+const ROCKET_SRC = "/assets/rocket.webp";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const GOALS = ONBOARD_CONTENT.goals;

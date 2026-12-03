@@ -14,7 +14,7 @@ import styles from "@/features/contact/components/channels-section.module.css";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
-const ROCKET_SRC = "/assets/rocket.svg";
+const ROCKET_SRC = "/assets/rocket.webp";
 const ROCKET_ANGLE = 90;
 const TONES = [styles.mint, styles.forest, styles.gold, styles.paper] as const;
 

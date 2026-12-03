@@ -3,34 +3,52 @@
  * @module features/home/components/home-view
  */
 
-"use client";
-
-import { PageCta } from "@/components/ui/page-cta";
+import dynamic from "next/dynamic";
 import { CoursesSection } from "@/features/home/components/courses-section";
-import { AreasSection } from "@/features/home/components/areas-section";
-import { GallerySection } from "@/features/home/components/gallery-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { HomeMarquee } from "@/features/home/components/home-marquee";
 import { CountdownSection } from "@/features/home/components/countdown-section";
 import { IsoSection } from "@/features/home/components/iso-section";
-import { MapSection } from "@/features/home/components/map-section";
-import { VideoSection } from "@/features/home/components/video-section";
-import { BlogSection } from "@/features/home/components/blog-section";
-import { EnrolSection } from "@/features/home/components/enrol-section";
-import { FaqSection } from "@/features/home/components/faq-section";
 import { OnboardSection } from "@/features/home/components/onboard-section";
-import { ReviewsSection } from "@/features/home/components/reviews-section";
 import { TrainersSection } from "@/features/home/components/trainers-section";
-import { TrustSection } from "@/features/home/components/trust-section";
 import { WhySection } from "@/features/home/components/why-section";
-import { enableHomeScrollTriggerStability } from "@/features/home/lib/home-utils";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
 import styles from "@/features/home/styles/home-view.module.css";
 
-// Before child ScrollTriggers mount — skip pin refresh on URL-bar height changes.
-if (typeof window !== "undefined") {
-  enableHomeScrollTriggerStability();
-}
+const TrustSection = dynamic(() =>
+  import("@/features/home/components/trust-section").then((m) => m.TrustSection),
+);
+const ReviewsSection = dynamic(() =>
+  import("@/features/home/components/reviews-section").then(
+    (m) => m.ReviewsSection,
+  ),
+);
+const GallerySection = dynamic(() =>
+  import("@/features/home/components/gallery-section").then(
+    (m) => m.GallerySection,
+  ),
+);
+const AreasSection = dynamic(() =>
+  import("@/features/home/components/areas-section").then((m) => m.AreasSection),
+);
+const MapSection = dynamic(() =>
+  import("@/features/home/components/map-section").then((m) => m.MapSection),
+);
+const VideoSection = dynamic(() =>
+  import("@/features/home/components/video-section").then((m) => m.VideoSection),
+);
+const BlogSection = dynamic(() =>
+  import("@/features/home/components/blog-section").then((m) => m.BlogSection),
+);
+const FaqSection = dynamic(() =>
+  import("@/features/home/components/faq-section").then((m) => m.FaqSection),
+);
+const EnrolSection = dynamic(() =>
+  import("@/features/home/components/enrol-section").then((m) => m.EnrolSection),
+);
+const PageCta = dynamic(() =>
+  import("@/components/ui/page-cta").then((m) => m.PageCta),
+);
 
 /**
  * Home landing composition. Additional sections mount beneath the hero

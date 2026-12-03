@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Button } from "@/components/ui/button";
 import { MAP_CONTENT } from "@/features/home/lib/map-content";
@@ -21,6 +21,27 @@ export function MapSection() {
   "use no memo";
 
   const rootRef = useRef<HTMLElement>(null);
+  const [mapActive, setMapActive] = useState(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || mapActive) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMapActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "450px 0px", threshold: 0.01 },
+    );
+    observer.observe(root);
+
+    return () => observer.disconnect();
+  }, [mapActive]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -136,14 +157,16 @@ export function MapSection() {
 
           <div className={styles.layout}>
             <div className={styles.mapFrame} data-map="frame">
-              <iframe
-                className={styles.iframe}
-                src={MAP_CONTENT.embedSrc}
-                title={MAP_CONTENT.embedTitle}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
+              {mapActive ? (
+                <iframe
+                  className={styles.iframe}
+                  src={MAP_CONTENT.embedSrc}
+                  title={MAP_CONTENT.embedTitle}
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              ) : null}
             </div>
 
             <aside className={styles.panel} data-map="panel">

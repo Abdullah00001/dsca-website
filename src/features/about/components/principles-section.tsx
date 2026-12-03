@@ -15,7 +15,7 @@ import styles from "@/features/about/components/principles-section.module.css";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
-const ROCKET_SRC = "/assets/rocket.svg";
+const ROCKET_SRC = "/assets/rocket.webp";
 const ROCKET_ANGLE = 90;
 
 /**
