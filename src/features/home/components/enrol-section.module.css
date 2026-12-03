@@ -240,7 +240,7 @@
   min-height: 65px;
   overflow: visible;
   color-scheme: light;
-  background: #fff;
+  background: transparent;
 }
 
 .error {
@@ -263,7 +263,7 @@
   border-color: #b82105;
 }
 
-.submit {
+.submit.submit {
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
@@ -436,7 +436,7 @@
   box-shadow: 0 40px 80px -36px rgba(0, 0, 0, 0.6);
 }
 
-.modalClose {
+.modalClose.modalClose {
   min-height: 3.25rem;
   padding-inline: 1.5rem;
 }
@@ -458,7 +458,7 @@
   }
 
   /* Form CTA: fit narrow cards without clipping label / arrow */
-  .submit {
+  .submit.submit {
     min-height: 3.35rem;
     padding: 0 0.35rem 0 1rem;
     font-size: 11px;
@@ -479,7 +479,7 @@
 }
 
 @media (min-width: 768px) {
-  .submit {
+  .submit.submit {
     min-height: 4.75rem;
     padding: 0 0.65rem 0 2.5rem;
     font-size: 15px;

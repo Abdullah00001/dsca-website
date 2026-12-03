@@ -2,6 +2,13 @@
  * Exact port of reference dsca/styles.css for inner pages (scoped under .dsca-pages).
  * Font vars remapped to Next.js tokens. Skip :root/body/nav/footer to avoid fighting the app shell.
  */
+@property --r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer dsca-pages {
 .dsca-pages {
   --display: var(--font-display);
   --serif: var(--font-serif);
@@ -1060,11 +1067,6 @@
   }
 }
 
-@property --r {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
 /* Match `button.module.css` — token-driven liquid fill across all variants. */
 .dsca-pages .btn {
   --c: var(--component-button-primary-bg);
@@ -1823,4 +1825,5 @@
   font-size: 15px;
   color: var(--muted);
   font-weight: 500;
+}
 }

@@ -2,6 +2,8 @@
 @import "../styles/tokens.css";
 @import "../styles/tokens-dark.css";
 
+@layer dsca-pages;
+
 :root {
   --bg: var(--semantic-color-bg);
   --fg: var(--semantic-color-fg);

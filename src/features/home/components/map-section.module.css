@@ -112,7 +112,7 @@
   margin-top: 0.25rem;
 }
 
-.cta {
+.cta.cta {
   width: max-content;
   max-width: 100%;
 }

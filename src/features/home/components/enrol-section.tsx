@@ -206,7 +206,21 @@ export function EnrolForm({
 
   useEffect(() => {
     mountTurnstile();
+    const timer = window.setInterval(() => {
+      if (widgetIdRef.current) {
+        window.clearInterval(timer);
+        return;
+      }
+      if (window.turnstile) {
+        mountTurnstile();
+        if (widgetIdRef.current) {
+          window.clearInterval(timer);
+        }
+      }
+    }, 250);
+
     return () => {
+      window.clearInterval(timer);
       if (widgetIdRef.current && window.turnstile) {
         window.turnstile.remove(widgetIdRef.current);
         widgetIdRef.current = null;
