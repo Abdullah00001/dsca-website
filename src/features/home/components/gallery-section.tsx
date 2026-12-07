@@ -75,7 +75,7 @@ function GalleryCard({
             src={item.image}
             alt={item.alt}
             fill
-            sizes="(max-width: 699px) 100vw, (max-width: 899px) 50vw, 33vw"
+            sizes="33vw"
             className={styles.img}
             onLoad={markReady}
             onError={markReady}
