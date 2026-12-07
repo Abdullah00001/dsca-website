@@ -252,6 +252,7 @@ export function HeroSection() {
           end: "+=115%",
           pin: true,
           scrub: 0.55,
+          refreshPriority: 1,
           invalidateOnRefresh: true,
           onRefreshInit: sizeFlyer,
           onUpdate: (self) => {
@@ -385,6 +386,7 @@ export function HeroSection() {
 
       dockAtProgress = HERO_LOGO_DOCK_AT / Math.max(tl.duration(), 0.001);
       }, root);
+      ScrollTrigger.refresh();
     });
 
     return () => {

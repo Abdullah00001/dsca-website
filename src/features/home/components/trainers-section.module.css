@@ -5,6 +5,7 @@
 
 .section {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   padding-block: clamp(72px, 10vw, 150px);
   color: var(--fg);

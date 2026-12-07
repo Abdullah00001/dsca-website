@@ -514,8 +514,8 @@ export function WhySection() {
         end: () => `+=${window.innerHeight * 7.5}`,
         pin: true,
         scrub: true,
+        refreshPriority: -1,
         invalidateOnRefresh: true,
-        anticipatePin: 1,
         onUpdate: (self) => {
           applyTime(self.progress * dur);
         },
@@ -524,6 +524,7 @@ export function WhySection() {
         },
       });
 
+      ScrollTrigger.refresh();
       applyTime(st.progress * dur);
     }
 
