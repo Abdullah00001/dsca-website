@@ -457,6 +457,67 @@
     border-radius: 28px;
   }
 
+  .section {
+    padding-block: 40px;
+  }
+
+  .section .inner,
+  .section .card,
+  .section .form {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .section .card {
+    gap: 0;
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  .section .captcha {
+    width: 100%;
+    min-width: 0;
+    max-width: 300px;
+  }
+
+  .section .title {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .section .lead {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .section .form {
+    gap: 12px;
+  }
+
+  .section .form > div,
+  .section .row > div {
+    gap: 4px;
+  }
+
+  .section .form > .row {
+    gap: 10px;
+  }
+
+  .section .form input,
+  .section .form textarea,
+  .section .selectTrigger {
+    min-height: 44px;
+    padding-inline: 14px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+
+  .section .form textarea {
+    height: 72px;
+    min-height: 72px;
+    padding-block: 10px;
+  }
+
   /* Form CTA: fit narrow cards without clipping label / arrow */
   .submit.submit {
     min-height: 3.35rem;
