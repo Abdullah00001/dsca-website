@@ -34,11 +34,11 @@ export interface ThemeToggleProps {
 /**
  * Reads the current theme from the document element.
  *
- * @returns Active theme mode, defaulting to system preference when unset.
+ * @returns Active theme mode, defaulting to dark when unset.
  */
 function readTheme(): ThemeMode {
   if (typeof document === "undefined") {
-    return "light";
+    return "dark";
   }
 
   const attr = document.documentElement.getAttribute("data-theme");
@@ -46,9 +46,7 @@ function readTheme(): ThemeMode {
     return attr;
   }
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return "dark";
 }
 
 /**
@@ -106,22 +104,21 @@ export function ThemeToggle({
   variant = "plain",
   className,
 }: ThemeToggleProps) {
-  const [theme, setTheme] = useState<ThemeMode>("light");
+  const [theme, setTheme] = useState<ThemeMode>("dark");
 
   useEffect(() => {
+    let next: ThemeMode = readTheme();
     try {
       const stored = window.localStorage.getItem("dsca-theme");
       if (stored === "light" || stored === "dark") {
-        applyTheme(stored);
-        setTheme(stored);
-        return;
+        next = stored;
       }
     } catch {
-      // Fall through to document/system preference.
+      // Fall through to document default.
     }
 
-    const current = readTheme();
-    setTheme(current);
+    document.documentElement.setAttribute("data-theme", next);
+    queueMicrotask(() => setTheme(next));
   }, []);
 
   /**
