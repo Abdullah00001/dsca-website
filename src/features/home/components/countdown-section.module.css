@@ -90,6 +90,12 @@
   padding: clamp(28px, 4vw, 56px);
 }
 
+@media (max-width: 1023px) {
+  .cards {
+    order: -1;
+  }
+}
+
 @media (min-width: 1024px) {
   .grid {
     grid-template-columns: 1.15fr 1fr;
