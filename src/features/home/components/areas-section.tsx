@@ -165,6 +165,11 @@ export function AreasSection() {
               </li>
             ))}
           </ul>
+          <p className={styles.seeAll}>
+            <Link href="/location" className={styles.link}>
+              See all
+            </Link>
+          </p>
 
           <p className={styles.footer} data-areas="links">
             <span>{AREAS_CONTENT.footerLead}</span>
