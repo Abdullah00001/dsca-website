@@ -130,6 +130,7 @@ export function BlogView() {
                 fill
                 sizes="(max-width: 1080px) 100vw, 55vw"
                 className={blogStyles.featuredImg}
+                style={{ objectFit: "cover", objectPosition: "center" }}
               />
               <div className={blogStyles.featuredBadgeRow}>
                 <span className={blogStyles.featuredPill}>Featured guide</span>
@@ -354,7 +355,13 @@ export function PostView({ article }: PostViewProps) {
       <section className={`${styles.section} ${layout.g}`} style={{ paddingTop: 56 }}>
         <div className={layout.in}>
           <div className={`${styles.photo} ${styles.photoCover}`}>
-            <Image src={article.image} alt={article.imageAlt} fill sizes="100vw" />
+            <Image
+              src={article.image}
+              alt={article.imageAlt}
+              fill
+              sizes="100vw"
+              style={{ objectFit: "cover", objectPosition: "center" }}
+            />
             <span>Cover · {article.title}</span>
           </div>
 

@@ -39,6 +39,7 @@ export function BlogArticleCard({
           fill
           sizes={imageSizes}
           className={cardStyles.articleImg}
+          style={{ objectFit: "cover", objectPosition: "center" }}
         />
         <div className={cardStyles.articleCoverBadges}>
           <span className={cardStyles.articleCategory}>{article.category}</span>
