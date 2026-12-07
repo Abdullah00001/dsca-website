@@ -219,7 +219,7 @@ export function BlogSection() {
               <li key={post.id}>
                 <BlogArticleCard
                   data-blog="card"
-                  imageSizes="(max-width: 899px) 100vw, 33vw"
+                  imageSizes="(max-width: 767px) 85vw, 33vw"
                   article={{
                     slug: post.id,
                     category: post.category,
