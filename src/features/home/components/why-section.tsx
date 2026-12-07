@@ -165,6 +165,15 @@ export function WhySection() {
 
     let M = getMetrics();
     let deltas: Delta[] = copyEls.map(() => ({ x: 0, y: 0, s: 1 }));
+    let ctaMotion: {
+      x0: number;
+      y0: number;
+      w0: number;
+      x1: number;
+      y1: number;
+      w1: number;
+      labelW: number;
+    } | null = null;
     let st: ScrollTrigger | null = null;
     let introSealed = false;
     let copySealed = false;
@@ -277,10 +286,12 @@ export function WhySection() {
     function applyCopy(copyT: number) {
       const e = easeInOut3(copyT);
       copyEls.forEach((el, i) => {
+        if (el === ctaRef.current) return;
         const d = deltas[i];
         el.style.transform = `translate(${d.x * e}px, ${d.y * e}px) scale(${lerp(1, d.s, e)})`;
         el.style.transformOrigin = "0 0";
       });
+      applyCtaMotion(e);
     }
 
     function applyTime(time: number) {
@@ -312,6 +323,7 @@ export function WhySection() {
           copyEl.style.maxWidth = "";
           copyEl.style.transform = "";
           resetSettledCta();
+          clearCtaMotionStyles();
         }
         copySealed = false;
         applyCopy(copyT);
@@ -330,6 +342,7 @@ export function WhySection() {
           copyEl.style.maxWidth = "";
           copyEl.style.transform = "";
           resetSettledCta();
+          if (M.vw < 768) paintCtaArrow();
         }
       }
       if (time > STRIP_END) {
@@ -341,7 +354,10 @@ export function WhySection() {
 
     /** Desktop keeps the 5vw inset from the first measured frame through the scroll. */
     function lockDesktopCopyPad() {
-      if (window.innerWidth < 1280) return;
+      if (window.innerWidth < 1280) {
+        copyEl.style.padding = "";
+        return;
+      }
       copyEl.style.padding = "0 5vw";
     }
 
@@ -358,17 +374,114 @@ export function WhySection() {
       cta.style.transform = "";
     }
 
+    /** Drop inline morph styles so the hero pill or the arrow class can own the look. */
+    function clearCtaMotionStyles() {
+      const wrap = ctaRef.current;
+      if (!wrap) return;
+      wrap.classList.remove(styles.ctaArrow);
+      wrap.style.width = "";
+      wrap.style.height = "";
+      wrap.style.display = "";
+      wrap.style.justifyContent = "";
+      wrap.style.transform = "";
+      const link = wrap.querySelector("a");
+      if (!(link instanceof HTMLElement)) return;
+      link.style.boxSizing = "";
+      link.style.width = "";
+      link.style.minWidth = "";
+      link.style.maxWidth = "";
+      link.style.height = "";
+      link.style.minHeight = "";
+      link.style.overflow = "";
+      link.style.paddingLeft = "";
+      link.style.paddingRight = "";
+      link.style.gap = "";
+      link.style.justifyContent = "";
+      const label = link.querySelector("span");
+      if (!(label instanceof HTMLElement)) return;
+      label.style.overflow = "";
+      label.style.whiteSpace = "";
+      label.style.minWidth = "";
+      label.style.maxWidth = "";
+      label.style.opacity = "";
+      label.style.flex = "";
+    }
+
+    /** Lock the CTA as the circular arrow. The label stays available to assistive tech. */
+    function paintCtaArrow() {
+      clearCtaMotionStyles();
+      ctaRef.current?.classList.add(styles.ctaArrow);
+    }
+
     /**
-     * Park the button on the right of the frame, on the same line as the title.
-     * It lives on the stage so the frame cannot cover it.
+     * Shrink the pill toward its arrow while the right edge travels to the
+     * settled spot. The wrap keeps its starting width so the centered column
+     * does not reflow under the transform.
+     */
+    function applyCtaMotion(e: number) {
+      const wrap = ctaRef.current;
+      const motion = ctaMotion;
+      if (!wrap) return;
+      if (M.vw >= 768) {
+        clearCtaMotionStyles();
+        const index = copyEls.indexOf(wrap);
+        const delta = deltas[index];
+        if (!delta) return;
+        wrap.style.transform = `translate(${delta.x * e}px, ${delta.y * e}px) scale(${lerp(1, delta.s, e)})`;
+        wrap.style.transformOrigin = "0 0";
+        return;
+      }
+      if (!motion) return;
+      if (e <= 0.001) {
+        clearCtaMotionStyles();
+        return;
+      }
+      const link = wrap.querySelector("a");
+      const label = link?.querySelector("span");
+      if (!(link instanceof HTMLElement)) return;
+      const currentW = lerp(motion.w0, motion.w1, e);
+      const right0 = motion.x0 + motion.w0;
+      const right1 = motion.x1 + motion.w1;
+      const tx = (right1 - right0) * e;
+      const ty = (motion.y1 - motion.y0) * e;
+      wrap.style.width = `${motion.w0}px`;
+      wrap.style.display = "flex";
+      wrap.style.justifyContent = "flex-end";
+      wrap.style.transformOrigin = "0 0";
+      wrap.style.transform = `translate(${tx}px, ${ty}px)`;
+      link.style.boxSizing = "border-box";
+      link.style.width = `${currentW}px`;
+      link.style.minWidth = "0";
+      link.style.maxWidth = `${currentW}px`;
+      link.style.overflow = "hidden";
+      link.style.paddingLeft = `${lerp(30, 0, e)}px`;
+      link.style.paddingRight = `${lerp(10, 0, e)}px`;
+      link.style.gap = `${lerp(14, 0, e)}px`;
+      link.style.justifyContent = e > 0.9 ? "center" : "flex-end";
+      if (label instanceof HTMLElement) {
+        const fade = Math.max(0, 1 - e / 0.65);
+        label.style.flex = "0 1 auto";
+        label.style.overflow = "hidden";
+        label.style.whiteSpace = "nowrap";
+        label.style.minWidth = "0";
+        label.style.maxWidth = `${fade * motion.labelW}px`;
+        label.style.opacity = String(fade);
+      }
+    }
+
+    /**
+     * Park the full button on the right of the frame, on the same line as the title.
+     * It lives on the stage so the frame cannot cover it. Phones keep the arrow instead.
      */
     function placeSettledCta() {
       const cta = ctaRef.current;
       const headline = headlineRef.current;
       if (!cta || M.vw < 1024) {
         resetSettledCta();
+        if (M.vw < 768) paintCtaArrow();
         return;
       }
+      clearCtaMotionStyles();
       if (cta.parentElement !== stageEl) stageEl.appendChild(cta);
       const stageBox = stageEl.getBoundingClientRect();
       const frameRight = anchorX() + M.bigW / 2;
@@ -397,7 +510,7 @@ export function WhySection() {
     /** Oryzo settled type: upper-left, just above the thumbnail row. */
     function placeSettledCopy() {
       if (M.vw < 1024) {
-        resetSettledCta();
+        placeSettledCta();
         return;
       }
       const cta = ctaRef.current;
@@ -425,6 +538,7 @@ export function WhySection() {
       });
       copyEl.classList.remove(styles.copyFinal);
       resetSettledCta();
+      clearCtaMotionStyles();
       copyEl.style.top = "";
       copyEl.style.left = "";
       copyEl.style.maxWidth = "";
@@ -439,8 +553,13 @@ export function WhySection() {
         };
       };
       const a = copyEls.map(r);
+      const ctaIndex = copyEls.findIndex((el) => el === ctaRef.current);
+      const label = ctaRef.current?.querySelector("a span");
+      const labelW =
+        label instanceof HTMLElement ? label.getBoundingClientRect().width : 0;
       M = getMetrics();
       copyEl.classList.add(styles.copyFinal);
+      if (M.vw < 768) paintCtaArrow();
       copyEl.style.top = "";
       copyEl.style.left = "";
       copyEl.style.maxWidth = "";
@@ -470,8 +589,20 @@ export function WhySection() {
       }
 
       const b = copyEls.map(r);
+      if (ctaIndex >= 0) {
+        ctaMotion = {
+          x0: a[ctaIndex].x,
+          y0: a[ctaIndex].y,
+          w0: a[ctaIndex].w,
+          x1: b[ctaIndex].x,
+          y1: b[ctaIndex].y,
+          w1: b[ctaIndex].w,
+          labelW,
+        };
+      }
       copyEl.classList.remove(styles.copyFinal);
       resetSettledCta();
+      clearCtaMotionStyles();
       copyEl.style.top = "";
       copyEl.style.left = "";
       copyEl.style.maxWidth = "";
