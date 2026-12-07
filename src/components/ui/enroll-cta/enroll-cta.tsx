@@ -44,6 +44,7 @@ export function EnrollCta({
       href={href}
       className={[styles.cta, className].filter(Boolean).join(" ")}
       onClick={onNavigate}
+      prefetch={href.startsWith("#") ? false : true}
     >
       {label}
     </Link>

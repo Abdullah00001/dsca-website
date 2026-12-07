@@ -42,6 +42,47 @@ export function MagneticButtons({ enabled = true }: MagneticButtonsProps) {
     }
 
     let magnet: HTMLElement | null = null;
+    const quick = new Map<
+      HTMLElement,
+      { x: gsap.QuickToFunc; y: gsap.QuickToFunc }
+    >();
+
+    /**
+     * Reuses one short tween per axis so pointer tracking does not restart
+     * a 350ms animation on every move.
+     *
+     * @param button - Magnetic control currently under the pointer.
+     */
+    function movers(button: HTMLElement): {
+      x: gsap.QuickToFunc;
+      y: gsap.QuickToFunc;
+    } {
+      const existing = quick.get(button);
+      if (existing) {
+        return existing;
+      }
+      const created = {
+        x: gsap.quickTo(button, "x", { duration: 0.12, ease: "power3.out" }),
+        y: gsap.quickTo(button, "y", { duration: 0.12, ease: "power3.out" }),
+      };
+      quick.set(button, created);
+      return created;
+    }
+
+    /**
+     * Returns a control to rest without a long ease-out.
+     *
+     * @param button - Control that should settle.
+     */
+    function settle(button: HTMLElement): void {
+      const move = quick.get(button);
+      if (move) {
+        move.x(0);
+        move.y(0);
+        return;
+      }
+      gsap.set(button, { x: 0, y: 0 });
+    }
 
     /**
      * Clears any active magnetic translate.
@@ -50,13 +91,7 @@ export function MagneticButtons({ enabled = true }: MagneticButtonsProps) {
       if (!magnet) {
         return;
       }
-      gsap.to(magnet, {
-        x: 0,
-        y: 0,
-        duration: 0.45,
-        ease: "power3.out",
-        overwrite: "auto",
-      });
+      settle(magnet);
       magnet = null;
     }
 
@@ -95,13 +130,9 @@ export function MagneticButtons({ enabled = true }: MagneticButtonsProps) {
       const centerY = rect.top + rect.height / 2 - currentY;
 
       magnet = button;
-      gsap.to(button, {
-        x: (event.clientX - centerX) * 0.22,
-        y: (event.clientY - centerY) * 0.3,
-        duration: 0.35,
-        ease: "power3.out",
-        overwrite: "auto",
-      });
+      const move = movers(button);
+      move.x((event.clientX - centerX) * 0.22);
+      move.y((event.clientY - centerY) * 0.3);
     }
 
     document.addEventListener("pointermove", onPointerMove, { passive: true });

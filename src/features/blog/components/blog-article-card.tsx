@@ -31,6 +31,7 @@ export function BlogArticleCard({
       href={`/blog/${article.slug}`}
       className={cardStyles.articleCard}
       data-blog={dataBlog}
+      prefetch
     >
       <div className={cardStyles.articleCover}>
         <Image

@@ -28,6 +28,7 @@
   border-radius: var(--component-button-radius);
   border: 0;
   cursor: pointer;
+  touch-action: manipulation;
   text-decoration: none;
   font-family: var(--font-body);
   font-size: var(--component-button-font-size);
@@ -44,10 +45,10 @@
     var(--c);
   box-shadow: var(--component-button-primary-shadow);
   transition:
-    --r 0.3s cubic-bezier(0.3, 0.7, 0.2, 1),
-    color 0.12s 0.15s,
-    box-shadow 0.4s,
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    --r 0.18s cubic-bezier(0.3, 0.7, 0.2, 1),
+    color 0.08s,
+    box-shadow 0.18s,
+    transform 0.12s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .btn::before {
@@ -104,16 +105,15 @@
   font-style: normal;
   font-size: 18px;
   transition:
-    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-    background 0.35s,
-    color 0.35s;
+    transform 0.16s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.12s,
+    color 0.12s;
 }
 
 .btn:hover .icon {
   background: var(--th);
   color: var(--f);
   transform: translateX(5px) rotate(-45deg);
-  transition-delay: 0.08s, 0.08s, 0.08s, 0s;
 }
 
 /* Ghost — outline on dark bands (hero / footer / map). */

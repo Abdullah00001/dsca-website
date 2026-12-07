@@ -426,6 +426,7 @@ export function CoursesSection() {
               className={styles.row}
               role="listitem"
               data-index={index}
+              prefetch
             >
               <div className={styles.body}>
                 <span className={styles.index}>

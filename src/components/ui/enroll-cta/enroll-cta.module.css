@@ -13,8 +13,9 @@
   border-radius: 99px;
   text-decoration: none;
   white-space: nowrap;
+  touch-action: manipulation;
   /* Press scale is owned by `.pill a:active` (reference). */
-  transition: background 0.3s, color 0.3s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .cta:hover {

@@ -108,7 +108,12 @@ export function Button({
   }
 
   return (
-    <Link href={href} className={classNames} data-magnetic="btn">
+    <Link
+      href={href}
+      className={classNames}
+      data-magnetic="btn"
+      prefetch={href.startsWith("#") ? false : true}
+    >
       {content}
     </Link>
   );

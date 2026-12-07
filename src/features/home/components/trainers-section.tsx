@@ -209,6 +209,7 @@ export function TrainersSection() {
             href={trainer.href}
             className={styles.card}
             role="listitem"
+            prefetch
           >
             <div className={styles.photo}>
               <Image

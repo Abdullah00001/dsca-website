@@ -99,7 +99,7 @@ export function Card({
 
   if (href) {
     return (
-      <Link href={href} className={classNames} {...rest}>
+      <Link href={href} className={classNames} prefetch {...rest}>
         {inner}
       </Link>
     );
