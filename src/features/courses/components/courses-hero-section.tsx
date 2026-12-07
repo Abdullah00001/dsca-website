@@ -8,10 +8,12 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { PageHero } from "@/components/page/page-hero";
+import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import { COURSES_FILTERS } from "@/features/courses/lib/catalog-content";
 import { COURSES_HERO_CONTENT } from "@/features/courses/lib/hero-content";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { PHOTO } from "@/features/courses/lib";
+import heroStyles from "@/features/courses/components/course-hero-section.module.css";
 
 /**
  * Photo hero for the courses listing.
@@ -107,6 +109,12 @@ export function CoursesHeroSection() {
             <br />
             {COURSES_HERO_CONTENT.body}
           </>
+        }
+        extra={
+          <p className={heroStyles.note}>
+            <DiscountBadge off="16%" />
+            on every course
+          </p>
         }
         ticker={COURSES_FILTERS.slice(1)}
       />

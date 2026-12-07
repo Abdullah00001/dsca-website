@@ -11,7 +11,7 @@ export const FOOD_COURSE_DETAIL: CourseDetail = {
   meta: {
     title: "Food Safety Management Course in Dhaka (2 Days) | DSCA",
     description:
-      "A focused 2-day food safety certification for cafe and hospitality staff in Dhaka. ISO 9001:2015-aligned training at DSCA, from Tk5,000.",
+      "A focused 2-day food safety certification for cafe and hospitality staff in Dhaka. ISO 9001:2015-aligned training at DSCA, from Tk4,200.",
   },
   hero: {
     crumbs: [
@@ -30,7 +30,7 @@ export const FOOD_COURSE_DETAIL: CourseDetail = {
     facts: [
       { label: "Duration", value: "2 days" },
       { label: "Level", value: "Add-on / standalone" },
-      { label: "Price", value: "৳5,000" },
+      { label: "Price", value: "৳4,200", compareAt: "৳5,000" },
       { label: "Batch size", value: "5 students/batch" },
       { label: "Batch starts", value: "Confirmed on WhatsApp" },
     ],
@@ -81,7 +81,8 @@ export const FOOD_COURSE_DETAIL: CourseDetail = {
     title: "Schedule and Fees",
     accent: "Fees",
     priceLabel: "Current price",
-    price: "৳5,000",
+    price: "৳4,200",
+    compareAt: "৳5,000",
     cta: { label: "Enroll Now", href: "/contact" },
   },
   faq: {

@@ -74,6 +74,7 @@ export function CourseView({ detail }: CourseViewProps) {
           title={detail.glance.title}
           accent={detail.glance.accent}
           facts={detail.glance.facts}
+          discount={course.off}
         />
       ) : null}
       <CourseDetailSection

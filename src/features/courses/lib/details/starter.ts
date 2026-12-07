@@ -30,7 +30,7 @@ export const STARTER_COURSE_DETAIL: CourseDetail = {
     facts: [
       { label: "Duration", value: "15 days" },
       { label: "Level", value: "Beginner to Professional bundle" },
-      { label: "Price", value: "৳17,000", compareAt: "৳28,333" },
+      { label: "Price", value: "৳14,280", compareAt: "৳17,000" },
       { label: "Batch size", value: "6 students/batch" },
       { label: "Batch starts", value: "Confirmed on WhatsApp" },
     ],
@@ -80,8 +80,8 @@ export const STARTER_COURSE_DETAIL: CourseDetail = {
     title: "Schedule and Fees",
     accent: "Fees",
     priceLabel: "Current price",
-    price: "৳17,000",
-    compareAt: "৳28,333",
+    price: "৳14,280",
+    compareAt: "৳17,000",
     cta: { label: "Enroll Now", href: "/contact" },
   },
   faq: {

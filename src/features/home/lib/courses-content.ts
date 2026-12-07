@@ -11,7 +11,7 @@ export type HomeCourse = {
   name: string;
   /** Duration label, e.g. `3 days`. */
   duration: string;
-  /** Formatted fee, e.g. `৳4,950`. */
+  /** Formatted fee, e.g. `৳4,158`. */
   price: string;
   /** Level chip / peek label. */
   level: string;
@@ -29,13 +29,14 @@ export const COURSES_CONTENT = {
   titleBefore: "Barista Courses in Dhaka for",
   titleAccent: "Every Skill Level",
   lead: "From your first cup to advanced espresso mastery, pick the barista training that matches where you are today.",
+  discount: "16%",
   cta: { label: "See all courses", href: "/courses" },
   courses: [
     {
       id: "intermediate",
       name: "Barista Intermediate",
       duration: "3 days",
-      price: "৳4,950",
+      price: "৳4,158",
       level: "Beginner",
       bestFor: "Coffee lovers taking their first step behind the bar",
       image: "/assets/courses/3_days.webp",
@@ -45,7 +46,7 @@ export const COURSES_CONTENT = {
       id: "professional",
       name: "Barista Professional",
       duration: "10 days",
-      price: "৳14,000",
+      price: "৳11,760",
       level: "Professional",
       bestFor: "Job seekers who want café-ready skills",
       image: "/assets/courses/10_days.webp",
@@ -55,7 +56,7 @@ export const COURSES_CONTENT = {
       id: "starter",
       name: "DSCA Barista Starter Pack",
       duration: "15 days",
-      price: "৳17,000",
+      price: "৳14,280",
       level: "Best value",
       bestFor: "Learners who want Intermediate + Professional without a gap",
       image: "/assets/courses/15_days.webp",
@@ -65,7 +66,7 @@ export const COURSES_CONTENT = {
       id: "advance",
       name: "Barista Advance Professional",
       duration: "22 days",
-      price: "৳21,000",
+      price: "৳17,640",
       level: "Flagship",
       bestFor: "Future head baristas and café operators",
       image: "/assets/courses/22_days.webp",
@@ -75,7 +76,7 @@ export const COURSES_CONTENT = {
       id: "food",
       name: "Food Safety Management",
       duration: "2 days",
-      price: "৳5,000",
+      price: "৳4,200",
       level: "Add-on",
       bestFor: "Anyone who handles food and drink in a café",
       image: "/assets/academy/2.webp",

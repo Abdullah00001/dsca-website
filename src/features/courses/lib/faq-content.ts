@@ -11,7 +11,7 @@ export const COURSES_FAQ_CONTENT = {
   items: [
     [
       "How much does a barista course cost in Dhaka?",
-      "At DSCA, current course fees range from ৳ 4,950 for the 3-day Intermediate course to ৳ 21,000 for the 22-day Advanced Professional program. See the full price list on our Courses page.",
+      "At DSCA, current course fees range from ৳ 4,158 for the 3-day Intermediate course to ৳ 17,640 for the 22-day Advanced Professional program. See the full price list on our Courses page.",
     ],
     [
       "How long does a barista course take?",

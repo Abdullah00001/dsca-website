@@ -7,6 +7,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import type { CourseGlanceFact } from "@/features/courses/types/course-detail";
 import layout from "@/styles/layout.module.css";
@@ -17,6 +18,8 @@ export type CourseGlanceSectionProps = {
   title: string;
   accent?: string;
   facts: readonly CourseGlanceFact[];
+  /** Discount shown beside the price, such as `16%`. */
+  discount?: string;
 };
 
 /**
@@ -29,6 +32,7 @@ export type CourseGlanceSectionProps = {
 export function CourseGlanceSection({
   title,
   facts,
+  discount,
 }: CourseGlanceSectionProps) {
   const rootRef = useRef<HTMLElement>(null);
 
@@ -81,6 +85,9 @@ export function CourseGlanceSection({
               <dt className={styles.label}>{fact.label}</dt>
               <dd className={styles.valueRow}>
                 <b className={styles.value}>{fact.value}</b>
+                {fact.label === "Price" && discount ? (
+                  <DiscountBadge off={discount} />
+                ) : null}
                 {fact.compareAt ? (
                   <s className={styles.compare}>{fact.compareAt}</s>
                 ) : null}

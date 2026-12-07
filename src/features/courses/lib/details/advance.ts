@@ -30,7 +30,7 @@ export const ADVANCE_COURSE_DETAIL: CourseDetail = {
     facts: [
       { label: "Duration", value: "22 days" },
       { label: "Level", value: "Advanced / flagship" },
-      { label: "Price", value: "৳21,000", compareAt: "৳42,000" },
+      { label: "Price", value: "৳17,640", compareAt: "৳21,000" },
       { label: "Batch size", value: "6 students/batch" },
       { label: "Batch starts", value: "Confirmed on WhatsApp" },
     ],
@@ -82,8 +82,8 @@ export const ADVANCE_COURSE_DETAIL: CourseDetail = {
     title: "Schedule and Fees",
     accent: "Fees",
     priceLabel: "Current price",
-    price: "৳21,000",
-    compareAt: "৳42,000",
+    price: "৳17,640",
+    compareAt: "৳21,000",
     cta: { label: "Enroll Now", href: "/contact" },
   },
   faq: {

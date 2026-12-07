@@ -69,6 +69,12 @@
   text-underline-offset: 3px;
 }
 
+.fee {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 600px) {
   .surface {
     border-radius: 20px;

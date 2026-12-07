@@ -59,8 +59,8 @@ export default async function CoursePage({
 
   const catalog = findById(COURSES, detail.slug);
   const canonical = `${SITE_URL}${coursePath(detail.slug)}`;
-  const priceText = detail.fees?.price ?? catalog?.p ?? "4950";
-  const numericPrice = priceText.replace(/[^0-9]/g, "") || "4950";
+  const priceText = detail.fees?.price ?? catalog?.p ?? "4158";
+  const numericPrice = priceText.replace(/[^0-9]/g, "") || "4158";
   const duration =
     detail.glance?.facts.find((item) => item.label === "Duration")?.value ??
     catalog?.d ??

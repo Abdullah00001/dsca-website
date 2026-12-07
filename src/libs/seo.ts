@@ -120,7 +120,7 @@ export function getCourseJsonLd({
   duration: string;
   id: string;
 }) {
-  const numericPrice = price.replace(/[^0-9]/g, "") || "4950";
+  const numericPrice = price.replace(/[^0-9]/g, "") || "4158";
 
   return {
     "@context": "https://schema.org",

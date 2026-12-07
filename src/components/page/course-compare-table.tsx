@@ -3,6 +3,7 @@
  */
 
 import Link from "next/link";
+import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import { coursePath, courseSlug, type CatalogCourse } from "@/libs/catalog";
 import styles from "./course-compare-table.module.css";
 
@@ -15,6 +16,8 @@ export type CourseCompareRow = {
   /** Defaults to “Max 12”. */
   batch?: string;
   fee: string;
+  /** Discount label, such as `16%`. */
+  off?: string;
   /** When set, the course name links here. */
   href?: string;
 };
@@ -51,6 +54,7 @@ export function courseCompareRows(
       duration: course.d,
       level: course.lv,
       fee: course.p,
+      off: course.off,
       href:
         linked === true || allowed?.has(slug) || allowed?.has(course.id)
           ? coursePath(course.id)
@@ -88,7 +92,12 @@ export function CourseCompareTable({ rows, surface = false }: CourseCompareTable
                 <td>{row.duration}</td>
                 <td>{row.level}</td>
                 <td>{row.batch ?? "Max 12"}</td>
-                <td>{row.fee}</td>
+                <td>
+                  <span className={styles.fee}>
+                    <span>{row.fee}</span>
+                    {row.off ? <DiscountBadge off={row.off} /> : null}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>

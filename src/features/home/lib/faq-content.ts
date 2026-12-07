@@ -21,7 +21,7 @@ export const HOME_FAQ_CONTENT = {
     ],
     [
       "How much does a barista course in Dhaka cost at DSCA?",
-      "Current fees are ৳4,950 for Intermediate, ৳14,000 for Professional, ৳17,000 for the Starter Pack, and ৳21,000 for Advance Professional. Food Safety Management is ৳6,000.",
+      "Current fees are ৳4,158 for Intermediate, ৳11,760 for Professional, ৳14,280 for the Starter Pack, and ৳17,640 for Advance Professional. Food Safety Management is ৳4,200.",
     ],
     [
       "Where is DSCA located?",

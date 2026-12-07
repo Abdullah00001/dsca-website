@@ -4,6 +4,7 @@
  */
 
 import { Button } from "@/components/ui/button";
+import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import { COURSE_DETAIL_CONTENT } from "@/features/courses/lib/detail-content";
 import type { CatalogCourse } from "@/features/courses/lib";
 import styles from "@/features/courses/components/course-fee-card.module.css";
@@ -48,11 +49,7 @@ export function CourseFeeCard({
         <span className={styles.eyebrow}>
           {eyebrow ?? COURSE_DETAIL_CONTENT.feeEyebrow}
         </span>
-        {course.off ? (
-          <span className={styles.badge}>
-            {course.off} {COURSE_DETAIL_CONTENT.feeOffSuffix}
-          </span>
-        ) : null}
+        {course.off ? <DiscountBadge off={course.off} /> : null}
       </div>
 
       <div className={styles.priceBlock}>

@@ -11,7 +11,7 @@ export const INTERMEDIATE_COURSE_DETAIL: CourseDetail = {
   meta: {
     title: "Barista Intermediate Course in Dhaka (3 Days) | DSCA",
     description:
-      "Start your barista career in 3 days. Learn espresso prep, milk steaming and barista workflow on real equipment at DSCA, Farmgate. From Tk4,950.",
+      "Start your barista career in 3 days. Learn espresso prep, milk steaming and barista workflow on real equipment at DSCA, Farmgate. From Tk4,158.",
   },
   hero: {
     crumbs: [
@@ -30,7 +30,7 @@ export const INTERMEDIATE_COURSE_DETAIL: CourseDetail = {
     facts: [
       { label: "Duration", value: "3 days" },
       { label: "Level", value: "Beginner" },
-      { label: "Price", value: "৳4,950", compareAt: "৳5,500" },
+      { label: "Price", value: "৳4,158", compareAt: "৳4,950" },
       { label: "Batch size", value: "6 students/batch" },
       { label: "Batch starts", value: "Confirmed on WhatsApp" },
     ],
@@ -82,8 +82,8 @@ export const INTERMEDIATE_COURSE_DETAIL: CourseDetail = {
     title: "Schedule and Fees",
     accent: "Fees",
     priceLabel: "Current price",
-    price: "৳4,950",
-    compareAt: "৳5,500",
+    price: "৳4,158",
+    compareAt: "৳4,950",
     cta: { label: "Enroll now", href: "/contact" },
   },
   faq: {
@@ -96,7 +96,7 @@ export const INTERMEDIATE_COURSE_DETAIL: CourseDetail = {
       ],
       [
         "How long is the Barista Intermediate course and what does it cost?",
-        "It runs 3 days and is currently priced at ৳ 4,950 (discounted from ৳ 5,500). Confirm the live price on the Courses page before enrolling.",
+        "It runs 3 days and is currently priced at ৳ 4,158 (discounted from ৳ 4,950). Confirm the live price on the Courses page before enrolling.",
       ],
       [
         "What comes after the Barista Intermediate course?",

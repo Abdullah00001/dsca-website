@@ -10,6 +10,7 @@ import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
+import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import {
   ONBOARD_CONTENT,
   type OnboardGoal,
@@ -33,7 +34,7 @@ const GOALS = ONBOARD_CONTENT.goals;
  * Formats a BDT amount with thousand separators.
  *
  * @param value - Raw number.
- * @returns e.g. `4,950`.
+ * @returns e.g. `4,158`.
  */
 function formatAmount(value: number): string {
   return Math.round(value).toLocaleString("en-US");
@@ -752,6 +753,8 @@ export function OnboardSection() {
               <span ref={amountRef} className={styles.recoStat}>
                 {formatAmount(active.amount)}
               </span>
+              {" · "}
+              <DiscountBadge off="16%" />
               {" · "}
               <span ref={blurbRef}>{active.blurb}</span>
             </span>

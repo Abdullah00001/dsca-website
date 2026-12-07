@@ -3,9 +3,11 @@
  */
 
 import { Card, cardPriceClass } from "@/components/ui/card";
+import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import type { CatalogCourse } from "@/libs/catalog";
 import { COURSE_IMAGE, coursePath, courseSlug } from "@/libs/catalog";
+import styles from "@/components/page/course-card.module.css";
 
 /**
  * Props for {@link CourseCard}.
@@ -37,9 +39,12 @@ export function CourseCard({ course, fill = false }: CourseCardProps) {
       title={course.n}
       excerpt={course.s}
       footer={
-        <div className={cardPriceClass}>
-          {course.p}
-          {course.o ? <s> {course.o}</s> : null}
+        <div className={styles.fee}>
+          {course.off ? <DiscountBadge off={course.off} /> : null}
+          <div className={cardPriceClass}>
+            {course.p}
+            {course.o ? <s> {course.o}</s> : null}
+          </div>
         </div>
       }
     />

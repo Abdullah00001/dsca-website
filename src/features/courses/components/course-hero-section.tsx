@@ -9,7 +9,9 @@ import { useEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { PageHero } from "@/components/page/page-hero";
 import { Button } from "@/components/ui/button";
+import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import styles from "@/components/page/pages.module.css";
+import heroStyles from "@/features/courses/components/course-hero-section.module.css";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { COURSE_DETAIL_CONTENT } from "@/features/courses/lib/detail-content";
 import { COURSE_IMAGE, type CatalogCourse } from "@/features/courses/lib";
@@ -174,6 +176,15 @@ export function CourseHeroSection({
         sub={course.t}
         extra={
           <>
+            {course.off || course.p ? (
+              <div className={heroStyles.offer}>
+                {course.off ? <DiscountBadge off={course.off} /> : null}
+                <span className={heroStyles.price}>
+                  {course.p}
+                  {course.o ? <s>{course.o}</s> : null}
+                </span>
+              </div>
+            ) : null}
             {enroll ? (
               <div className={styles.actions}>
                 <Button href={enroll.href}>{enroll.label}</Button>
