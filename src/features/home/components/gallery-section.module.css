@@ -200,7 +200,8 @@
   position: relative;
   display: grid;
   gap: 16px;
-  width: min(100%, 560px);
+  width: max-content;
+  max-width: min(96vw, 1240px);
   padding: 18px;
   border-radius: 28px;
   background: var(--card, #fff);
@@ -209,17 +210,19 @@
 }
 
 .lightboxFrame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
+  display: flex;
+  justify-content: center;
   overflow: hidden;
   border-radius: 20px;
   background: #06251a;
 }
 
 .lightboxImg {
-  object-fit: cover;
-  object-position: center;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 1200px);
+  max-height: min(76vh, 860px);
 }
 
 .lightboxFoot {

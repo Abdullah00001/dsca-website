@@ -349,12 +349,11 @@ export function GallerySection() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className={styles.lightboxFrame}>
-              <Image
+              <img
                 src={selectedItem.image}
                 alt={selectedItem.alt}
-                fill
-                sizes="(max-width: 600px) 100vw, 560px"
                 className={styles.lightboxImg}
+                decoding="async"
               />
             </div>
             <div className={styles.lightboxFoot}>

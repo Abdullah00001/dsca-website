@@ -296,12 +296,11 @@ function GalleryCatalog() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className={galleryStyles.lightboxFrame}>
-              <Image
+              <img
                 src={selectedShot.src}
                 alt={selectedShot.alt}
-                fill
-                sizes="(max-width: 600px) 100vw, 560px"
-                className={galleryStyles.shotImg}
+                className={galleryStyles.lightboxImg}
+                decoding="async"
               />
             </div>
             <div className={galleryStyles.lightboxFoot}>
