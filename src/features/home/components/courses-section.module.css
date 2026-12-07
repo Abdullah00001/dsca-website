@@ -180,6 +180,13 @@
   gap: 10px;
 }
 
+.priceLine > :first-child {
+  transition:
+    background 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
 .price {
   font-family: var(--font-display);
   font-weight: 800;
@@ -226,6 +233,13 @@
 .row:focus-visible .best,
 .row:focus-visible .price {
   color: var(--ink);
+}
+
+.row:hover .priceLine > :first-child,
+.row:focus-visible .priceLine > :first-child {
+  background: var(--ink);
+  color: var(--gold);
+  box-shadow: none;
 }
 
 .row:hover .name,
@@ -285,6 +299,20 @@
 
   .row:hover .duration {
     color: #eefaf3;
+  }
+
+  .row:hover .priceLine > :first-child {
+    background: #f2b84a;
+    color: #073b2b;
+    box-shadow:
+      0 0 0 3px rgba(242, 184, 74, 0.35),
+      0 10px 22px -12px rgba(168, 109, 16, 0.9);
+  }
+}
+
+@media (hover: none) and (max-width: 767px) {
+  .row:hover .priceLine > :first-child {
+    box-shadow: none;
   }
 }
 
