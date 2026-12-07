@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://dsca.com.bd";
 export const SITE_NAME = "Dhaka Specialty Coffee Academy (DSCA)";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/og-image.jpg`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/academy/6.webp`;
 
 export function constructMetadata({
   title,
@@ -60,7 +60,7 @@ export function getOrganizationJsonLd() {
     alternateName: "DSCA",
     url: SITE_URL,
     logo: `${SITE_URL}/assets/logo.svg`,
-    image: `${SITE_URL}/assets/campus.jpg`,
+    image: `${SITE_URL}/assets/academy/6.webp`,
     description:
       "ISO 9001:2015 certified barista training institute in Farmgate, Dhaka. Real commercial espresso machines, small batches, and hands-on café workflow training.",
     telephone: "+880 1810-545545",

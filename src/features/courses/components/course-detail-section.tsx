@@ -161,7 +161,7 @@ export function CourseDetailSection({
             className={`${styles.photo} ${styles.photoWide} ${detailStyles.heroPhoto}`}
           >
             <Image
-              src={COURSE_IMAGE[course.id] ?? "/assets/courses/bar.jpg"}
+              src={COURSE_IMAGE[course.id] ?? "/assets/courses/10_days.webp"}
               alt={`${course.n} in session`}
               fill
               sizes="(max-width: 900px) 100vw, 60vw"

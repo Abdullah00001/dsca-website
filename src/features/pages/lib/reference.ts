@@ -83,27 +83,27 @@ export const AREA_LIST = raw.areaList as AreaCard[];
 export const TRAINER_IMAGE: Record<string, string> = {
   zobayer: "/assets/trainers/zobayer.jpg",
   mehedy: "/assets/trainers/mehedy.jpg",
-  abdullah: "/assets/trainers/abdullah.jpg",
-  motaher: "/assets/trainers/motaher.jpg",
+  abdullah: "/assets/trainers/nahid.webp",
+  motaher: "/assets/trainers/ebon.webp",
 };
 
 /** Session photos used on course cards and heroes. */
 export const COURSE_IMAGE: Record<string, string> = {
-  intermediate: "/assets/courses/int1.jpg",
-  professional: "/assets/courses/bar.jpg",
-  starter: "/assets/courses/staff.jpg",
-  advance: "/assets/courses/lounge.jpg",
-  food: "/assets/courses/hall.jpg",
+  intermediate: "/assets/courses/3_days.webp",
+  professional: "/assets/courses/10_days.webp",
+  starter: "/assets/courses/15_days.webp",
+  advance: "/assets/courses/22_days.webp",
+  food: "/assets/academy/2.webp",
 };
 
 /** Shared campus photos. */
 export const PHOTO = {
-  staff: "/assets/why/staff.jpg",
-  staff2: "/assets/why/staff2.jpg",
-  lounge: "/assets/why/lounge.jpg",
-  hall: "/assets/why/hall.jpg",
-  bar: "/assets/why/bar.jpg",
-  int1: "/assets/courses/int1.jpg",
+  staff: "/assets/academy/3.webp",
+  staff2: "/assets/academy/4.webp",
+  lounge: "/assets/academy/1.webp",
+  hall: "/assets/academy/5.webp",
+  bar: "/assets/academy/6.webp",
+  int1: "/assets/academy/7.webp",
   cert: "/assets/cert.jpg",
   badge: "/assets/badge.svg",
 } as const;

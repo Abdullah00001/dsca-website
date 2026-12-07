@@ -30,7 +30,7 @@ export function CourseCard({ course, fill = false }: CourseCardProps) {
     <Card
       fill={fill}
       href={href}
-      imageSrc={COURSE_IMAGE[course.id] ?? "/assets/courses/bar.jpg"}
+      imageSrc={COURSE_IMAGE[course.id] ?? "/assets/courses/10_days.webp"}
       imageAlt=""
       imageSizes="(max-width: 900px) 100vw, 33vw"
       tag={`${course.d} · ${course.lv}`}

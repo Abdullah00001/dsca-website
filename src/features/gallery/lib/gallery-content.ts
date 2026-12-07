@@ -125,7 +125,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Hands-on Practice",
     caption: "Cleaning and machine care session.",
     alt: "Student cleaning an espresso machine during a DSCA class.",
-    src: "/assets/why/counter.jpg",
+    src: "/assets/academy/2.webp",
   },
   {
     id: "shot-5",
@@ -141,7 +141,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Student Work",
     caption: "Final practical drink line-up.",
     alt: "Espresso drinks made by DSCA students on the final practical day.",
-    src: "/assets/courses/bar.jpg",
+    src: "/assets/courses/10_days.webp",
   },
   {
     id: "shot-7",
@@ -149,7 +149,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Student Work",
     caption: "Iced drink plating practice.",
     alt: "Iced coffee drinks prepared by barista students in Dhaka.",
-    src: "/assets/courses/staff.jpg",
+    src: "/assets/courses/3_days.webp",
   },
   {
     id: "shot-8",
@@ -157,7 +157,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Student Work",
     caption: "Latte art swan from a student.",
     alt: "Latte art swan made during DSCA training.",
-    src: "/assets/courses/hall.jpg",
+    src: "/assets/courses/15_days.webp",
   },
   {
     id: "shot-9",
@@ -173,7 +173,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Campus & Equipment",
     caption: "Brewing station with pour-over and filter tools.",
     alt: "Manual brewing equipment at DSCA training lab.",
-    src: "/assets/courses/lounge.jpg",
+    src: "/assets/courses/22_days.webp",
   },
   {
     id: "shot-11",
@@ -189,7 +189,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Campus & Equipment",
     caption: "Building entrance, Kazi & Chitra Square, Lift-5.",
     alt: "Entrance to Dhaka Specialty Coffee Academy at Indira Road, Farmgate.",
-    src: "/assets/why/lounge.jpg",
+    src: "/assets/academy/7.webp",
   },
   {
     id: "shot-13",
@@ -205,7 +205,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Student Workshop & Events",
     caption: "Weekend workshop.",
     alt: "Coffee workshop at Dhaka Specialty Coffee Academy.",
-    src: "/assets/why/hall.jpg",
+    src: "/assets/academy/5.webp",
   },
   {
     id: "shot-15",
@@ -213,7 +213,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Certificate",
     caption: "Group photo after the final practical.",
     alt: "DSCA batch group photo after completing a barista course.",
-    src: "/assets/why/staff.jpg",
+    src: "/assets/academy/3.webp",
   },
   {
     id: "shot-16",
@@ -221,7 +221,7 @@ export const GALLERY_SHOTS: readonly GalleryShot[] = [
     category: "Student Workshop & Events",
     caption: "Guest coffee session at DSCA.",
     alt: "Guest coffee session at DSCA.",
-    src: "/assets/why/staff2.jpg",
+    src: "/assets/academy/4.webp",
   },
 ] as const;
 

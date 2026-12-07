@@ -38,7 +38,7 @@ export const COURSES_CONTENT = {
       price: "৳4,950",
       level: "Beginner",
       bestFor: "Coffee lovers taking their first step behind the bar",
-      image: "/assets/courses/int1.jpg",
+      image: "/assets/courses/3_days.webp",
       href: "/courses/barista-intermediate",
     },
     {
@@ -48,7 +48,7 @@ export const COURSES_CONTENT = {
       price: "৳14,000",
       level: "Professional",
       bestFor: "Job seekers who want café-ready skills",
-      image: "/assets/courses/bar.jpg",
+      image: "/assets/courses/10_days.webp",
       href: "/courses/barista-professional",
     },
     {
@@ -58,7 +58,7 @@ export const COURSES_CONTENT = {
       price: "৳17,000",
       level: "Best value",
       bestFor: "Learners who want Intermediate + Professional without a gap",
-      image: "/assets/courses/staff.jpg",
+      image: "/assets/courses/15_days.webp",
       href: "/courses/barista-starter-pack",
     },
     {
@@ -68,7 +68,7 @@ export const COURSES_CONTENT = {
       price: "৳21,000",
       level: "Flagship",
       bestFor: "Future head baristas and café operators",
-      image: "/assets/courses/lounge.jpg",
+      image: "/assets/courses/22_days.webp",
       href: "/courses/barista-advance-professional",
     },
     {
@@ -78,7 +78,7 @@ export const COURSES_CONTENT = {
       price: "৳5,000",
       level: "Add-on",
       bestFor: "Anyone who handles food and drink in a café",
-      image: "/assets/courses/hall.jpg",
+      image: "/assets/academy/2.webp",
       href: "/courses/food-safety-management",
     },
   ] as const satisfies readonly HomeCourse[],

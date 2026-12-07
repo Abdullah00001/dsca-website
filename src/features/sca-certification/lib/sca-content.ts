@@ -226,7 +226,7 @@ export const SCA_CAREER_PATHS = {
           place: "Uttara & neighbourhood counters",
           summary:
             "End-to-end bar workflow training from station hygiene to cup costing and menu setup.",
-          image: "/assets/why/counter.jpg",
+          image: "/assets/academy/2.webp",
           alt: "DSCA training counter in Farmgate",
         },
       ],
