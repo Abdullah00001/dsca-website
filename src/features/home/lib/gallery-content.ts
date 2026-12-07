@@ -12,7 +12,7 @@ export type GalleryItem = {
   id: string;
   /** Which filter shows this photo. */
   filter: Exclude<GalleryFilterId, "all">;
-  /** Label over the photo (reference `phi2` caption). */
+  /** Short photo description. The preview bar does not show it. */
   label: string;
   /** Image alt. */
   alt: string;

@@ -288,7 +288,7 @@ function GalleryCatalog() {
           className={galleryStyles.lightbox}
           role="dialog"
           aria-modal="true"
-          aria-label={selectedShot.caption}
+          aria-label={selectedShot.alt}
           onClick={() => setSelectedShot(null)}
         >
           <div
@@ -305,7 +305,6 @@ function GalleryCatalog() {
               />
             </div>
             <div className={galleryStyles.lightboxFoot}>
-              <p className={galleryStyles.lightboxCaption}>{selectedShot.caption}</p>
               <div className={galleryStyles.lightboxControls}>
                 <button
                   type="button"

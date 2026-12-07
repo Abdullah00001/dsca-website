@@ -224,15 +224,8 @@
 
 .lightboxFoot {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.lightboxCaption {
-  margin: 0;
-  font: 700 16px / 1.45 var(--font-body);
+  justify-content: flex-start;
 }
 
 .lightboxControls {

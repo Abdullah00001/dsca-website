@@ -341,7 +341,7 @@ export function GallerySection() {
           className={styles.lightbox}
           role="dialog"
           aria-modal="true"
-          aria-label={selectedItem.label}
+          aria-label={selectedItem.alt}
           onClick={() => setSelectedItem(null)}
         >
           <div
@@ -358,7 +358,6 @@ export function GallerySection() {
               />
             </div>
             <div className={styles.lightboxFoot}>
-              <p className={styles.lightboxCaption}>{selectedItem.label}</p>
               <div className={styles.lightboxControls}>
                 <button
                   type="button"
