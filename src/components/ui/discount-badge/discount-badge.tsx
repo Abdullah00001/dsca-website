@@ -14,7 +14,7 @@ export type DiscountBadgeProps = {
 };
 
 /**
- * Highlighted discount pill, for example `16% discount`.
+ * Highlighted discount pill, for example `16% off`.
  *
  * @param props - Discount amount.
  * @returns Badge, or nothing when the course has no discount.
@@ -24,5 +24,5 @@ export function DiscountBadge({ off }: DiscountBadgeProps) {
     return null;
   }
 
-  return <span className={styles.badge}>{off} discount</span>;
+  return <span className={styles.badge}>{off} off</span>;
 }

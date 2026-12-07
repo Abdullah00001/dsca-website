@@ -440,8 +440,10 @@ export function CoursesSection() {
                 </div>
                 <span className={styles.meta}>
                   <span className={styles.duration}>{course.duration}</span>
-                  <DiscountBadge off={COURSES_CONTENT.discount} />
-                  <span className={styles.price}>{course.price}</span>
+                  <span className={styles.priceLine}>
+                    <DiscountBadge off={COURSES_CONTENT.discount} />
+                    <span className={styles.price}>{course.price}</span>
+                  </span>
                 </span>
               </div>
 
