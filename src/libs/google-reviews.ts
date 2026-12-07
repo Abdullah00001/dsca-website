@@ -3,6 +3,7 @@
  * @module libs/google-reviews
  */
 
+import { cache } from "react";
 import { GOOGLE_PLACE_ID } from "@/features/home/lib/reviews-content";
 
 /** Rating and total review count from the academy's Google listing. */
@@ -13,6 +14,8 @@ export type GoogleReviewSummary = {
 
 const PLACE_PAGE = `https://www.google.com/maps/place/?q=place_id:${GOOGLE_PLACE_ID}&hl=en`;
 const TTL_MS = 60 * 60 * 1000;
+/** Bound a cold Google read so a slow listing cannot hold the first HTML. */
+const FETCH_TIMEOUT_MS = 2000;
 
 let cached: { at: number; value: GoogleReviewSummary } | null = null;
 
@@ -55,6 +58,7 @@ async function fromPlacesApi(): Promise<GoogleReviewSummary | null> {
       "X-Goog-FieldMask": "rating,userRatingCount",
     },
     next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (modern.ok) {
     const data = (await modern.json()) as {
@@ -69,7 +73,10 @@ async function fromPlacesApi(): Promise<GoogleReviewSummary | null> {
 
   const legacy = await fetch(
     `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=rating,user_ratings_total&key=${encodeURIComponent(key)}`,
-    { next: { revalidate: 3600 } },
+    {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    },
   );
   if (!legacy.ok) {
     return null;
@@ -93,7 +100,8 @@ async function fromPlacesApi(): Promise<GoogleReviewSummary | null> {
 async function fromPublicListing(): Promise<GoogleReviewSummary | null> {
   const page = await fetch(PLACE_PAGE, {
     headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "en" },
-    cache: "no-store",
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!page.ok) {
     return null;
@@ -113,7 +121,8 @@ async function fromPublicListing(): Promise<GoogleReviewSummary | null> {
       "User-Agent": "Mozilla/5.0",
       Referer: "https://www.google.com/maps",
     },
-    cache: "no-store",
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!detail.ok) {
     return null;
@@ -136,7 +145,7 @@ async function fromPublicListing(): Promise<GoogleReviewSummary | null> {
  *
  * @returns Listing summary, or null when Google does not answer.
  */
-export async function getGoogleReviewSummary(): Promise<GoogleReviewSummary | null> {
+async function loadGoogleReviewSummary(): Promise<GoogleReviewSummary | null> {
   if (cached && Date.now() - cached.at < TTL_MS) {
     return cached.value;
   }
@@ -152,3 +161,8 @@ export async function getGoogleReviewSummary(): Promise<GoogleReviewSummary | nu
     return cached?.value ?? null;
   }
 }
+
+/**
+ * One shared read per request. The listing itself is reused for an hour.
+ */
+export const getGoogleReviewSummary = cache(loadGoogleReviewSummary);

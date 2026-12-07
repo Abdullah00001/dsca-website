@@ -3,18 +3,40 @@
  * @module features/home/components/home-view
  */
 
+import { Suspense } from "react";
 import dynamic from "next/dynamic";
-import { CoursesSection } from "@/features/home/components/courses-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { HomeMarquee } from "@/features/home/components/home-marquee";
-import { CountdownSection } from "@/features/home/components/countdown-section";
-import { IsoSection } from "@/features/home/components/iso-section";
-import { OnboardSection } from "@/features/home/components/onboard-section";
-import { TrainersSection } from "@/features/home/components/trainers-section";
-import { WhySection } from "@/features/home/components/why-section";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
 import { getGoogleReviewSummary } from "@/libs/google-reviews";
 import styles from "@/features/home/styles/home-view.module.css";
+
+const IsoSection = dynamic(() =>
+  import("@/features/home/components/iso-section").then((m) => m.IsoSection),
+);
+const OnboardSection = dynamic(() =>
+  import("@/features/home/components/onboard-section").then(
+    (m) => m.OnboardSection,
+  ),
+);
+const CoursesSection = dynamic(() =>
+  import("@/features/home/components/courses-section").then(
+    (m) => m.CoursesSection,
+  ),
+);
+const CountdownSection = dynamic(() =>
+  import("@/features/home/components/countdown-section").then(
+    (m) => m.CountdownSection,
+  ),
+);
+const TrainersSection = dynamic(() =>
+  import("@/features/home/components/trainers-section").then(
+    (m) => m.TrainersSection,
+  ),
+);
+const WhySection = dynamic(() =>
+  import("@/features/home/components/why-section").then((m) => m.WhySection),
+);
 
 const TrustSection = dynamic(() =>
   import("@/features/home/components/trust-section").then((m) => m.TrustSection),
@@ -52,26 +74,59 @@ const PageCta = dynamic(() =>
 );
 
 /**
+ * Marquee with the live Google line. The hero above this does not wait on it.
+ *
+ * @returns Home ticker.
+ */
+async function LiveMarquee() {
+  const google = await getGoogleReviewSummary();
+  return <HomeMarquee google={google} />;
+}
+
+/**
+ * Stats and reviews once the listing summary is ready.
+ *
+ * @returns Trust and reviews bands.
+ */
+async function LiveRatings() {
+  const google = await getGoogleReviewSummary();
+  return (
+    <>
+      <TrustSection google={google} />
+      <ReviewsSection google={google} />
+    </>
+  );
+}
+
+/**
  * Home landing composition. Additional sections mount beneath the hero
  * as the feature grows.
  *
  * @returns Home page view.
  */
-export async function HomeView() {
-  const google = await getGoogleReviewSummary();
-
+export function HomeView() {
   return (
     <div className={styles.page}>
       <HeroSection />
-      <HomeMarquee google={google} />
+      <Suspense fallback={<HomeMarquee />}>
+        <LiveMarquee />
+      </Suspense>
       <IsoSection />
       <OnboardSection />
       <CoursesSection />
       <CountdownSection />
       <TrainersSection />
       <WhySection />
-      <TrustSection google={google} />
-      <ReviewsSection google={google} />
+      <Suspense
+        fallback={
+          <>
+            <TrustSection />
+            <ReviewsSection />
+          </>
+        }
+      >
+        <LiveRatings />
+      </Suspense>
       <GallerySection />
       <AreasSection />
       <MapSection />

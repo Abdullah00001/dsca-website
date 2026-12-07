@@ -12,11 +12,23 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
-import { MagneticButtons } from "@/components/layout/magnetic-buttons";
-import { MobileMenu } from "@/components/layout/mobile-menu";
+
+const MagneticButtons = dynamic(
+  () =>
+    import("@/components/layout/magnetic-buttons").then(
+      (m) => m.MagneticButtons,
+    ),
+  { ssr: false },
+);
+const MobileMenu = dynamic(
+  () =>
+    import("@/components/layout/mobile-menu").then((m) => m.MobileMenu),
+  { ssr: false },
+);
 
 /**
  * Props for {@link SiteShell}.

@@ -6,8 +6,6 @@ import {
   Figtree,
 } from "next/font/google";
 import { SiteShell } from "@/components/layout";
-import { formatGoogleRating } from "@/libs/google-rating";
-import { getGoogleReviewSummary } from "@/libs/google-reviews";
 import { constructMetadata, getOrganizationJsonLd } from "@/libs/seo";
 import "./globals.css";
 
@@ -25,6 +23,8 @@ const instrumentSerif = Instrument_Serif({
   weight: ["400"],
   style: ["italic"],
   display: "swap",
+  // Accent italic, not the first headline. Don't compete with the display face.
+  preload: false,
 });
 
 const figtree = Figtree({
@@ -34,20 +34,14 @@ const figtree = Figtree({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const google = await getGoogleReviewSummary();
-  const reviews = google
-    ? ` ${formatGoogleRating(google.rating)} from ${google.count} Google reviews.`
-    : "";
-
-  return {
-    ...constructMetadata({
-      title: "Barista Course in Dhaka | ISO-Certified Training at DSCA",
-      description: `ISO-certified barista courses in Farmgate, Dhaka. Commercial espresso machines, small batches of twelve, and job placement support.${reviews}`,
-    }),
-    manifest: "/site.webmanifest",
-  };
-}
+export const metadata: Metadata = {
+  ...constructMetadata({
+    title: "Barista Course in Dhaka | ISO-Certified Training at DSCA",
+    description:
+      "ISO-certified barista courses in Farmgate, Dhaka. Commercial espresso machines, small batches of twelve, and job placement support.",
+  }),
+  manifest: "/site.webmanifest",
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const jsonLd = getOrganizationJsonLd();

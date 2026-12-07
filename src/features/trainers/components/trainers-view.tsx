@@ -3,6 +3,7 @@
  * @module features/trainers/components/trainers-view
  */
 
+import { Suspense } from "react";
 import { PagesShell } from "@/components/page/pages-shell";
 import { AudienceSection } from "@/features/trainers/components/audience-section";
 import { CtaSection } from "@/features/trainers/components/cta-section";
@@ -15,15 +16,15 @@ import { VisitSection } from "@/features/trainers/components/visit-section";
 import { getGoogleReviewSummary } from "@/libs/google-reviews";
 
 /**
- * Trainers pillar. Sections own their copy and styles.
+ * Trainers body after the Google line resolves. The shell does not wait on it.
  *
- * @returns Trainers page view.
+ * @returns Trainers sections.
  */
-export async function TrainersView() {
+async function TrainersBody() {
   const google = await getGoogleReviewSummary();
 
   return (
-    <PagesShell>
+    <>
       <HeroSection google={google} />
       <RosterSection />
       <MethodSection />
@@ -32,6 +33,21 @@ export async function TrainersView() {
       <VisitSection />
       <FaqSection />
       <CtaSection />
+    </>
+  );
+}
+
+/**
+ * Trainers pillar. Sections own their copy and styles.
+ *
+ * @returns Trainers page view.
+ */
+export function TrainersView() {
+  return (
+    <PagesShell>
+      <Suspense fallback={<HeroSection />}>
+        <TrainersBody />
+      </Suspense>
     </PagesShell>
   );
 }

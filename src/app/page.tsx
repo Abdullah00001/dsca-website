@@ -3,7 +3,7 @@
  * @module app/page
  */
 
-import { HomeView } from "@/features/home";
+import { HomeView } from "@/features/home/components/home-view";
 
 /**
  * Home landing route.
