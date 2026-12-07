@@ -125,6 +125,7 @@
 @media (max-width: 767px) {
   .title {
     font-size: clamp(44px, 14vw, 72px);
+    will-change: auto;
   }
 
   .body {

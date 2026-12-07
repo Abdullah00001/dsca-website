@@ -69,13 +69,20 @@ export function PageCta({
     const ZOOM_IN = 0.78;
     const ZOOM_PEAK = 1.12;
     const ZOOM_OUT = 0.78;
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
 
     /**
      * Title travel through the viewport: enter small, peak at mid, leave small.
      * Direct scroll math — a GSAP scrub on the same element was sticking at the start scale.
+     * Phones skip this. The mobile browser chrome changes the viewport height while
+     * scrolling, so the scale jumps and the headline flickers.
      */
     const applyZoom = (): void => {
       if (!title) {
+        return;
+      }
+      if (mobileQuery.matches) {
+        title.style.transform = "";
         return;
       }
       const rect = root.getBoundingClientRect();
@@ -94,6 +101,7 @@ export function PageCta({
       applyZoom();
       window.addEventListener("scroll", applyZoom, { passive: true });
       window.addEventListener("resize", applyZoom);
+      mobileQuery.addEventListener("change", applyZoom);
     }
 
     const ctx = gsap.context(() => {
@@ -126,6 +134,7 @@ export function PageCta({
           {
             opacity: 0,
             duration: 0.85,
+            force3D: false,
           },
           0.08,
         );
@@ -134,12 +143,14 @@ export function PageCta({
       if (accent) {
         tl.from(
           accent,
-          {
-            scale: 0.88,
-            y: 10,
-            duration: 0.6,
-            ease: "back.out(2.2)",
-          },
+          mobileQuery.matches
+            ? { opacity: 0, y: 8, duration: 0.55 }
+            : {
+                scale: 0.88,
+                y: 10,
+                duration: 0.6,
+                ease: "back.out(2.2)",
+              },
           0.22,
         );
       }
@@ -189,6 +200,7 @@ export function PageCta({
     return () => {
       window.removeEventListener("scroll", applyZoom);
       window.removeEventListener("resize", applyZoom);
+      mobileQuery.removeEventListener("change", applyZoom);
       if (title) {
         title.style.transform = "";
       }
