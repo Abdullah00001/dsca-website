@@ -3,7 +3,7 @@
  * @module features/home/lib/video-content
  */
 
-const VIDEO_ID = "7Ey5SAtQvNg";
+const VIDEO_ID = "EuSVOvQBmjY";
 
 /**
  * “See DSCA’s Barista Training in Action” — 16:9 YouTube embed (`autoplay=0`).
