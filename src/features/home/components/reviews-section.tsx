@@ -63,8 +63,22 @@ function ReviewCard({
   );
 }
 
+/** Phones and tablets drag the loop. Wider screens keep the automatic marquee. */
+const SWIPE_QUERY = "(max-width: 1023px)";
+
+/**
+ * Wraps a loop progress into the 0–1 range.
+ *
+ * @param value - Unbounded progress.
+ * @returns Progress inside one cycle.
+ */
+function wrapProgress(value: number): number {
+  return ((value % 1) + 1) % 1;
+}
+
 /**
  * Light band of Google reviews. The row loops; hover or keyboard focus pauses it.
+ * On phones and tablets a horizontal swipe moves the same loop by hand.
  *
  * @returns Reviews section for the home page.
  */
@@ -184,10 +198,21 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
       { xPercent: -50, duration: 55, ease: "none", repeat: -1 },
     );
 
+    const swipeQuery = window.matchMedia(SWIPE_QUERY);
+    let pointerId = -1;
+    let tracking = false;
+    let dragging = false;
+    let suppressClick = false;
+    let startX = 0;
+    let startY = 0;
+    let startProgress = 0;
+    let resumeTimer = 0;
+
     const pause = (): void => {
       tween.pause();
     };
     const play = (): void => {
+      if (dragging) return;
       tween.play();
     };
     const onFocusOut = (event: FocusEvent): void => {
@@ -197,16 +222,107 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
       }
     };
 
+    /** One full copy of the row, in pixels. Dragging this far advances one loop. */
+    const loopDistance = (): number => Math.max(track.scrollWidth / 2, 1);
+
+    const scheduleResume = (): void => {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        if (!dragging) tween.play();
+      }, 2400);
+    };
+
+    const onPointerDown = (event: PointerEvent): void => {
+      if (!swipeQuery.matches || event.button !== 0) return;
+      tracking = true;
+      dragging = false;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      startProgress = tween.progress();
+    };
+
+    const onPointerMove = (event: PointerEvent): void => {
+      if (!tracking || event.pointerId !== pointerId) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (!dragging) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          tracking = false;
+          return;
+        }
+        dragging = true;
+        tween.pause();
+        window.clearTimeout(resumeTimer);
+        try {
+          viewport.setPointerCapture(event.pointerId);
+        } catch {
+          // Pointer capture is unavailable for this event.
+        }
+      }
+      tween.progress(wrapProgress(startProgress - dx / loopDistance()));
+    };
+
+    const endPointer = (event: PointerEvent): void => {
+      if (event.pointerId !== pointerId) return;
+      const wasDragging = dragging;
+      tracking = false;
+      dragging = false;
+      pointerId = -1;
+      if (viewport.hasPointerCapture?.(event.pointerId)) {
+        viewport.releasePointerCapture(event.pointerId);
+      }
+      if (wasDragging && swipeQuery.matches) scheduleResume();
+    };
+
+    const onPointerUp = (event: PointerEvent): void => {
+      suppressClick = dragging;
+      endPointer(event);
+    };
+
+    const onClick = (event: MouseEvent): void => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+
+    const onWheel = (event: WheelEvent): void => {
+      if (!swipeQuery.matches) return;
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      tween.pause();
+      window.clearTimeout(resumeTimer);
+      tween.progress(
+        wrapProgress(tween.progress() + event.deltaX / loopDistance()),
+      );
+      scheduleResume();
+    };
+
     viewport.addEventListener("mouseenter", pause);
     viewport.addEventListener("mouseleave", play);
     viewport.addEventListener("focusin", pause);
     viewport.addEventListener("focusout", onFocusOut);
+    viewport.addEventListener("pointerdown", onPointerDown);
+    viewport.addEventListener("pointermove", onPointerMove);
+    viewport.addEventListener("pointerup", onPointerUp);
+    viewport.addEventListener("pointercancel", endPointer);
+    viewport.addEventListener("click", onClick, true);
+    viewport.addEventListener("wheel", onWheel, { passive: false });
 
     return () => {
+      window.clearTimeout(resumeTimer);
       viewport.removeEventListener("mouseenter", pause);
       viewport.removeEventListener("mouseleave", play);
       viewport.removeEventListener("focusin", pause);
       viewport.removeEventListener("focusout", onFocusOut);
+      viewport.removeEventListener("pointerdown", onPointerDown);
+      viewport.removeEventListener("pointermove", onPointerMove);
+      viewport.removeEventListener("pointerup", onPointerUp);
+      viewport.removeEventListener("pointercancel", endPointer);
+      viewport.removeEventListener("click", onClick, true);
+      viewport.removeEventListener("wheel", onWheel);
       tween.kill();
       observer?.disconnect();
       ctx.revert();

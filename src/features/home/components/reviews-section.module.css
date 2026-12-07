@@ -89,6 +89,14 @@
   padding-block: 14px;
 }
 
+/* Phones and tablets: the row can be dragged. Vertical page scroll still works. */
+@media (max-width: 1023px) {
+  .viewport {
+    touch-action: pan-y;
+    cursor: grab;
+  }
+}
+
 .track {
   display: flex;
   width: max-content;
