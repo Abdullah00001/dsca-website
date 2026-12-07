@@ -13,6 +13,7 @@ import { OnboardSection } from "@/features/home/components/onboard-section";
 import { TrainersSection } from "@/features/home/components/trainers-section";
 import { WhySection } from "@/features/home/components/why-section";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
+import { getGoogleReviewSummary } from "@/libs/google-reviews";
 import styles from "@/features/home/styles/home-view.module.css";
 
 const TrustSection = dynamic(() =>
@@ -56,11 +57,13 @@ const PageCta = dynamic(() =>
  *
  * @returns Home page view.
  */
-export function HomeView() {
+export async function HomeView() {
+  const google = await getGoogleReviewSummary();
+
   return (
     <div className={styles.page}>
       <HeroSection />
-      <HomeMarquee />
+      <HomeMarquee google={google} />
       <IsoSection />
       <OnboardSection />
       <CoursesSection />
@@ -68,7 +71,7 @@ export function HomeView() {
       <TrainersSection />
       <WhySection />
       <TrustSection />
-      <ReviewsSection />
+      <ReviewsSection google={google} />
       <GallerySection />
       <AreasSection />
       <MapSection />

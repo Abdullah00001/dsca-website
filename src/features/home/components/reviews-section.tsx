@@ -8,16 +8,31 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { REVIEWS_CONTENT, type ReviewItem } from "@/features/home/lib/reviews-content";
+import type { GoogleReviewSummary } from "@/libs/google-reviews";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/reviews-section.module.css";
 
 /**
+ * Props for {@link ReviewsSection}.
+ */
+export type ReviewsSectionProps = {
+  /** Live Google listing summary. Counts stay off the copy when this is missing. */
+  google?: GoogleReviewSummary | null;
+};
+
+/**
  * One Google review card.
  *
- * @param props - Review fields.
+ * @param props - Review fields and the live listing count.
  * @returns Card figure.
  */
-function ReviewCard({ item }: { item: ReviewItem }) {
+function ReviewCard({
+  item,
+  count,
+}: {
+  item: ReviewItem;
+  count?: number;
+}) {
   return (
     <figure className={styles.card}>
       <div className={styles.who}>
@@ -26,8 +41,13 @@ function ReviewCard({ item }: { item: ReviewItem }) {
         </span>
         <div>
           <div className={styles.name}>{item.name}</div>
-          <div className={styles.source}>Google review</div>
+          <div className={styles.source}>
+            {count ? `${count} Google reviews` : "Google review"}
+          </div>
         </div>
+      </div>
+      <div className={styles.stars} aria-label="5 stars">
+        ★★★★★
       </div>
       <blockquote className={styles.quote}>“{item.quote}”</blockquote>
       <a
@@ -47,7 +67,7 @@ function ReviewCard({ item }: { item: ReviewItem }) {
  *
  * @returns Reviews section for the home page.
  */
-export function ReviewsSection() {
+export function ReviewsSection({ google }: ReviewsSectionProps) {
   "use no memo";
 
   const rootRef = useRef<HTMLElement>(null);
@@ -209,7 +229,9 @@ export function ReviewsSection() {
             <em className={styles.accent}>{REVIEWS_CONTENT.titleAccent}</em>
           </h2>
           <p className={styles.lead} data-reviews="copy">
-            {REVIEWS_CONTENT.lead}
+            {google
+              ? `${google.rating} ★ from ${google.count} Google reviews. ${REVIEWS_CONTENT.lead}`
+              : REVIEWS_CONTENT.lead}
           </p>
         </div>
       </div>
@@ -219,14 +241,14 @@ export function ReviewsSection() {
           <ul className={styles.group}>
             {REVIEWS_CONTENT.items.map((item) => (
               <li key={item.id}>
-                <ReviewCard item={item} />
+                <ReviewCard item={item} count={google?.count} />
               </li>
             ))}
           </ul>
           <ul className={styles.group} aria-hidden="true" inert>
             {REVIEWS_CONTENT.items.map((item) => (
               <li key={`loop-${item.id}`}>
-                <ReviewCard item={item} />
+                <ReviewCard item={item} count={google?.count} />
               </li>
             ))}
           </ul>
@@ -236,7 +258,10 @@ export function ReviewsSection() {
       <div className={layout.g}>
         <div className={`${layout.in} ${styles.links}`} data-reviews="links">
           <a href={REVIEWS_CONTENT.href} target="_blank" rel="noopener noreferrer">
-            {REVIEWS_CONTENT.readAll} →
+            {google
+              ? `Read all ${google.count} reviews on Google`
+              : REVIEWS_CONTENT.readAll}{" "}
+            →
           </a>
           <a
             href={REVIEWS_CONTENT.writeHref}

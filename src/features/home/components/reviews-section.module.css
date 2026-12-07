@@ -156,6 +156,13 @@
   color: var(--muted);
 }
 
+.stars {
+  color: var(--gold, #f2b84a);
+  letter-spacing: 4px;
+  font-size: 20px;
+  line-height: 1;
+}
+
 .quote {
   margin: 0;
   font-size: 17px;
