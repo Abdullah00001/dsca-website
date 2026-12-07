@@ -68,10 +68,69 @@ function ShotCard({
 }
 
 /**
- * Full gallery experience matching Sections 1-7 with 1:1 square imagery.
+ * Trust strip below the gallery hero; animates once on mount regardless of gallery filters.
  */
-export function GalleryView() {
-  const rootRef = useRef<HTMLDivElement>(null);
+function GalleryTrustStrip() {
+  const stripRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const stops: Array<() => void> = [];
+    const ctx = gsap.context(() => {
+      const trustCells = [...strip.querySelectorAll<HTMLElement>("[data-gal-trust]")];
+      if (trustCells.length === 0) return;
+      stops.push(
+        playOnEnter(trustCells[0], () => {
+          const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+          tl.fromTo(
+            trustCells,
+            { opacity: 0, y: 18 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              stagger: 0.06,
+              immediateRender: false,
+              clearProps: "opacity,transform",
+            },
+          );
+          return tl;
+        }),
+      );
+    }, strip);
+
+    return () => {
+      stops.forEach((stop) => stop());
+      ctx.revert();
+    };
+  }, []);
+
+  return (
+    <section ref={stripRef} className={`${layout.g} ${galleryStyles.trustSec}`}>
+      <div className={layout.in}>
+        <dl className={galleryStyles.trustLedger}>
+          {GALLERY_TRUST_STRIP.map((item) => (
+            <div key={item.label} className={galleryStyles.trustCell} data-gal-trust>
+              <dt className={galleryStyles.trustLabel}>{item.label}</dt>
+              <dd className={galleryStyles.trustValue}>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Interactive filter bar, 1:1 photo grid, and lightbox scoped so filter state
+ * changes do not re-render or re-animate sibling sections on the gallery page.
+ */
+function GalleryCatalog() {
+  const catalogRef = useRef<HTMLElement>(null);
   const [activeFilter, setActiveFilter] = useState<GalleryCategory>("All");
   const [selectedShot, setSelectedShot] = useState<GalleryShot | null>(null);
 
@@ -81,36 +140,14 @@ export function GalleryView() {
       : GALLERY_SHOTS.filter((shot) => shot.category === activeFilter);
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const catalog = catalogRef.current;
+    if (!catalog || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
     const stops: Array<() => void> = [];
     const ctx = gsap.context(() => {
-      const trustCells = [...root.querySelectorAll<HTMLElement>("[data-gal-trust]")];
-      if (trustCells.length > 0) {
-        stops.push(
-          playOnEnter(trustCells[0], () => {
-            const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
-            tl.fromTo(
-              trustCells,
-              { opacity: 0, y: 18 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.5,
-                stagger: 0.06,
-                immediateRender: false,
-                clearProps: "opacity,transform",
-              },
-            );
-            return tl;
-          }),
-        );
-      }
-
-      root.querySelectorAll<HTMLElement>("[data-gal-section]").forEach((section) => {
+      catalog.querySelectorAll<HTMLElement>("[data-gal-section]").forEach((section) => {
         const cards = [...section.querySelectorAll<HTMLElement>("[data-gal-card]")];
         if (cards.length === 0) return;
         stops.push(
@@ -133,7 +170,7 @@ export function GalleryView() {
           }),
         );
       });
-    }, root);
+    }, catalog);
 
     return () => {
       stops.forEach((stop) => stop());
@@ -176,8 +213,140 @@ export function GalleryView() {
   };
 
   return (
+    <>
+      <section ref={catalogRef} className={`${styles.section} ${layout.g}`}>
+        <div className={`${layout.in} ${galleryStyles.galleryMain}`}>
+          <div
+            className={galleryStyles.filterRow}
+            role="group"
+            aria-label="Filter gallery by category"
+          >
+            {GALLERY_FILTERS.map((category) => {
+              const active = activeFilter === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveFilter(category)}
+                  className={`${galleryStyles.filterBtn} ${
+                    active ? galleryStyles.filterActive : ""
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+
+          {activeFilter === "All" ? (
+            <div className={galleryStyles.chaptersWrap}>
+              {GALLERY_SECTIONS.map((section) => {
+                const sectionShots = GALLERY_SHOTS.filter(
+                  (shot) => shot.sectionId === section.id,
+                );
+                return (
+                  <section
+                    key={section.id}
+                    className={galleryStyles.chapter}
+                    data-gal-section
+                  >
+                    <div className={galleryStyles.chapterHead}>
+                      <h2 className={styles.display} style={{ margin: 0 }}>
+                        {section.titleLead}{" "}
+                        <em className="it">{section.titleAccent}</em>
+                      </h2>
+                      <p className={galleryStyles.chapterIntro}>{section.intro}</p>
+                    </div>
+                    <div className={galleryStyles.squareGrid}>
+                      {sectionShots.map((shot) => (
+                        <ShotCard
+                          key={shot.id}
+                          shot={shot}
+                          onOpen={setSelectedShot}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={galleryStyles.chapter} data-gal-section>
+              <div className={galleryStyles.squareGrid}>
+                {visibleShots.map((shot) => (
+                  <ShotCard key={shot.id} shot={shot} onOpen={setSelectedShot} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {selectedShot ? (
+        <div
+          className={galleryStyles.lightbox}
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedShot.caption}
+          onClick={() => setSelectedShot(null)}
+        >
+          <div
+            className={galleryStyles.lightboxDialog}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={galleryStyles.lightboxFrame}>
+              <Image
+                src={selectedShot.src}
+                alt={selectedShot.alt}
+                fill
+                sizes="(max-width: 600px) 100vw, 560px"
+                className={galleryStyles.shotImg}
+              />
+            </div>
+            <div className={galleryStyles.lightboxFoot}>
+              <p className={galleryStyles.lightboxCaption}>{selectedShot.caption}</p>
+              <div className={galleryStyles.lightboxControls}>
+                <button
+                  type="button"
+                  className={galleryStyles.iconBtn}
+                  onClick={() => stepLightbox(-1)}
+                  aria-label="Previous photo"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className={galleryStyles.iconBtn}
+                  onClick={() => stepLightbox(1)}
+                  aria-label="Next photo"
+                >
+                  →
+                </button>
+                <button
+                  type="button"
+                  className={galleryStyles.iconBtn}
+                  onClick={() => setSelectedShot(null)}
+                  aria-label="Close photo preview"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Full gallery experience matching Sections 1-7 with 1:1 square imagery.
+ */
+export function GalleryView() {
+  return (
     <PagesShell>
-      <div ref={rootRef}>
+      <div>
         <PageHero
           photo={PHOTO.hall}
           crumbs={[...GALLERY_HERO.crumbs]}
@@ -200,88 +369,10 @@ export function GalleryView() {
         />
 
         {/* Section 2: Trust strip */}
-        <section className={`${layout.g} ${galleryStyles.trustSec}`}>
-          <div className={layout.in}>
-            <dl className={galleryStyles.trustLedger}>
-              {GALLERY_TRUST_STRIP.map((item) => (
-                <div key={item.label} className={galleryStyles.trustCell} data-gal-trust>
-                  <dt className={galleryStyles.trustLabel}>{item.label}</dt>
-                  <dd className={galleryStyles.trustValue}>{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+        <GalleryTrustStrip />
 
         {/* Sections 3 & 4: Filter bar + 1:1 photo grid */}
-        <section className={`${styles.section} ${layout.g}`}>
-          <div className={`${layout.in} ${galleryStyles.galleryMain}`}>
-            <div
-              className={galleryStyles.filterRow}
-              role="group"
-              aria-label="Filter gallery by category"
-            >
-              {GALLERY_FILTERS.map((category) => {
-                const active = activeFilter === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setActiveFilter(category)}
-                    className={`${galleryStyles.filterBtn} ${
-                      active ? galleryStyles.filterActive : ""
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
-
-            {activeFilter === "All" ? (
-              <div className={galleryStyles.chaptersWrap}>
-                {GALLERY_SECTIONS.map((section) => {
-                  const sectionShots = GALLERY_SHOTS.filter(
-                    (shot) => shot.sectionId === section.id,
-                  );
-                  return (
-                    <section
-                      key={section.id}
-                      className={galleryStyles.chapter}
-                      data-gal-section
-                    >
-                      <div className={galleryStyles.chapterHead}>
-                        <h2 className={styles.display} style={{ margin: 0 }}>
-                          {section.titleLead}{" "}
-                          <em className="it">{section.titleAccent}</em>
-                        </h2>
-                        <p className={galleryStyles.chapterIntro}>{section.intro}</p>
-                      </div>
-                      <div className={galleryStyles.squareGrid}>
-                        {sectionShots.map((shot) => (
-                          <ShotCard
-                            key={shot.id}
-                            shot={shot}
-                            onOpen={setSelectedShot}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className={galleryStyles.chapter} data-gal-section>
-                <div className={galleryStyles.squareGrid}>
-                  {visibleShots.map((shot) => (
-                    <ShotCard key={shot.id} shot={shot} onOpen={setSelectedShot} />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+        <GalleryCatalog />
 
         {/* Section 5: From photo to practice */}
         <section
@@ -384,60 +475,6 @@ export function GalleryView() {
 
         {/* Section 7: Signature PageCta */}
         <PageCta content={GALLERY_PAGE_CTA} />
-
-        {selectedShot ? (
-          <div
-            className={galleryStyles.lightbox}
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedShot.caption}
-            onClick={() => setSelectedShot(null)}
-          >
-            <div
-              className={galleryStyles.lightboxDialog}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <div className={galleryStyles.lightboxFrame}>
-                <Image
-                  src={selectedShot.src}
-                  alt={selectedShot.alt}
-                  fill
-                  sizes="(max-width: 600px) 100vw, 560px"
-                  className={galleryStyles.shotImg}
-                />
-              </div>
-              <div className={galleryStyles.lightboxFoot}>
-                <p className={galleryStyles.lightboxCaption}>{selectedShot.caption}</p>
-                <div className={galleryStyles.lightboxControls}>
-                  <button
-                    type="button"
-                    className={galleryStyles.iconBtn}
-                    onClick={() => stepLightbox(-1)}
-                    aria-label="Previous photo"
-                  >
-                    ←
-                  </button>
-                  <button
-                    type="button"
-                    className={galleryStyles.iconBtn}
-                    onClick={() => stepLightbox(1)}
-                    aria-label="Next photo"
-                  >
-                    →
-                  </button>
-                  <button
-                    type="button"
-                    className={galleryStyles.iconBtn}
-                    onClick={() => setSelectedShot(null)}
-                    aria-label="Close photo preview"
-                  >
-                    ×
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : null}
       </div>
     </PagesShell>
   );
