@@ -5,7 +5,7 @@
 
 import layout from "@/styles/layout.module.css";
 import { FooterBar } from "@/components/layout/footer/footer-bar";
-import { FooterCta } from "@/components/layout/footer/footer-cta";
+// import { FooterCta } from "@/components/layout/footer/footer-cta";
 import { FooterGrid } from "@/components/layout/footer/footer-grid";
 import { FooterWordmark } from "@/components/layout/footer/footer-wordmark";
 import styles from "@/components/layout/footer/footer.module.css";
@@ -20,7 +20,7 @@ export function Footer() {
   return (
     <footer id="dsca-footer" className={`${styles.ft} ${layout.g}`}>
       <div className={styles.in}>
-        <FooterCta />
+        {/* <FooterCta /> */}
         <FooterGrid />
         <FooterWordmark />
         <FooterBar />
