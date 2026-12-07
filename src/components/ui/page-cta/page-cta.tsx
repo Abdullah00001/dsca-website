@@ -30,6 +30,12 @@ export interface PageCtaProps {
   content?: PageCtaContent;
   /** Optional class name on the section. */
   className?: string;
+  /**
+   * Closing ticker direction. Other pages keep the reference reverse crawl.
+   * Home turns this off so the strip slides left with the earlier marquees.
+   * @default true
+   */
+  marqueeReverse?: boolean;
 }
 
 /**
@@ -44,6 +50,7 @@ export interface PageCtaProps {
 export function PageCta({
   content = PAGE_CTA_VISIT,
   className,
+  marqueeReverse = true,
 }: PageCtaProps) {
   const rootRef = useRef<HTMLElement>(null);
   const headingId = useId();
@@ -246,7 +253,11 @@ export function PageCta({
         </div>
       </section>
 
-      <Marquee items={PAGE_CTA_MARQUEE_ITEMS} reverse variant="band" />
+      <Marquee
+        items={PAGE_CTA_MARQUEE_ITEMS}
+        reverse={marqueeReverse}
+        variant="band"
+      />
     </>
   );
 }

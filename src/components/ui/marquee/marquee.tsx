@@ -130,12 +130,26 @@ export function Marquee({
       const n = Math.max(1, Math.ceil(need / width));
       track.innerHTML = baseHtml.repeat(n * 2);
 
+      let duration = 78 * n;
+      // Footer band copies the hero strip's pixel speed. The shared 78 * n
+      // duration crawls a shorter line more slowly.
+      if (variant === "band") {
+        const hero = document.querySelector<HTMLElement>(`.${styles.track}`);
+        const heroTween = hero ? gsap.getTweensOf(hero)[0] : undefined;
+        if (hero && heroTween && hero.offsetWidth > 0 && track.offsetWidth > 0) {
+          const heroSpeed = hero.offsetWidth / 2 / heroTween.duration();
+          if (heroSpeed > 0) {
+            duration = track.offsetWidth / 2 / heroSpeed;
+          }
+        }
+      }
+
       tween = gsap.fromTo(
         track,
         { xPercent: from },
         {
           xPercent: to,
-          duration: 78 * n,
+          duration,
           ease: "none",
           repeat: -1,
         },
@@ -156,7 +170,7 @@ export function Marquee({
       window.removeEventListener("resize", onResize);
       tween?.kill();
     };
-  }, [itemsKey, reverse]);
+  }, [itemsKey, reverse, variant]);
 
   const stripClass = variant === "band" ? styles.band : styles.tick;
   const trackClass = variant === "band" ? styles.bandTrack : styles.track;

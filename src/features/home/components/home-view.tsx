@@ -79,7 +79,7 @@ export async function HomeView() {
       <BlogSection />
       <FaqSection />
       <EnrolSection />
-      <PageCta content={PAGE_CTA_ENROLL} />
+      <PageCta content={PAGE_CTA_ENROLL} marqueeReverse={false} />
     </div>
   );
 }
