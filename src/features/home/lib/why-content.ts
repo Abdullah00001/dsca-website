@@ -22,7 +22,7 @@ export type WhyItem = {
  */
 export const WHY_CONTENT = {
   eyebrow: "Why DSCA?",
-  title: "Benifits",
+  title: "Benefits",
   supportLines: [
     "With certification, accreditation,",
     "and job placement support.",
