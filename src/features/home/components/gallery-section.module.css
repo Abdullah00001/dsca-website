@@ -45,7 +45,17 @@
   font-weight: 400;
   text-transform: none;
   letter-spacing: -0.01em;
-  color: inherit;
+  color: var(--ait);
+}
+
+:root[data-theme="dark"] .accent {
+  color: var(--gold);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .accent {
+    color: var(--gold);
+  }
 }
 
 .lead {
