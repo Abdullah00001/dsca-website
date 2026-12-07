@@ -175,7 +175,13 @@ export function AreasSection() {
             <span>{AREAS_CONTENT.footerLead}</span>
             {AREAS_CONTENT.links.map((item, index) => (
               <span key={item.href} className={styles.footerItem}>
-                {index > 0 ? <span aria-hidden="true"> | </span> : " "}
+                {index > 0 ? (
+                  <span className={styles.sep} aria-hidden="true">
+                    {" | "}
+                  </span>
+                ) : (
+                  " "
+                )}
                 <Link href={item.href} className={styles.link}>
                   {item.label}
                 </Link>
