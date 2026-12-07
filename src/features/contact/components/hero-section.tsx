@@ -30,8 +30,12 @@ export function HeroSection() {
       sub={content.sub}
       extra={
         <div className={pages.actions}>
-          <Button href={content.whatsapp.href} variant="dark">{content.whatsapp.label}</Button>
-          <Button href={content.call.href} variant="line">{content.call.label}</Button>
+          <Button href={content.whatsapp.href} variant="dark">
+            {content.whatsapp.label}
+          </Button>
+          <Button href={content.call.href} variant="line">
+            {content.call.label}
+          </Button>
         </div>
       }
     />

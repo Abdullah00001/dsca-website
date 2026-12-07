@@ -3,6 +3,8 @@
  * @module features/home/lib/hero-content
  */
 
+import { WHATSAPP } from "@/libs/catalog";
+
 /** Static content for the home hero composition. */
 export const HERO_CONTENT = {
   location: {
@@ -25,7 +27,7 @@ export const HERO_CONTENT = {
   description:
     "Learn espresso, latte art and cafe craft by hand, from your first shot to advanced brewing, inside a real working cafe in Farmgate.",
   primary: { label: "Explore All Courses", href: "/courses" },
-  secondary: { label: "Get a free callback", href: "/contact" },
+  secondary: { label: "Get consultation", href: WHATSAPP },
   scrollHint: "Scroll to continue",
   /**
    * Second scroll beat — fills the pin after intro content clears
