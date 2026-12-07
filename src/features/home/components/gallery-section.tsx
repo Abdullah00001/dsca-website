@@ -25,7 +25,13 @@ import styles from "@/features/home/components/gallery-section.module.css";
  * @param props - Photo to render.
  * @returns Gallery card with a skeleton while the image loads.
  */
-function GalleryCard({ item }: { item: GalleryItem }) {
+function GalleryCard({
+  item,
+  onOpen,
+}: {
+  item: GalleryItem;
+  onOpen: (item: GalleryItem) => void;
+}) {
   "use no memo";
 
   const photoRef = useRef<HTMLDivElement>(null);
@@ -53,24 +59,30 @@ function GalleryCard({ item }: { item: GalleryItem }) {
 
   return (
     <li className={styles.card} data-gal="card">
-      <div
-        ref={photoRef}
-        className={styles.photo}
-        data-ready="false"
-        aria-busy="true"
+      <button
+        type="button"
+        onClick={() => onOpen(item)}
+        className={styles.cardButton}
+        aria-label={`View photo: ${item.alt}`}
       >
-        <Image
-          src={item.image}
-          alt={item.alt}
-          fill
-          sizes="(max-width: 699px) 100vw, (max-width: 899px) 50vw, 33vw"
-          className={styles.img}
-          onLoad={markReady}
-          onError={markReady}
-        />
-        <span className={styles.skeleton} aria-hidden="true" />
-        <span className={styles.label}>{item.label}</span>
-      </div>
+        <div
+          ref={photoRef}
+          className={styles.photo}
+          data-ready="false"
+          aria-busy="true"
+        >
+          <Image
+            src={item.image}
+            alt={item.alt}
+            fill
+            sizes="(max-width: 699px) 100vw, (max-width: 899px) 50vw, 33vw"
+            className={styles.img}
+            onLoad={markReady}
+            onError={markReady}
+          />
+          <span className={styles.skeleton} aria-hidden="true" />
+        </div>
+      </button>
     </li>
   );
 }
@@ -88,9 +100,40 @@ export function GallerySection() {
   const gridRef = useRef<HTMLUListElement>(null);
   const skipEnter = useRef(true);
   const [filter, setFilter] = useState<GalleryFilterId>("all");
+  const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
   const items = GALLERY_CONTENT.items.filter(
     (item) => filter === "all" || item.filter === filter,
   );
+
+  useEffect(() => {
+    if (!selectedItem) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedItem(null);
+      } else if (event.key === "ArrowRight") {
+        const idx = items.findIndex((entry) => entry.id === selectedItem.id);
+        if (idx >= 0) {
+          setSelectedItem(items[(idx + 1) % items.length]);
+        }
+      } else if (event.key === "ArrowLeft") {
+        const idx = items.findIndex((entry) => entry.id === selectedItem.id);
+        if (idx >= 0) {
+          setSelectedItem(items[(idx - 1 + items.length) % items.length]);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedItem, items]);
+
+  const stepLightbox = (delta: number): void => {
+    if (!selectedItem || items.length === 0) return;
+    const idx = items.findIndex((entry) => entry.id === selectedItem.id);
+    if (idx < 0) return;
+    setSelectedItem(items[(idx + delta + items.length) % items.length]);
+  };
 
   useLayoutEffect(() => {
     const grid = gridRef.current;
@@ -278,7 +321,11 @@ export function GallerySection() {
 
           <ul ref={gridRef} className={styles.grid}>
             {items.map((item) => (
-              <GalleryCard key={`${filter}-${item.id}`} item={item} />
+              <GalleryCard
+                key={`${filter}-${item.id}`}
+                item={item}
+                onOpen={setSelectedItem}
+              />
             ))}
           </ul>
           <div className={styles.cta} data-gal="cta">
@@ -288,6 +335,60 @@ export function GallerySection() {
           </div>
         </div>
       </div>
+
+      {selectedItem ? (
+        <div
+          className={styles.lightbox}
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedItem.label}
+          onClick={() => setSelectedItem(null)}
+        >
+          <div
+            className={styles.lightboxDialog}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.lightboxFrame}>
+              <Image
+                src={selectedItem.image}
+                alt={selectedItem.alt}
+                fill
+                sizes="(max-width: 600px) 100vw, 560px"
+                className={styles.lightboxImg}
+              />
+            </div>
+            <div className={styles.lightboxFoot}>
+              <p className={styles.lightboxCaption}>{selectedItem.label}</p>
+              <div className={styles.lightboxControls}>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => stepLightbox(-1)}
+                  aria-label="Previous photo"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => stepLightbox(1)}
+                  aria-label="Next photo"
+                >
+                  →
+                </button>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => setSelectedItem(null)}
+                  aria-label="Close photo preview"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
