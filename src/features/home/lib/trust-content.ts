@@ -20,7 +20,7 @@ export const TRUST_CONTENT = {
   titleBefore: "Trusted by Barista Students",
   titleAccent: "Across Dhaka",
   stats: [
-    { id: "students", figure: "200+", label: "Students Trained" },
+    { id: "students", figure: "1000+", label: "Students Trained" },
     { id: "years", figure: "2+", label: "Years of Specialist Training" },
     { id: "rating", figure: "★", label: "Google Reviews" },
     { id: "iso", figure: "ISO", label: "9001:2015 Certified" },
