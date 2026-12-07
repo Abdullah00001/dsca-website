@@ -9,7 +9,10 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
-import { COUNTDOWN_CONTENT } from "@/features/home/lib/countdown-content";
+import {
+  COUNTDOWN_CONTENT,
+  getNextBatchDate,
+} from "@/features/home/lib/countdown-content";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/countdown-section.module.css";
 
@@ -26,19 +29,19 @@ type Parts = {
 const UNIT_MAX = { d: 1, h: 24, m: 60, s: 60 } as const;
 
 /**
- * Splits remaining time until `targetIso`.
+ * Splits remaining time until `targetMs`.
  *
- * @param targetIso - Batch start timestamp.
+ * @param targetMs - Next batch midnight, in ms.
  * @param now - Current time in ms.
  */
-function splitRemaining(targetIso: string, now: number): Parts {
-  const ms = Math.max(0, new Date(targetIso).getTime() - now);
+function splitRemaining(targetMs: number, now: number): Parts {
+  const ms = Math.max(0, targetMs - now);
   const t = Math.floor(ms / 1000);
   return {
     ms,
-    d: Math.min(99, Math.floor(t / 86400)),
-    h: Math.floor((t % 86400) / 3600),
-    m: Math.floor((t % 3600) / 60),
+    d: Math.floor(t / 86400),
+    h: Math.floor((t / 3600) % 24),
+    m: Math.floor((t / 60) % 60),
     s: t % 60,
   };
 }
@@ -56,11 +59,22 @@ export function CountdownSection() {
   const [parts, setParts] = useState<Parts | null>(null);
 
   useEffect(() => {
-    const target = new Date(COUNTDOWN_CONTENT.target).getTime();
-    daySpan.current = Math.max(1, Math.ceil((target - Date.now()) / 864e5));
-    const tick = () => setParts(splitRemaining(COUNTDOWN_CONTENT.target, Date.now()));
+    let target = getNextBatchDate();
+
+    const tick = () => {
+      const now = Date.now();
+      if (target.getTime() - now <= 0) {
+        target = getNextBatchDate(new Date(now));
+      }
+      daySpan.current = Math.max(
+        1,
+        Math.ceil((target.getTime() - now) / 864e5),
+      );
+      setParts(splitRemaining(target.getTime(), now));
+    };
+
     tick();
-    const id = window.setInterval(tick, 250);
+    const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, []);
 
