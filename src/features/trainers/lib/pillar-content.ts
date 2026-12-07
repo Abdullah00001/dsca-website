@@ -34,7 +34,7 @@ export const TRAINER_PILLAR = {
     trust: [
       "ISO 9001:2015 certified.",
       "1,000+ students trained.",
-      "Rated 4.9 on Google by 38+ reviewers.",
+      "Rated on Google.",
     ],
     ticker: ["Show it", "Then do it", "Taste", "Adjust", "Repeat"] as const,
   },

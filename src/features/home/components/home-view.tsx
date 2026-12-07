@@ -70,7 +70,7 @@ export async function HomeView() {
       <CountdownSection />
       <TrainersSection />
       <WhySection />
-      <TrustSection />
+      <TrustSection google={google} />
       <ReviewsSection google={google} />
       <GallerySection />
       <AreasSection />

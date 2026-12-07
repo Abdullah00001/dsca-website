@@ -12,16 +12,19 @@ import { IsoSection } from "@/features/trainers/components/iso-section";
 import { MethodSection } from "@/features/trainers/components/method-section";
 import { RosterSection } from "@/features/trainers/components/roster-section";
 import { VisitSection } from "@/features/trainers/components/visit-section";
+import { getGoogleReviewSummary } from "@/libs/google-reviews";
 
 /**
  * Trainers pillar. Sections own their copy and styles.
  *
  * @returns Trainers page view.
  */
-export function TrainersView() {
+export async function TrainersView() {
+  const google = await getGoogleReviewSummary();
+
   return (
     <PagesShell>
-      <HeroSection />
+      <HeroSection google={google} />
       <RosterSection />
       <MethodSection />
       <AudienceSection />

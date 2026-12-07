@@ -22,7 +22,7 @@ export const TRUST_CONTENT = {
   stats: [
     { id: "students", figure: "200+", label: "Students Trained" },
     { id: "years", figure: "2+", label: "Years of Specialist Training" },
-    { id: "rating", figure: "4.9 ★", label: "from 99 Google Reviews" },
+    { id: "rating", figure: "★", label: "Google Reviews" },
     { id: "iso", figure: "ISO", label: "9001:2015 Certified" },
   ] as const satisfies readonly TrustStat[],
 } as const;

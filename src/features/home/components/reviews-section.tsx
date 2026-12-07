@@ -8,6 +8,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { REVIEWS_CONTENT, type ReviewItem } from "@/features/home/lib/reviews-content";
+import { formatGoogleRating } from "@/libs/google-rating";
 import type { GoogleReviewSummary } from "@/libs/google-reviews";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/reviews-section.module.css";
@@ -230,7 +231,7 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
           </h2>
           <p className={styles.lead} data-reviews="copy">
             {google
-              ? `${google.rating} ★ from ${google.count} Google reviews. ${REVIEWS_CONTENT.lead}`
+              ? `${formatGoogleRating(google.rating)} ★ from ${google.count} Google reviews. ${REVIEWS_CONTENT.lead}`
               : REVIEWS_CONTENT.lead}
           </p>
         </div>

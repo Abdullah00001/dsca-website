@@ -8,8 +8,18 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { TRUST_CONTENT } from "@/features/home/lib/trust-content";
+import { formatGoogleRating } from "@/libs/google-rating";
+import type { GoogleReviewSummary } from "@/libs/google-reviews";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/trust-section.module.css";
+
+/**
+ * Props for {@link TrustSection}.
+ */
+export type TrustSectionProps = {
+  /** Live Google listing. The rating stat stays unlabeled when this is missing. */
+  google?: GoogleReviewSummary | null;
+};
 
 /**
  * Splits a figure like `200+` or `4.9 ★` into a count target.
@@ -35,9 +45,10 @@ function parseFigure(figure: string): {
  * Dark forest band: headline plus the four reference figures.
  * Copy and stats reveal on scroll; numeric figures count up once.
  *
+ * @param props - Optional live Google summary for the rating stat.
  * @returns Trust section for the home page.
  */
-export function TrustSection() {
+export function TrustSection({ google }: TrustSectionProps) {
   "use no memo";
 
   const rootRef = useRef<HTMLElement>(null);
@@ -182,14 +193,24 @@ export function TrustSection() {
           <em className={styles.accent}>{TRUST_CONTENT.titleAccent}</em>
         </h2>
         <ul className={styles.stats}>
-          {TRUST_CONTENT.stats.map((stat) => (
-            <li key={stat.id} className={styles.stat} data-trust="stat">
-              <div className={styles.value} data-trust="figure" data-figure={stat.figure}>
-                {stat.figure}
-              </div>
-              <div className={styles.label}>{stat.label}</div>
-            </li>
-          ))}
+          {TRUST_CONTENT.stats.map((stat) => {
+            const figure =
+              stat.id === "rating" && google
+                ? `${formatGoogleRating(google.rating)} ★`
+                : stat.figure;
+            const label =
+              stat.id === "rating" && google
+                ? `from ${google.count} Google Reviews`
+                : stat.label;
+            return (
+              <li key={stat.id} className={styles.stat} data-trust="stat">
+                <div className={styles.value} data-trust="figure" data-figure={figure}>
+                  {figure}
+                </div>
+                <div className={styles.label}>{label}</div>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

@@ -5,6 +5,7 @@
 
 import { Marquee } from "@/components/ui/marquee";
 import { HOME_MARQUEE_ITEMS } from "@/features/home/lib/marquee-content";
+import { formatGoogleRating } from "@/libs/google-rating";
 import type { GoogleReviewSummary } from "@/libs/google-reviews";
 
 /**
@@ -16,7 +17,7 @@ export type HomeMarqueeProps = {
 };
 
 /**
- * Full-bleed home ticker. The Google line uses five stars and the live review count.
+ * Full-bleed home ticker. The Google line uses the same rating and count as the stats band.
  *
  * @param props - Optional live Google summary.
  * @returns Home marquee strip.
@@ -24,7 +25,7 @@ export type HomeMarqueeProps = {
 export function HomeMarquee({ google }: HomeMarqueeProps) {
   const items = HOME_MARQUEE_ITEMS.map((item) =>
     item === "5 stars on Google" && google
-      ? `★★★★★ (${google.count} Google reviews)`
+      ? `${formatGoogleRating(google.rating)} stars on Google (${google.count} reviews)`
       : item,
   );
 

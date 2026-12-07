@@ -12,16 +12,32 @@ import { PageHero } from "@/components/page/page-hero";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { TRAINER_PILLAR } from "@/features/trainers/lib/pillar-content";
 import { PHOTO } from "@/libs/catalog";
+import { formatGoogleRating } from "@/libs/google-rating";
+import type { GoogleReviewSummary } from "@/libs/google-reviews";
 import pages from "@/components/page/pages.module.css";
 import styles from "@/features/trainers/components/hero-section.module.css";
 
 /**
+ * Props for {@link HeroSection}.
+ */
+export type TrainersHeroProps = {
+  /** Live Google listing. The rating line stays generic when this is missing. */
+  google?: GoogleReviewSummary | null;
+};
+
+/**
  * Photo hero, visit and course actions, trust line, and teaching-cycle ticker.
  *
+ * @param props - Optional live Google summary for the rating line.
  * @returns Hero landmark.
  */
-export function HeroSection() {
+export function HeroSection({ google }: TrainersHeroProps) {
   const content = TRAINER_PILLAR.hero;
+  const trust = content.trust.map((item) =>
+    item === "Rated on Google." && google
+      ? `Rated ${formatGoogleRating(google.rating)} on Google by ${google.count} reviewers.`
+      : item,
+  );
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -135,7 +151,7 @@ export function HeroSection() {
               </Button>
             </div>
             <ul className={styles.trust}>
-              {content.trust.map((item) => (
+              {trust.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
