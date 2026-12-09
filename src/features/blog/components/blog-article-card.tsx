@@ -18,7 +18,7 @@ export type BlogArticleCardProps = {
 };
 
 /**
- * Editorial blog guide card with 4:3 cover, gold category pill,
+ * Editorial blog guide card with 21:9 cover (same as article detail), gold category pill,
  * publish date + read time, uppercase title, 2-line excerpt, and Read More link footer.
  */
 export function BlogArticleCard({

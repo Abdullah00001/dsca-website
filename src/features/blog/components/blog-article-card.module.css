@@ -33,7 +33,8 @@
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  /* Match article detail cover (`.photoCover` 21 / 9) so cards don't crop differently. */
+  aspect-ratio: 21 / 9;
   min-height: 0;
   overflow: hidden;
   background: #06251a;
