@@ -16,6 +16,8 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { AnnouncementBar } from "@/features/announcement/components/announcement-bar";
 import type { PublicAnnouncement } from "@/features/announcement/lib/announcement-public-types";
+import { OfferPopup } from "@/features/offer/components/offer-popup";
+import type { PublicOffer } from "@/features/offer/lib/offer-public-types";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { ADMIN_BASE_PATH } from "@/libs/admin-paths";
@@ -41,6 +43,8 @@ export interface SiteShellProps {
   children: ReactNode;
   /** Optional live announcement strip above the navbar. */
   announcement?: PublicAnnouncement | null;
+  /** Optional delayed offer popup. */
+  offer?: PublicOffer | null;
 }
 
 /**
@@ -54,6 +58,7 @@ export interface SiteShellProps {
 export function SiteShell({
   children,
   announcement = null,
+  offer = null,
 }: SiteShellProps) {
   const pathname = usePathname();
   const isAdminRoute = Boolean(pathname?.startsWith(ADMIN_BASE_PATH));
@@ -167,6 +172,7 @@ export function SiteShell({
         onNavigate={closeMenu}
       />
       <MobileMenu open={menuOpen} onNavigate={closeMenu} />
+      {offer?.enabled ? <OfferPopup offer={offer} /> : null}
       <div id="dsca-main">{children}</div>
       <Footer />
     </>

@@ -16,6 +16,7 @@ import {
   ADMIN_CERTIFICATES_PATH,
   ADMIN_GALLERY_PATH,
   ADMIN_LEGAL_PATH,
+  ADMIN_OFFER_PATH,
   ADMIN_TRAINERS_PATH,
 } from "@/libs/admin-paths";
 import styles from "@/components/admin/admin-shell.module.css";
@@ -23,6 +24,7 @@ import styles from "@/components/admin/admin-shell.module.css";
 type NavIcon =
   | "dashboard"
   | "announcement"
+  | "offer"
   | "posts"
   | "trainers"
   | "gallery"
@@ -45,6 +47,12 @@ const NAV = [
         label: "Announcement",
         match: "exact" as const,
         icon: "announcement" as const,
+      },
+      {
+        href: ADMIN_OFFER_PATH,
+        label: "Offer popup",
+        match: "exact" as const,
+        icon: "offer" as const,
       },
     ],
   },
@@ -123,6 +131,13 @@ function NavGlyph({ name }: { name: NavIcon }) {
         <svg {...common}>
           <path d="M4 9h11l5-3v12l-5-3H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
           <path d="M7 15v3a2 2 0 0 0 2 2h1" />
+        </svg>
+      );
+    case "offer":
+      return (
+        <svg {...common}>
+          <rect x="4" y="5" width="16" height="14" rx="2" />
+          <path d="M8 10h8M8 14h5" />
         </svg>
       );
     case "posts":

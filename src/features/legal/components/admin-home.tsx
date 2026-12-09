@@ -12,6 +12,7 @@ import {
   ADMIN_CERTIFICATES_PATH,
   ADMIN_GALLERY_PATH,
   ADMIN_LEGAL_PATH,
+  ADMIN_OFFER_PATH,
   ADMIN_TRAINERS_PATH,
 } from "@/libs/admin-paths";
 import { readLegal } from "@/features/legal/lib/legal-content";
@@ -20,6 +21,7 @@ import { getAnnouncement } from "@/libs/db/announcement";
 import { getBlogPostCount, listBlogCategories } from "@/libs/db/blog";
 import { getCertificateCount } from "@/libs/db/certificates";
 import { listGalleryCategories } from "@/libs/db/gallery";
+import { getOffer } from "@/libs/db/offer";
 import { getTrainerCount } from "@/libs/db/trainers";
 import styles from "@/features/legal/components/admin.module.css";
 
@@ -34,23 +36,33 @@ export async function AdminHome() {
   let trainerCount = 0;
   let galleryCount = 0;
   let announcementOn = false;
+  let offerOn = false;
   let categories: Awaited<ReturnType<typeof listBlogCategories>> = [];
   try {
-    const [certs, blogs, trainers, blogCats, galleryCats, announcement] =
-      await Promise.all([
-        getCertificateCount(),
-        getBlogPostCount(),
-        getTrainerCount(),
-        listBlogCategories(),
-        listGalleryCategories(),
-        getAnnouncement(),
-      ]);
+    const [
+      certs,
+      blogs,
+      trainers,
+      blogCats,
+      galleryCats,
+      announcement,
+      offer,
+    ] = await Promise.all([
+      getCertificateCount(),
+      getBlogPostCount(),
+      getTrainerCount(),
+      listBlogCategories(),
+      listGalleryCategories(),
+      getAnnouncement(),
+      getOffer(),
+    ]);
     certCount = certs;
     blogCount = blogs;
     trainerCount = trainers;
     categories = blogCats;
     galleryCount = galleryCats.reduce((sum, cat) => sum + cat.imageCount, 0);
     announcementOn = announcement.enabled && Boolean(announcement.message.trim());
+    offerOn = offer.enabled && Boolean(offer.imageUrl.trim());
   } catch (err) {
     console.error("[admin-home] dashboard stats unavailable", err);
   }
@@ -85,6 +97,10 @@ export async function AdminHome() {
           <p className={styles.statLabel}>Announcement</p>
           <p className={styles.statValue}>{announcementOn ? "On" : "Off"}</p>
         </div>
+        <div className={styles.stat}>
+          <p className={styles.statLabel}>Offer popup</p>
+          <p className={styles.statValue}>{offerOn ? "On" : "Off"}</p>
+        </div>
       </div>
 
       <p className={styles.sectionLabel}>Modules</p>
@@ -95,6 +111,11 @@ export async function AdminHome() {
           <span>
             On/off strip above the public navbar — message and optional CTA.
           </span>
+        </Link>
+        <Link className={styles.choice} href={ADMIN_OFFER_PATH}>
+          <span className={styles.choiceMeta}>Overview</span>
+          <strong>Offer popup</strong>
+          <span>Image-only promo modal above the site — on/off from admin.</span>
         </Link>
         <Link className={styles.choice} href={ADMIN_CERTIFICATES_PATH}>
           <span className={styles.choiceMeta}>Records</span>

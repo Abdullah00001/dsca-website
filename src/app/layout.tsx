@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import { SiteShell } from "@/components/layout";
 import { getPublicAnnouncement } from "@/features/announcement/lib/announcement-public";
+import { getPublicOffer } from "@/features/offer/lib/offer-public";
 import { constructMetadata, getOrganizationJsonLd } from "@/libs/seo";
 import "./globals.css";
 
@@ -50,7 +51,10 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const jsonLd = getOrganizationJsonLd();
-  const announcement = await getPublicAnnouncement();
+  const [announcement, offer] = await Promise.all([
+    getPublicAnnouncement(),
+    getPublicOffer(),
+  ]);
 
   return (
     <html
@@ -72,7 +76,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg">
-        <SiteShell announcement={announcement}>{children}</SiteShell>
+        <SiteShell announcement={announcement} offer={offer}>
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

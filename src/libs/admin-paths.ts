@@ -8,6 +8,8 @@ export const ADMIN_CERTIFICATES_PATH = `${ADMIN_BASE_PATH}/certificates`;
 export const ADMIN_LEGAL_PATH = `${ADMIN_BASE_PATH}/legal`;
 /** Site announcement bar above the public navbar. */
 export const ADMIN_ANNOUNCEMENT_PATH = `${ADMIN_BASE_PATH}/announcement`;
+/** Site offer popup modal. */
+export const ADMIN_OFFER_PATH = `${ADMIN_BASE_PATH}/offer`;
 /** Blog posts list (admin). */
 export const ADMIN_BLOG_PATH = `${ADMIN_BASE_PATH}/blogs`;
 /** Create a new blog post. */

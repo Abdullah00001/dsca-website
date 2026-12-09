@@ -244,9 +244,10 @@ async function uploadPublicImage(
 
 /**
  * Uploads a public blog/cover image to `blog/{kind}/…` in the bucket.
+ * `offer` stores under `offer/popup/…` (same picker pipeline as blog covers).
  */
 export async function uploadBlogImage(
-  kind: "cover" | "inline",
+  kind: "cover" | "inline" | "offer",
   file: {
     name: string;
     type: string;
@@ -254,6 +255,9 @@ export async function uploadBlogImage(
     arrayBuffer: () => Promise<ArrayBuffer>;
   },
 ): Promise<{ url: string; key: string }> {
+  if (kind === "offer") {
+    return uploadPublicImage("offer/popup", file);
+  }
   return uploadPublicImage(`blog/${kind}`, file);
 }
 
@@ -267,6 +271,38 @@ export async function uploadTrainerPortrait(file: {
   arrayBuffer: () => Promise<ArrayBuffer>;
 }): Promise<{ url: string; key: string }> {
   return uploadPublicImage("trainers/portrait", file);
+}
+
+/**
+ * Uploads a public image into an arbitrary folder prefix (Spaces).
+ */
+export function uploadPublicImageFolder(
+  folder: string,
+  file: {
+    name: string;
+    type: string;
+    size: number;
+    arrayBuffer: () => Promise<ArrayBuffer>;
+  },
+): Promise<{ url: string; key: string }> {
+  const clean = folder
+    .trim()
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/[^a-zA-Z0-9/_-]+/g, "-")
+    .slice(0, 120);
+  return uploadPublicImage(clean || "misc", file);
+}
+
+/**
+ * Uploads an offer popup creative to `offer/popup/…` in the bucket.
+ */
+export function uploadOfferImage(file: {
+  name: string;
+  type: string;
+  size: number;
+  arrayBuffer: () => Promise<ArrayBuffer>;
+}): Promise<{ url: string; key: string }> {
+  return uploadPublicImageFolder("offer/popup", file);
 }
 
 /**
