@@ -14,6 +14,9 @@ export const ADMIN_BLOG_CATEGORIES_PATH = `${ADMIN_BLOG_PATH}/categories`;
 /** Trainers roster (admin). */
 export const ADMIN_TRAINERS_PATH = `${ADMIN_BASE_PATH}/trainers`;
 export const ADMIN_TRAINERS_CREATE_PATH = `${ADMIN_TRAINERS_PATH}/create`;
+/** Gallery categories (admin). */
+export const ADMIN_GALLERY_PATH = `${ADMIN_BASE_PATH}/gallery`;
+export const ADMIN_GALLERY_CREATE_PATH = `${ADMIN_GALLERY_PATH}/create`;
 
 export function adminBlogEditPath(id: number | string) {
   return `${ADMIN_BLOG_PATH}/${id}/edit`;
@@ -21,5 +24,13 @@ export function adminBlogEditPath(id: number | string) {
 
 export function adminTrainerEditPath(id: number | string) {
   return `${ADMIN_TRAINERS_PATH}/${id}/edit`;
+}
+
+export function adminGalleryEditPath(id: number | string) {
+  return `${ADMIN_GALLERY_PATH}/${id}/edit`;
+}
+
+export function adminGalleryImagesPath(id: number | string) {
+  return `${ADMIN_GALLERY_PATH}/${id}`;
 }
 

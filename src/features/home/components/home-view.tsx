@@ -9,6 +9,7 @@ import { getPublicBlogArticles } from "@/features/blog/lib/blog-public";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { HomeMarquee } from "@/features/home/components/home-marquee";
 import { mapHomeBlogPosts } from "@/features/home/lib/blog-content";
+import { getHomeGallery } from "@/features/gallery/lib/gallery-public";
 import { getHomeTrainers } from "@/features/trainers/lib/trainers-public";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
 import { getGoogleReviewSummary } from "@/libs/google-reviews";
@@ -108,9 +109,10 @@ async function LiveRatings() {
  * @returns Home page view.
  */
 export async function HomeView() {
-  const [publicArticles, homeTrainers] = await Promise.all([
+  const [publicArticles, homeTrainers, homeGallery] = await Promise.all([
     getPublicBlogArticles(),
     getHomeTrainers(),
+    getHomeGallery(),
   ]);
   const blogPosts = mapHomeBlogPosts(publicArticles);
 
@@ -136,7 +138,10 @@ export async function HomeView() {
       >
         <LiveRatings />
       </Suspense>
-      <GallerySection />
+      <GallerySection
+        filters={homeGallery.filters}
+        items={homeGallery.items}
+      />
       <AreasSection />
       <MapSection />
       <VideoSection />

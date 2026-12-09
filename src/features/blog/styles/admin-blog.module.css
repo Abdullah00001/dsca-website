@@ -276,6 +276,156 @@
   background: #f8faf9;
 }
 
+.miniBtnDanger {
+  appearance: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #f0c4bc;
+  background: #fff5f3;
+  color: #b42318;
+  font: 700 10px / 1.1 var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.miniBtnDanger:hover {
+  border-color: #b42318;
+  background: #fde8e4;
+}
+
+.mutedMeta {
+  margin-top: 4px;
+  font: 500 12px / 1.3 var(--font-body);
+  color: #5c6b63;
+}
+
+.galleryAdminGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.galleryAdminCard {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #d7ddd9;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.galleryAdminThumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #eef2f0;
+}
+
+.galleryPendingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.galleryPendingCard {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.galleryPendingName {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 11px / 1.3 var(--font-body);
+  color: #5c6b63;
+}
+
+.galleryMediaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.galleryMediaCard {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #d7ddd9;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.galleryMediaCardActive {
+  border-color: #0b1a14;
+  box-shadow: 0 0 0 2px rgba(11, 26, 20, 0.08);
+}
+
+.galleryMediaCaption,
+.galleryMediaCaptionMuted {
+  margin: 0;
+  min-height: 1.3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 12px / 1.3 var(--font-body);
+}
+
+.galleryMediaCaption {
+  color: #14201a;
+}
+
+.galleryMediaCaptionMuted {
+  color: #8a968e;
+  font-weight: 500;
+}
+
+.galleryEditPanel {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #d7ddd9;
+  border-radius: 14px;
+  background: #f7f9f8;
+}
+
+.galleryEditHead {
+  margin-bottom: 14px;
+}
+
+.galleryEditBody {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.galleryEditThumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #eef2f0;
+}
+
+.galleryEditFields {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .galleryEditBody {
+    grid-template-columns: 1fr;
+  }
+
+  .galleryEditThumb {
+    max-width: 180px;
+  }
+}
+
 .miniBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

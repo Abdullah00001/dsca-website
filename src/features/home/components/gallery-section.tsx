@@ -87,13 +87,21 @@ function GalleryCard({
   );
 }
 
+export type GallerySectionProps = {
+  filters?: readonly { id: string; label: string }[];
+  items?: readonly GalleryItem[];
+};
+
 /**
  * Reference “Our Academy” photo grid.
  * Filters use the shared gold pills. GSAP reveals the section and swaps the grid.
  *
  * @returns Academy gallery for the home page.
  */
-export function GallerySection() {
+export function GallerySection({
+  filters = GALLERY_CONTENT.filters,
+  items: allItems = GALLERY_CONTENT.items,
+}: GallerySectionProps) {
   "use no memo";
 
   const rootRef = useRef<HTMLElement>(null);
@@ -101,7 +109,7 @@ export function GallerySection() {
   const skipEnter = useRef(true);
   const [filter, setFilter] = useState<GalleryFilterId>("all");
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
-  const items = GALLERY_CONTENT.items.filter(
+  const items = allItems.filter(
     (item) => filter === "all" || item.filter === filter,
   );
 
@@ -281,14 +289,7 @@ export function GallerySection() {
    * @param id - Filter id from the pill row.
    */
   const choose = (id: string): void => {
-    if (
-      id !== "all" &&
-      id !== "hands-on" &&
-      id !== "events" &&
-      id !== "certificate"
-    ) {
-      return;
-    }
+    if (!filters.some((option) => option.id === id)) return;
     setFilter(id);
   };
 
@@ -311,23 +312,31 @@ export function GallerySection() {
             {GALLERY_CONTENT.lead}
           </p>
 
-          <FilterPills
-            label="Filter gallery"
-            options={GALLERY_CONTENT.filters}
-            value={filter}
-            onChange={choose}
-            className={styles.filters}
-          />
+          {filters.length > 1 ? (
+            <FilterPills
+              label="Filter gallery"
+              options={filters}
+              value={filter}
+              onChange={choose}
+              className={styles.filters}
+            />
+          ) : null}
 
-          <ul ref={gridRef} className={styles.grid}>
-            {items.map((item) => (
-              <GalleryCard
-                key={`${filter}-${item.id}`}
-                item={item}
-                onOpen={setSelectedItem}
-              />
-            ))}
-          </ul>
+          {allItems.length === 0 ? (
+            <p className={styles.lead} data-gal="copy">
+              Gallery photos will appear here soon.
+            </p>
+          ) : (
+            <ul ref={gridRef} className={styles.grid}>
+              {items.map((item) => (
+                <GalleryCard
+                  key={`${filter}-${item.id}`}
+                  item={item}
+                  onOpen={setSelectedItem}
+                />
+              ))}
+            </ul>
+          )}
           <div className={styles.cta} data-gal="cta">
             <Button href={GALLERY_CONTENT.cta.href}>
               {GALLERY_CONTENT.cta.label}

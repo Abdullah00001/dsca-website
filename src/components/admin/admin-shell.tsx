@@ -13,6 +13,7 @@ import {
   ADMIN_BLOG_CATEGORIES_PATH,
   ADMIN_BLOG_PATH,
   ADMIN_CERTIFICATES_PATH,
+  ADMIN_GALLERY_PATH,
   ADMIN_LEGAL_PATH,
   ADMIN_TRAINERS_PATH,
 } from "@/libs/admin-paths";
@@ -22,6 +23,7 @@ type NavIcon =
   | "dashboard"
   | "posts"
   | "trainers"
+  | "gallery"
   | "privacy"
   | "terms"
   | "certificates";
@@ -52,6 +54,12 @@ const NAV = [
         label: "Trainers",
         match: "prefix" as const,
         icon: "trainers" as const,
+      },
+      {
+        href: ADMIN_GALLERY_PATH,
+        label: "Gallery",
+        match: "prefix" as const,
+        icon: "gallery" as const,
       },
       {
         href: `${ADMIN_LEGAL_PATH}/privacy`,
@@ -119,6 +127,14 @@ function NavGlyph({ name }: { name: NavIcon }) {
           <path d="M13 19c.3-2 1.7-3.2 3.5-3.2 1.5 0 2.7.8 3.2 2.2" />
         </svg>
       );
+    case "gallery":
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <circle cx="8.5" cy="10" r="1.5" />
+          <path d="M3 16l5-4 4 3 3-2 6 3" />
+        </svg>
+      );
     case "privacy":
       return (
         <svg {...common}>
@@ -143,9 +159,16 @@ function NavGlyph({ name }: { name: NavIcon }) {
   }
 }
 
+export type AdminCrumb = {
+  label: string;
+  href?: string;
+};
+
 export type AdminShellProps = {
   title: string;
   eyebrow?: string;
+  /** When set, replaces the eyebrow with a breadcrumb trail. */
+  crumbs?: readonly AdminCrumb[];
   badge?: string;
   actions?: ReactNode;
   children: ReactNode;
@@ -165,6 +188,7 @@ function isActive(pathname: string, href: string, match: "exact" | "prefix") {
 export function AdminShell({
   title,
   eyebrow = "DSCA admin",
+  crumbs,
   badge,
   actions,
   children,
@@ -237,7 +261,38 @@ export function AdminShell({
       <div className={styles.main}>
         <header className={styles.topbar}>
           <div className={styles.topbarCopy}>
-            <p className={styles.eyebrow}>{eyebrow}</p>
+            {crumbs && crumbs.length > 0 ? (
+              <nav className={styles.crumbs} aria-label="Breadcrumb">
+                <ol className={styles.crumbList}>
+                  {crumbs.map((crumb, index) => {
+                    const isLast = index === crumbs.length - 1;
+                    return (
+                      <li key={`${crumb.label}-${index}`} className={styles.crumbItem}>
+                        {crumb.href && !isLast ? (
+                          <Link className={styles.crumbLink} href={crumb.href}>
+                            {crumb.label}
+                          </Link>
+                        ) : (
+                          <span
+                            className={styles.crumbCurrent}
+                            aria-current={isLast ? "page" : undefined}
+                          >
+                            {crumb.label}
+                          </span>
+                        )}
+                        {!isLast ? (
+                          <span className={styles.crumbSep} aria-hidden="true">
+                            /
+                          </span>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+            ) : (
+              <p className={styles.eyebrow}>{eyebrow}</p>
+            )}
             <h1 className={styles.title}>{title}</h1>
           </div>
           <div className={styles.topbarMeta}>

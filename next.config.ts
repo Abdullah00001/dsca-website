@@ -96,6 +96,26 @@ function spacesImageHosts(): string[] {
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  // Keep local SQLite (and other runtime writes) from thrashing Fast Refresh.
+  webpack: (config) => {
+    const ignored = [
+      "**/node_modules/**",
+      "**/.git/**",
+      "**/data/**",
+      "**/.local/**",
+      "**/*.db",
+      "**/*.db-*",
+    ];
+    const prev = config.watchOptions?.ignored;
+    config.watchOptions = {
+      ...config.watchOptions,
+      ignored: [
+        ...(Array.isArray(prev) ? prev : prev ? [prev] : []),
+        ...ignored,
+      ],
+    };
+    return config;
+  },
   images: {
     remotePatterns: spacesImageHosts().map((hostname) => ({
       protocol: "https" as const,

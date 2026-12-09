@@ -3,20 +3,20 @@
  * @module features/home/lib/gallery-content
  */
 
-/** Filter keys. `all` shows every photo. */
-export type GalleryFilterId = "all" | "hands-on" | "events" | "certificate";
+/** Filter keys. `all` shows every photo; other ids are category slugs. */
+export type GalleryFilterId = string;
 
 /** One academy photo. */
 export type GalleryItem = {
   /** Stable id. */
   id: string;
-  /** Which filter shows this photo. */
-  filter: Exclude<GalleryFilterId, "all">;
+  /** Which filter shows this photo (category slug). */
+  filter: string;
   /** Short photo description. The preview bar does not show it. */
   label: string;
   /** Image alt. */
   alt: string;
-  /** Image under `/public`. */
+  /** Image URL (public asset or Spaces). */
   image: string;
 };
 
@@ -34,7 +34,7 @@ export const GALLERY_CONTENT = {
     { id: "hands-on", label: "Hands-on practice" },
     { id: "events", label: "Student workshop & events" },
     { id: "certificate", label: "Certificate" },
-  ] as const satisfies readonly { id: GalleryFilterId; label: string }[],
+  ] as const satisfies readonly { id: string; label: string }[],
   items: [
     {
       id: "bar",

@@ -3,7 +3,11 @@
  * @module components/admin
  */
 
-export { AdminShell, type AdminShellProps } from "./admin-shell";
+export {
+  AdminShell,
+  type AdminCrumb,
+  type AdminShellProps,
+} from "./admin-shell";
 export {
   AdminConfirmDialog,
   type AdminConfirmDialogProps,

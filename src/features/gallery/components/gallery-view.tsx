@@ -19,21 +19,26 @@ import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { MAP_CONTENT } from "@/features/home/lib/map-content";
 import { PHOTO } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
+import type {
+  PublicGalleryChapter,
+  PublicGalleryShot,
+} from "@/features/gallery/lib/gallery-public-types";
 import {
-  GALLERY_FILTERS,
   GALLERY_HERO,
   GALLERY_PAGE_CTA,
   GALLERY_PRACTICE,
-  GALLERY_SECTIONS,
-  GALLERY_SHOTS,
   GALLERY_TRUST_STRIP,
   GALLERY_VISIT,
-  type GalleryCategory,
-  type GalleryShot,
 } from "../lib";
 import galleryStyles from "../styles/gallery-view.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+export type GalleryViewProps = {
+  filters?: readonly string[];
+  chapters?: readonly PublicGalleryChapter[];
+  shots?: readonly PublicGalleryShot[];
+};
 
 /**
  * 1:1 square academy photo card with visible caption and lightbox trigger.
@@ -42,8 +47,8 @@ function ShotCard({
   shot,
   onOpen,
 }: {
-  shot: GalleryShot;
-  onOpen: (shot: GalleryShot) => void;
+  shot: PublicGalleryShot;
+  onOpen: (shot: PublicGalleryShot) => void;
 }) {
   return (
     <figure className={galleryStyles.shotFigure} data-gal-card>
@@ -62,7 +67,11 @@ function ShotCard({
         />
         <span className={galleryStyles.shotBadge}>{shot.category}</span>
       </button>
-      <figcaption className={galleryStyles.shotCaption}>{shot.caption}</figcaption>
+      {shot.caption ? (
+        <figcaption className={galleryStyles.shotCaption}>
+          {shot.caption}
+        </figcaption>
+      ) : null}
     </figure>
   );
 }
@@ -129,15 +138,25 @@ function GalleryTrustStrip() {
  * Interactive filter bar, 1:1 photo grid, and lightbox scoped so filter state
  * changes do not re-render or re-animate sibling sections on the gallery page.
  */
-function GalleryCatalog() {
+function GalleryCatalog({
+  filters,
+  chapters,
+  shots,
+}: {
+  filters: readonly string[];
+  chapters: readonly PublicGalleryChapter[];
+  shots: readonly PublicGalleryShot[];
+}) {
   const catalogRef = useRef<HTMLElement>(null);
-  const [activeFilter, setActiveFilter] = useState<GalleryCategory>("All");
-  const [selectedShot, setSelectedShot] = useState<GalleryShot | null>(null);
+  const [activeFilter, setActiveFilter] = useState<string>("All");
+  const [selectedShot, setSelectedShot] = useState<PublicGalleryShot | null>(
+    null,
+  );
 
   const visibleShots =
     activeFilter === "All"
-      ? GALLERY_SHOTS
-      : GALLERY_SHOTS.filter((shot) => shot.category === activeFilter);
+      ? shots
+      : shots.filter((shot) => shot.category === activeFilter);
 
   useEffect(() => {
     const catalog = catalogRef.current;
@@ -221,7 +240,7 @@ function GalleryCatalog() {
             role="group"
             aria-label="Filter gallery by category"
           >
-            {GALLERY_FILTERS.map((category) => {
+            {filters.map((category) => {
               const active = activeFilter === category;
               return (
                 <button
@@ -239,24 +258,44 @@ function GalleryCatalog() {
             })}
           </div>
 
-          {activeFilter === "All" ? (
+          {shots.length === 0 ? (
+            <p className={galleryStyles.chapterIntro}>
+              Photos will appear here once the academy gallery is updated.
+            </p>
+          ) : activeFilter === "All" ? (
             <div className={galleryStyles.chaptersWrap}>
-              {GALLERY_SECTIONS.map((section) => {
-                const sectionShots = GALLERY_SHOTS.filter(
-                  (shot) => shot.sectionId === section.id,
+              {chapters.map((chapter) => {
+                const sectionShots = shots.filter(
+                  (shot) => shot.categorySlug === chapter.slug,
                 );
+                if (sectionShots.length === 0) return null;
+                const accentWord =
+                  chapter.label.trim().split(/\s+/).slice(-1)[0] || chapter.label;
+                const lead = chapter.label
+                  .trim()
+                  .slice(0, Math.max(0, chapter.label.trim().length - accentWord.length))
+                  .trimEnd();
                 return (
                   <section
-                    key={section.id}
+                    key={chapter.slug}
                     className={galleryStyles.chapter}
                     data-gal-section
                   >
                     <div className={galleryStyles.chapterHead}>
                       <h2 className={styles.display} style={{ margin: 0 }}>
-                        {section.titleLead}{" "}
-                        <em className="it">{section.titleAccent}</em>
+                        {lead ? (
+                          <>
+                            {lead} <em className="it">{accentWord}</em>
+                          </>
+                        ) : (
+                          <em className="it">{accentWord}</em>
+                        )}
                       </h2>
-                      <p className={galleryStyles.chapterIntro}>{section.intro}</p>
+                      {chapter.description ? (
+                        <p className={galleryStyles.chapterIntro}>
+                          {chapter.description}
+                        </p>
+                      ) : null}
                     </div>
                     <div className={galleryStyles.squareGrid}>
                       {sectionShots.map((shot) => (
@@ -341,7 +380,11 @@ function GalleryCatalog() {
 /**
  * Full gallery experience matching Sections 1-7 with 1:1 square imagery.
  */
-export function GalleryView() {
+export function GalleryView({
+  filters = ["All"],
+  chapters = [],
+  shots = [],
+}: GalleryViewProps) {
   return (
     <PagesShell>
       <div>
@@ -370,7 +413,11 @@ export function GalleryView() {
         <GalleryTrustStrip />
 
         {/* Sections 3 & 4: Filter bar + 1:1 photo grid */}
-        <GalleryCatalog />
+        <GalleryCatalog
+          filters={filters}
+          chapters={chapters}
+          shots={shots}
+        />
 
         {/* Section 5: From photo to practice */}
         <section

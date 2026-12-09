@@ -12,6 +12,8 @@ export type AdminFileFieldProps = {
   id?: string;
   accept?: string;
   disabled?: boolean;
+  /** Allow selecting more than one file (gallery bulk upload). */
+  multiple?: boolean;
   /** Shown when no file is selected. */
   emptyLabel?: string;
   /** Chip label on the choose control. */
@@ -54,6 +56,12 @@ function FileIcon() {
   );
 }
 
+function labelForFiles(files: FileList | null): string | null {
+  if (!files || files.length === 0) return null;
+  if (files.length === 1) return files[0]?.name ?? null;
+  return `${files.length} files selected`;
+}
+
 /**
  * Accessible file upload control for admin Spaces / bucket uploads.
  */
@@ -61,6 +69,7 @@ export function AdminFileField({
   id,
   accept,
   disabled = false,
+  multiple = false,
   emptyLabel = "No file chosen",
   chooseLabel = "Choose file",
   hint,
@@ -74,8 +83,7 @@ export function AdminFileField({
   const displayName = fileName === undefined ? localName : fileName;
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const next = event.target.files?.[0]?.name ?? null;
-    setLocalName(next);
+    setLocalName(labelForFiles(event.target.files));
     onChange?.(event);
   }
 
@@ -103,6 +111,7 @@ export function AdminFileField({
           ref={inputRef}
           type="file"
           accept={accept}
+          multiple={multiple}
           disabled={disabled}
           className={styles.input}
           onChange={handleChange}

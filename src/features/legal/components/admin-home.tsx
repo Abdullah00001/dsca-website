@@ -9,6 +9,7 @@ import {
   ADMIN_BLOG_CATEGORIES_PATH,
   ADMIN_BLOG_PATH,
   ADMIN_CERTIFICATES_PATH,
+  ADMIN_GALLERY_PATH,
   ADMIN_LEGAL_PATH,
   ADMIN_TRAINERS_PATH,
 } from "@/libs/admin-paths";
@@ -16,6 +17,7 @@ import { readLegal } from "@/features/legal/lib/legal-content";
 import { LEGAL_PAGES, type LegalSlug } from "@/features/legal/lib/legal-slugs";
 import { getBlogPostCount, listBlogCategories } from "@/libs/db/blog";
 import { getCertificateCount } from "@/libs/db/certificates";
+import { listGalleryCategories } from "@/libs/db/gallery";
 import { getTrainerCount } from "@/libs/db/trainers";
 import styles from "@/features/legal/components/admin.module.css";
 
@@ -28,18 +30,24 @@ export async function AdminHome() {
   let certCount = 0;
   let blogCount = 0;
   let trainerCount = 0;
+  let galleryCount = 0;
   let categories: Awaited<ReturnType<typeof listBlogCategories>> = [];
   try {
-    [certCount, blogCount, trainerCount, categories] = await Promise.all([
+    const [certs, blogs, trainers, blogCats, galleryCats] = await Promise.all([
       getCertificateCount(),
       getBlogPostCount(),
       getTrainerCount(),
       listBlogCategories(),
+      listGalleryCategories(),
     ]);
+    certCount = certs;
+    blogCount = blogs;
+    trainerCount = trainers;
+    categories = blogCats;
+    galleryCount = galleryCats.reduce((sum, cat) => sum + cat.imageCount, 0);
   } catch (err) {
     console.error("[admin-home] dashboard stats unavailable", err);
   }
-
   return (
     <AdminShell
       title="Dashboard"
@@ -63,6 +71,10 @@ export async function AdminHome() {
           <p className={styles.statLabel}>Categories</p>
           <p className={styles.statValue}>{categories.length}</p>
         </div>
+        <div className={styles.stat}>
+          <p className={styles.statLabel}>Gallery photos</p>
+          <p className={styles.statValue}>{galleryCount}</p>
+        </div>
       </div>
 
       <p className={styles.sectionLabel}>Modules</p>
@@ -81,6 +93,11 @@ export async function AdminHome() {
           <span className={styles.choiceMeta}>Content</span>
           <strong>Trainers</strong>
           <span>Roster, portraits, and profile pages for /trainers.</span>
+        </Link>
+        <Link className={styles.choice} href={ADMIN_GALLERY_PATH}>
+          <span className={styles.choiceMeta}>Content</span>
+          <strong>Gallery</strong>
+          <span>Categories and photos for /gallery and the home band.</span>
         </Link>
         <Link className={styles.choice} href={ADMIN_BLOG_CATEGORIES_PATH}>
           <span className={styles.choiceMeta}>Content</span>

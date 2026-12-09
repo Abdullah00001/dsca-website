@@ -242,6 +242,53 @@
   color: var(--admin-muted);
 }
 
+.crumbs {
+  margin: 0 0 4px;
+}
+
+.crumbList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crumbItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font: 700 11px / 1.2 var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--admin-muted);
+}
+
+.crumbLink {
+  color: var(--admin-muted);
+  text-decoration: none;
+}
+
+.crumbLink:hover {
+  color: var(--admin-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.crumbCurrent {
+  color: var(--admin-ink);
+}
+
+.crumbSep {
+  margin-right: 6px;
+  color: #9aa89f;
+  font-weight: 600;
+}
+
 .title {
   margin: 0;
   font: 800 26px / 1.15 var(--font-display);

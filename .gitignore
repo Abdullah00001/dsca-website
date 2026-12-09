@@ -28,7 +28,10 @@
 /data/*.db
 /data/*.db-shm
 /data/*.db-wal
+/data/*.db-journal
 !/data/.gitkeep
+# Fallback local DB when ~/.cache is unavailable (also keep out of git / watch)
+/.local/
 
 # debug
 npm-debug.log*

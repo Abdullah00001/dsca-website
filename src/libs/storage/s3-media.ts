@@ -270,6 +270,28 @@ export async function uploadTrainerPortrait(file: {
 }
 
 /**
+ * Uploads a gallery image to `gallery/{categorySlug}/…` in the bucket.
+ */
+export async function uploadGalleryImage(
+  categorySlug: string,
+  file: {
+    name: string;
+    type: string;
+    size: number;
+    arrayBuffer: () => Promise<ArrayBuffer>;
+  },
+): Promise<{ url: string; key: string }> {
+  const clean = categorySlug
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+  const folder = clean || "uncategorized";
+  return uploadPublicImage(`gallery/${folder}`, file);
+}
+
+/**
  * Deletes a bucket object when the URL belongs to our Spaces/S3 bucket.
  */
 export async function deleteOwnedMediaByUrl(fileUrl: string): Promise<boolean> {
