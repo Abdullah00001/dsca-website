@@ -16,6 +16,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { ADMIN_BASE_PATH } from "@/libs/admin-paths";
 
 const MagneticButtons = dynamic(
   () =>
@@ -48,6 +49,7 @@ export interface SiteShellProps {
  */
 export function SiteShell({ children }: SiteShellProps) {
   const pathname = usePathname();
+  const isAdminRoute = Boolean(pathname?.startsWith(ADMIN_BASE_PATH));
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeMenu = useCallback(() => {
@@ -141,6 +143,10 @@ export function SiteShell({ children }: SiteShellProps) {
       document.removeEventListener("touchmove", preventScroll);
     };
   }, [menuOpen]);
+
+  if (isAdminRoute) {
+    return <div id="dsca-main">{children}</div>;
+  }
 
   return (
     <>

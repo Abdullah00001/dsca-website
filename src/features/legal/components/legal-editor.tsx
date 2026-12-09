@@ -7,10 +7,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ADMIN_LEGAL_PATH } from "@/libs/admin-paths";
-import { AdminSignOut } from "@/features/legal/components/admin-sign-out";
+import { AdminShell } from "@/components/admin";
 import { LEGAL_PAGES, type LegalSlug } from "@/features/legal/lib/legal-slugs";
-import layout from "@/styles/layout.module.css";
 import styles from "@/features/legal/components/admin.module.css";
 
 /**
@@ -24,11 +22,12 @@ export type LegalEditorProps = {
 
 /**
  * Edits one MDX document and saves it through the admin API.
- *
- * @param props - Current document.
- * @returns Editor screen.
  */
-export function LegalEditor({ slug, initialBody, updatedLabel }: LegalEditorProps) {
+export function LegalEditor({
+  slug,
+  initialBody,
+  updatedLabel,
+}: LegalEditorProps) {
   const page = LEGAL_PAGES[slug];
   const [body, setBody] = useState(initialBody);
   const [updated, setUpdated] = useState(updatedLabel);
@@ -69,42 +68,45 @@ export function LegalEditor({ slug, initialBody, updatedLabel }: LegalEditorProp
   }
 
   return (
-    <section className={styles.page}>
-      <div className={`${layout.g} ${styles.frame}`}>
-        <p className={styles.kicker}>Last updated {updated}</p>
-        <h1 className={styles.title}>{page.title}</h1>
-        <p className={styles.lead}>
-          Start each section with a ## heading. That heading is what shows in the contents list.
+    <AdminShell
+      title={page.title}
+      eyebrow="Legal"
+      badge={`Updated ${updated}`}
+      actions={
+        <Link className={styles.quiet} href={page.href} target="_blank" rel="noreferrer">
+          View page
+        </Link>
+      }
+    >
+      <form className={styles.card} onSubmit={onSubmit}>
+        <p className={styles.status} style={{ marginTop: 0, marginBottom: 12 }}>
+          Start each section with a <code>##</code> heading. That heading shows in the
+          public contents list.
         </p>
-        <form className={styles.card} onSubmit={onSubmit}>
-          <label className={styles.field}>
-            Document
-            <textarea
-              className={styles.editor}
-              name="body"
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              spellCheck
-              required
-            />
-          </label>
-          <div className={styles.actions}>
-            <button className={styles.button} type="submit" disabled={pending}>
-              {pending ? "Saving" : "Save"}
-            </button>
-            <Link className={styles.quiet} href={page.href}>
-              View page
-            </Link>
-            <Link className={styles.quiet} href={ADMIN_LEGAL_PATH}>
-              All documents
-            </Link>
-            <AdminSignOut />
-          </div>
-          <p className={styles.status} data-tone={error ? "error" : undefined} role="status">
-            {message}
-          </p>
-        </form>
-      </div>
-    </section>
+        <label className={styles.field}>
+          Document body
+          <textarea
+            className={styles.editor}
+            name="body"
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            spellCheck
+            required
+          />
+        </label>
+        <div className={styles.actions}>
+          <button className={styles.button} type="submit" disabled={pending}>
+            {pending ? "Saving…" : "Save document"}
+          </button>
+        </div>
+        <p
+          className={styles.status}
+          data-tone={error ? "error" : undefined}
+          role="status"
+        >
+          {message}
+        </p>
+      </form>
+    </AdminShell>
   );
 }

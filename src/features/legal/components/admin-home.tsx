@@ -1,51 +1,84 @@
 /**
- * @fileoverview Admin home linking Certificates registry and editable legal documents.
+ * @fileoverview Admin dashboard with module cards and live counts.
  * @module features/legal/components/admin-home
  */
 
 import Link from "next/link";
-import { ADMIN_CERTIFICATES_PATH, ADMIN_LEGAL_PATH } from "@/libs/admin-paths";
-import { AdminSignOut } from "@/features/legal/components/admin-sign-out";
+import { AdminShell } from "@/components/admin";
+import {
+  ADMIN_BLOG_CATEGORIES_PATH,
+  ADMIN_BLOG_PATH,
+  ADMIN_CERTIFICATES_PATH,
+  ADMIN_LEGAL_PATH,
+} from "@/libs/admin-paths";
 import { readLegal } from "@/features/legal/lib/legal-content";
 import { LEGAL_PAGES, type LegalSlug } from "@/features/legal/lib/legal-slugs";
+import { getBlogPostCount, listBlogCategories } from "@/libs/db/blog";
 import { getCertificateCount } from "@/libs/db/certificates";
-import layout from "@/styles/layout.module.css";
 import styles from "@/features/legal/components/admin.module.css";
 
 /**
- * Lists certificates management plus privacy and terms editors.
- *
- * @returns Admin home.
+ * Signed-in admin landing: stats + shortcuts into each module.
  */
 export async function AdminHome() {
   const slugs = Object.keys(LEGAL_PAGES) as LegalSlug[];
   const documents = await Promise.all(slugs.map((slug) => readLegal(slug)));
-  const certCount = await getCertificateCount();
+  const [certCount, blogCount, categories] = await Promise.all([
+    getCertificateCount(),
+    getBlogPostCount(),
+    listBlogCategories(),
+  ]);
 
   return (
-    <section className={styles.page}>
-      <div className={`${layout.g} ${styles.frame}`}>
-        <p className={styles.kicker}>DSCA portal</p>
-        <h1 className={styles.title}>Management portal</h1>
-        <p className={styles.lead}>
-          Manage verified student certificates or update the legal pages.
-        </p>
-        <div className={styles.list}>
-          <Link className={styles.choice} href={ADMIN_CERTIFICATES_PATH}>
-            <strong>Certificates</strong>
-            <span>{certCount} verified records · Add, search, or edit rolls</span>
-          </Link>
-          {slugs.map((slug, index) => (
-            <Link key={slug} className={styles.choice} href={`${ADMIN_LEGAL_PATH}/${slug}`}>
-              <strong>{LEGAL_PAGES[slug].title}</strong>
-              <span>Last updated {documents[index]?.updatedLabel}</span>
-            </Link>
-          ))}
+    <AdminShell
+      title="Dashboard"
+      eyebrow="Overview"
+      badge="Signed in"
+    >
+      <div className={styles.stats}>
+        <div className={styles.stat}>
+          <p className={styles.statLabel}>Certificates</p>
+          <p className={styles.statValue}>{certCount}</p>
         </div>
-        <div className={styles.actions}>
-          <AdminSignOut />
+        <div className={styles.stat}>
+          <p className={styles.statLabel}>Blog posts</p>
+          <p className={styles.statValue}>{blogCount}</p>
+        </div>
+        <div className={styles.stat}>
+          <p className={styles.statLabel}>Categories</p>
+          <p className={styles.statValue}>{categories.length}</p>
         </div>
       </div>
-    </section>
+
+      <p className={styles.sectionLabel}>Modules</p>
+      <div className={styles.list}>
+        <Link className={styles.choice} href={ADMIN_CERTIFICATES_PATH}>
+          <span className={styles.choiceMeta}>Records</span>
+          <strong>Certificates</strong>
+          <span>Search rolls, upload PDFs, add or edit verified students.</span>
+        </Link>
+        <Link className={styles.choice} href={ADMIN_BLOG_PATH}>
+          <span className={styles.choiceMeta}>Content</span>
+          <strong>Blog posts</strong>
+          <span>Draft or publish guides that appear on the public /blog hub.</span>
+        </Link>
+        <Link className={styles.choice} href={ADMIN_BLOG_CATEGORIES_PATH}>
+          <span className={styles.choiceMeta}>Content</span>
+          <strong>Blog categories</strong>
+          <span>Topic filters used by the blog listing and post form.</span>
+        </Link>
+        {slugs.map((slug, index) => (
+          <Link
+            key={slug}
+            className={styles.choice}
+            href={`${ADMIN_LEGAL_PATH}/${slug}`}
+          >
+            <span className={styles.choiceMeta}>Legal</span>
+            <strong>{LEGAL_PAGES[slug].title}</strong>
+            <span>Last updated {documents[index]?.updatedLabel}</span>
+          </Link>
+        ))}
+      </div>
+    </AdminShell>
   );
 }

@@ -24,6 +24,12 @@
 .DS_Store
 *.pem
 
+# local sqlite (keep folder; ignore db + WAL sidecars)
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+!/data/.gitkeep
+
 # debug
 npm-debug.log*
 yarn-debug.log*

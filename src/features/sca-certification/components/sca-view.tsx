@@ -17,7 +17,7 @@ import styles from "@/components/page/pages.module.css";
 import { Button } from "@/components/ui/button";
 import { PageCta } from "@/components/ui/page-cta";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
-import { PHOTO, postPath } from "@/libs/catalog";
+import { PHOTO } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
 import {
   SCA_ABROAD,
@@ -451,7 +451,7 @@ export function ScaView() {
                 <Link href="/courses">All courses</Link>
                 <Link href="/certificate">Verify certificate</Link>
                 <Link href="/trainers">Our trainers</Link>
-                <Link href={postPath("course")}>Barista course guide</Link>
+                <Link href="/blog">Barista course guide</Link>
                 <Link href="/contact">Contact DSCA</Link>
               </div>
             </div>

@@ -5,8 +5,10 @@
 
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
+import { getPublicBlogArticles } from "@/features/blog/lib/blog-public";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { HomeMarquee } from "@/features/home/components/home-marquee";
+import { mapHomeBlogPosts } from "@/features/home/lib/blog-content";
 import { PAGE_CTA_ENROLL } from "@/libs/page-cta";
 import { getGoogleReviewSummary } from "@/libs/google-reviews";
 import styles from "@/features/home/styles/home-view.module.css";
@@ -104,7 +106,10 @@ async function LiveRatings() {
  *
  * @returns Home page view.
  */
-export function HomeView() {
+export async function HomeView() {
+  const publicArticles = await getPublicBlogArticles();
+  const blogPosts = mapHomeBlogPosts(publicArticles);
+
   return (
     <div className={styles.page}>
       <HeroSection />
@@ -131,7 +136,7 @@ export function HomeView() {
       <AreasSection />
       <MapSection />
       <VideoSection />
-      <BlogSection />
+      <BlogSection posts={blogPosts} />
       <FaqSection />
       <EnrolSection />
       <PageCta content={PAGE_CTA_ENROLL} marqueeReverse={false} />

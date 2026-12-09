@@ -1,65 +1,15 @@
 /**
- * @fileoverview Styles for the admin certificate manager (/admin/certificates).
- * @module features/certificate/styles/admin-certificates.module.css
+ * @fileoverview Dense styles for the certificate admin module.
  */
-
-.topRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  margin-bottom: 20px;
-}
-
-.topActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 14px;
-  border-radius: 99px;
-  background: rgba(242, 184, 74, 0.16);
-  border: 1px solid rgba(242, 184, 74, 0.45);
-  color: var(--fg);
-  font: 700 12px / 1 var(--font-body);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
 }
 
 .fullSpan {
   grid-column: 1 / -1;
-}
-
-.uploadBox {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 2px dashed var(--line);
-  background: var(--bg);
-}
-
-.fileInput {
-  font: 600 14px / 1.4 var(--font-body);
-  color: var(--fg);
-}
-
-.uploadHint {
-  font: 500 13px / 1.45 var(--font-body);
-  color: var(--muted);
 }
 
 .selectedFileRow {
@@ -67,12 +17,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .fileChip {
-  font: 700 13px / 1.3 var(--font-body);
-  color: var(--gold);
+  font: 700 12px / 1.3 var(--font-body);
+  color: #0b1a14;
 }
 
 .currentPdfBar {
@@ -80,25 +31,24 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   margin-top: 8px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: rgba(10, 122, 75, 0.12);
-  border: 1px solid rgba(10, 122, 75, 0.35);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eef6f1;
+  border: 1px solid #b7d4c4;
 }
 
 .currentPdfLabel {
-  font: 700 13px / 1.3 var(--font-body);
-  color: var(--fg);
+  font: 700 12px / 1.3 var(--font-body);
+  color: #14201a;
 }
 
 .sectionTitle {
-  margin: 0 0 18px;
-  font: 800 22px / 1.1 var(--font-display);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: var(--fg);
+  margin: 0 0 14px;
+  font: 800 16px / 1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  color: #14201a;
 }
 
 .toolbar {
@@ -106,53 +56,54 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 .searchInput {
-  flex: 1 1 280px;
-  min-height: 48px;
-  padding: 0 16px;
-  border-radius: 14px;
-  border: 2px solid var(--line);
-  background: var(--bg);
-  color: var(--fg);
-  font: 500 15px / 1.4 var(--font-body);
+  flex: 1 1 240px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #cfd6d2;
+  background: #f8faf9;
+  color: #14201a;
+  font: 500 14px / 1.4 var(--font-body);
 }
 
 .searchInput:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
+  outline: 2px solid #f2b84a;
+  outline-offset: 1px;
 }
 
 .tableWrap {
   overflow-x: auto;
-  border-radius: 18px;
-  border: 1px solid var(--line);
+  border-radius: 12px;
+  border: 1px solid #d7ddd9;
+  background: #fff;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font: 500 14px / 1.45 var(--font-body);
-  color: var(--fg);
+  font: 500 13px / 1.4 var(--font-body);
+  color: #14201a;
 }
 
 .table th,
 .table td {
-  padding: 13px 14px;
+  padding: 10px 12px;
   text-align: left;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #e4e9e6;
   vertical-align: middle;
 }
 
 .table th {
-  font: 700 11px / 1.2 var(--font-body);
-  letter-spacing: 0.14em;
+  font: 700 10px / 1.2 var(--font-body);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
-  background: rgba(128, 128, 128, 0.06);
+  color: #5c6b63;
+  background: #f3f6f4;
 }
 
 .table tbody tr:last-child td {
@@ -160,40 +111,40 @@
 }
 
 .rollCell {
-  font: 800 14px / 1.2 var(--font-body);
+  font: 800 13px / 1.2 var(--font-body);
   white-space: nowrap;
-  color: var(--fg);
+  color: #14201a;
 }
 
 .rowActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   white-space: nowrap;
 }
 
 .miniBtn {
   appearance: none;
-  padding: 6px 12px;
-  border-radius: 99px;
-  border: 1.5px solid var(--line);
-  background: transparent;
-  color: var(--fg);
-  font: 700 11px / 1.1 var(--font-body);
-  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #cfd6d2;
+  background: #fff;
+  color: #14201a;
+  font: 700 10px / 1.1 var(--font-body);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
 
 .miniBtn:hover {
-  border-color: var(--gold);
+  border-color: #0b1a14;
 }
 
 .miniDanger {
-  border-color: rgba(208, 60, 40, 0.45);
-  color: var(--coral, #d03c28);
+  border-color: rgba(192, 57, 43, 0.45);
+  color: #c0392b;
 }
 
 .pager {
@@ -201,14 +152,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .pagerMeta {
   margin: 0;
-  font: 600 13px / 1.4 var(--font-body);
-  color: var(--muted);
+  font: 600 12px / 1.4 var(--font-body);
+  color: #5c6b63;
 }
 
 @media (max-width: 700px) {
@@ -216,4 +167,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-

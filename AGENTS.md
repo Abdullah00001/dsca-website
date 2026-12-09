@@ -35,4 +35,4 @@ pnpm lint
 pnpm build
 ```
 
-Env names: `.env.example` (Turnstile for `/api/enrol`).
+Env names: `.env.example` (Turnstile for `/api/enrol`; `SQLITE_PATH` for local DB).

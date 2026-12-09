@@ -1,5 +1,5 @@
 /**
- * @fileoverview Password form for the unlisted admin.
+ * @fileoverview Password gate for the unlisted admin console.
  * @module features/legal/components/admin-login
  */
 
@@ -8,13 +8,10 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ADMIN_LEGAL_PATH } from "@/libs/admin-paths";
-import layout from "@/styles/layout.module.css";
 import styles from "@/features/legal/components/admin.module.css";
 
 /**
  * Asks for the admin password and stores the session cookie.
- *
- * @returns Login screen.
  */
 export function AdminLogin() {
   const router = useRouter();
@@ -46,11 +43,14 @@ export function AdminLogin() {
   }
 
   return (
-    <section className={styles.page}>
-      <div className={`${layout.g} ${styles.frame}`}>
-        <p className={styles.kicker}>DSCA admin</p>
+    <section className={styles.loginPage}>
+      <div className={styles.loginFrame}>
+        <p className={styles.kicker}>DSCA admin console</p>
         <h1 className={styles.title}>Sign in</h1>
-        <form className={styles.card} onSubmit={onSubmit}>
+        <p className={styles.lead}>
+          Restricted management area for certificates, blog, and legal pages.
+        </p>
+        <form className={styles.loginCard} onSubmit={onSubmit}>
           <label className={styles.field}>
             Password
             <input
@@ -65,10 +65,14 @@ export function AdminLogin() {
           </label>
           <div className={styles.actions}>
             <button className={styles.button} type="submit" disabled={pending}>
-              {pending ? "Signing in" : "Sign in"}
+              {pending ? "Signing in…" : "Sign in"}
             </button>
           </div>
-          <p className={styles.status} data-tone={error ? "error" : undefined} role="status">
+          <p
+            className={styles.status}
+            data-tone={error ? "error" : undefined}
+            role="status"
+          >
             {error}
           </p>
         </form>

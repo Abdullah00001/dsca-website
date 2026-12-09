@@ -1,0 +1,237 @@
+/**
+ * @fileoverview Shared app shell for signed-in admin screens.
+ * @module components/admin/admin-shell
+ */
+
+"use client";
+
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ADMIN_BASE_PATH,
+  ADMIN_BLOG_CATEGORIES_PATH,
+  ADMIN_BLOG_PATH,
+  ADMIN_CERTIFICATES_PATH,
+  ADMIN_LEGAL_PATH,
+} from "@/libs/admin-paths";
+import styles from "@/components/admin/admin-shell.module.css";
+
+type NavIcon =
+  | "dashboard"
+  | "posts"
+  | "privacy"
+  | "terms"
+  | "certificates";
+
+const NAV = [
+  {
+    group: "Overview",
+    items: [
+      {
+        href: ADMIN_LEGAL_PATH,
+        label: "Dashboard",
+        match: "exact" as const,
+        icon: "dashboard" as const,
+      },
+    ],
+  },
+  {
+    group: "Content",
+    items: [
+      {
+        href: ADMIN_BLOG_PATH,
+        label: "Blog posts",
+        match: "prefix" as const,
+        icon: "posts" as const,
+      },
+      {
+        href: `${ADMIN_LEGAL_PATH}/privacy`,
+        label: "Privacy policy",
+        match: "exact" as const,
+        icon: "privacy" as const,
+      },
+      {
+        href: `${ADMIN_LEGAL_PATH}/terms`,
+        label: "Terms",
+        match: "exact" as const,
+        icon: "terms" as const,
+      },
+    ],
+  },
+  {
+    group: "Records",
+    items: [
+      {
+        href: ADMIN_CERTIFICATES_PATH,
+        label: "Certificates",
+        match: "exact" as const,
+        icon: "certificates" as const,
+      },
+    ],
+  },
+] as const;
+
+function NavGlyph({ name }: { name: NavIcon }) {
+  const common = {
+    className: styles.navIcon,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.75,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+  };
+
+  switch (name) {
+    case "dashboard":
+      return (
+        <svg {...common}>
+          <rect x="3" y="3" width="7" height="9" rx="1.5" />
+          <rect x="14" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="12" width="7" height="9" rx="1.5" />
+          <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+      );
+    case "posts":
+      return (
+        <svg {...common}>
+          <path d="M5 4h10l4 4v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
+          <path d="M15 4v4h4" />
+          <path d="M8 13h8M8 17h5" />
+        </svg>
+      );
+    case "privacy":
+      return (
+        <svg {...common}>
+          <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+        </svg>
+      );
+    case "terms":
+      return (
+        <svg {...common}>
+          <path d="M8 4h8a2 2 0 0 1 2 2v14l-6-3-6 3V6a2 2 0 0 1 2-2z" />
+        </svg>
+      );
+    case "certificates":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="9" r="5" />
+          <path d="M9.5 13.5 8 21l4-2 4 2-1.5-7.5" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+export type AdminShellProps = {
+  title: string;
+  eyebrow?: string;
+  badge?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+};
+
+function isActive(pathname: string, href: string, match: "exact" | "prefix") {
+  if (match === "exact") return pathname === href;
+  if (href === ADMIN_BLOG_PATH) {
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Dashboard chrome: dark sidebar + sticky topbar + content canvas.
+ */
+export function AdminShell({
+  title,
+  eyebrow = "DSCA admin",
+  badge,
+  actions,
+  children,
+}: AdminShellProps) {
+  const pathname = usePathname() || ADMIN_LEGAL_PATH;
+  const router = useRouter();
+
+  async function signOut() {
+    await fetch("/api/admin/session", { method: "DELETE" });
+    router.push(ADMIN_BASE_PATH);
+    router.refresh();
+  }
+
+  return (
+    <div className={styles.shell} data-theme="light">
+      <aside className={styles.sidebar}>
+        <Link className={styles.brand} href={ADMIN_LEGAL_PATH}>
+          <span className={styles.brandMark}>DSCA</span>
+          <span className={styles.brandPill}>Admin</span>
+        </Link>
+
+        <nav className={styles.nav} aria-label="Admin">
+          {NAV.map((section) => (
+            <div key={section.group} className={styles.navSection}>
+              <p className={styles.navGroup}>{section.group}</p>
+              {section.items.map((item) => {
+                const active =
+                  item.href === ADMIN_BLOG_PATH
+                    ? pathname === ADMIN_BLOG_PATH ||
+                      (pathname.startsWith(`${ADMIN_BLOG_PATH}/`) &&
+                        !pathname.startsWith(ADMIN_BLOG_CATEGORIES_PATH))
+                    : isActive(pathname, item.href, item.match);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`${styles.navLink} ${
+                      active ? styles.navLinkActive : ""
+                    }`.trim()}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    <NavGlyph name={item.icon} />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className={styles.sidebarFoot}>
+          <Link
+            className={styles.viewSite}
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View website
+          </Link>
+          <button
+            className={styles.signOut}
+            type="button"
+            onClick={() => void signOut()}
+          >
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <div className={styles.main}>
+        <header className={styles.topbar}>
+          <div className={styles.topbarCopy}>
+            <p className={styles.eyebrow}>{eyebrow}</p>
+            <h1 className={styles.title}>{title}</h1>
+          </div>
+          <div className={styles.topbarMeta}>
+            {badge ? <span className={styles.badge}>{badge}</span> : null}
+            {actions}
+          </div>
+        </header>
+        <div className={styles.content}>
+          <div className={styles.contentInner}>{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

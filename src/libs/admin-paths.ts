@@ -6,4 +6,13 @@
 export const ADMIN_BASE_PATH = "/dsca-739482";
 export const ADMIN_CERTIFICATES_PATH = `${ADMIN_BASE_PATH}/certificates`;
 export const ADMIN_LEGAL_PATH = `${ADMIN_BASE_PATH}/legal`;
+/** Blog posts list (admin). */
+export const ADMIN_BLOG_PATH = `${ADMIN_BASE_PATH}/blogs`;
+/** Create a new blog post. */
+export const ADMIN_BLOG_CREATE_PATH = `${ADMIN_BLOG_PATH}/create`;
+export const ADMIN_BLOG_CATEGORIES_PATH = `${ADMIN_BLOG_PATH}/categories`;
+
+export function adminBlogEditPath(id: number | string) {
+  return `${ADMIN_BLOG_PATH}/${id}/edit`;
+}
 

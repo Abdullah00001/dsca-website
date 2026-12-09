@@ -9,16 +9,23 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { Button } from "@/components/ui/button";
 import { BlogArticleCard } from "@/features/blog";
-import { BLOG_CONTENT } from "@/features/home/lib/blog-content";
+import {
+  BLOG_CONTENT,
+  type BlogPost,
+} from "@/features/home/lib/blog-content";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/blog-section.module.css";
+
+export type BlogSectionProps = {
+  posts?: readonly BlogPost[];
+};
 
 /**
  * Light band of the first three barista guides, plus a link to the blog.
  *
  * @returns Blog section for the home page.
  */
-export function BlogSection() {
+export function BlogSection({ posts = BLOG_CONTENT.posts }: BlogSectionProps) {
   "use no memo";
 
   const rootRef = useRef<HTMLElement>(null);
@@ -215,7 +222,7 @@ export function BlogSection() {
           </p>
 
           <ul className={styles.grid}>
-            {BLOG_CONTENT.posts.map((post) => (
+            {posts.map((post) => (
               <li key={post.id}>
                 <BlogArticleCard
                   data-blog="card"

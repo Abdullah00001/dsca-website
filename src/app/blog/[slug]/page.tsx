@@ -4,28 +4,27 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PostView } from "@/features/blog";
 import {
-  PostView,
-  listAllBlogSlugs,
-  resolveBlogArticle,
-} from "@/features/blog";
-import { POSTS, findById, postIdFromSlug } from "@/libs/catalog";
+  getPublicBlogArticles,
+  listPublicBlogSlugs,
+  resolvePublicBlogArticle,
+} from "@/features/blog/lib/blog-public";
 import { SITE_URL, constructMetadata, getArticleJsonLd } from "@/libs/seo";
 
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
+
 /**
- * Prebuilds one page per guide using canonical blog slugs.
- *
- * @returns Static params.
+ * Prebuilds published SQLite slugs; newer posts still resolve at runtime.
  */
-export function generateStaticParams() {
-  return listAllBlogSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  const slugs = await listPublicBlogSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 /**
  * Article metadata with self-referencing canonical URL.
- *
- * @param props - Route params.
- * @returns Metadata.
  */
 export async function generateMetadata({
   params,
@@ -33,23 +32,23 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const catalogPost = findById(POSTS, postIdFromSlug(slug));
-  const article = resolveBlogArticle(slug, catalogPost);
+  const article = await resolvePublicBlogArticle(slug);
   if (!article) return {};
+
+  const image = article.image.startsWith("http")
+    ? article.image
+    : `${SITE_URL}${article.image}`;
 
   return constructMetadata({
     title: `${article.title} | DSCA`,
     description: article.excerpt,
-    image: `${SITE_URL}${article.image}`,
+    image,
     canonicalUrl: `${SITE_URL}/blog/${article.slug}`,
   });
 }
 
 /**
- * Guide article.
- *
- * @param props - Route params.
- * @returns Article with structured data.
+ * Guide article — admin-published SQLite post.
  */
 export default async function BlogPostPage({
   params,
@@ -57,9 +56,16 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const catalogPost = findById(POSTS, postIdFromSlug(slug));
-  const article = resolveBlogArticle(slug, catalogPost);
+  const article = await resolvePublicBlogArticle(slug);
   if (!article) notFound();
+
+  const relatedArticles = (await getPublicBlogArticles()).filter(
+    (item) => item.slug !== article.slug,
+  );
+
+  const image = article.image.startsWith("http")
+    ? article.image
+    : `${SITE_URL}${article.image}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -67,10 +73,10 @@ export default async function BlogPostPage({
       getArticleJsonLd({
         title: article.title,
         excerpt: article.excerpt,
-        author: "Abdullah Al Nahid",
+        author: article.authorName || "Abdullah Al Nahid",
         publishedDate: article.isoDate,
         slug: article.slug,
-        image: `${SITE_URL}${article.image}`,
+        image,
       }),
       {
         "@type": "BreadcrumbList",
@@ -94,7 +100,7 @@ export default async function BlogPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PostView article={article} />
+      <PostView article={article} relatedArticles={relatedArticles} />
     </>
   );
 }

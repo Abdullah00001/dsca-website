@@ -16,40 +16,57 @@ import { PagesShell } from "@/components/page/pages-shell";
 import styles from "@/components/page/pages.module.css";
 import layout from "@/styles/layout.module.css";
 import {
-  ALL_PILLAR_ARTICLES,
-  BLOG_ARTICLES,
   BLOG_HERO,
   BLOG_PAGE_CTA,
   BLOG_TOPICS,
-  FEATURED_ARTICLE,
   PHOTO,
   TRAINER_IMAGE,
   type BlogArticle,
+  type BlogTopic,
   type BlogTopicId,
 } from "../lib";
 import { BlogArticleCard } from "./blog-article-card";
+import { BlogMarkdown } from "./blog-markdown";
 import blogStyles from "../styles/blog-view.module.css";
 
 const INITIAL_PAGE_SIZE = 6;
 
-const CATEGORY_FILTER_OPTIONS: readonly { id: BlogTopicId; label: string }[] = [
-  { id: "all", label: "All Categories" },
-  ...BLOG_TOPICS.map((topic) => ({ id: topic.id, label: topic.label })),
-];
+export type BlogViewProps = {
+  featured?: BlogArticle | null;
+  articles?: readonly BlogArticle[];
+  topics?: readonly BlogTopic[];
+};
 
 /**
  * Blog Knowledge Hub (`/blog`) implementing SEO layer, topic chips, featured 1200x630 guide,
  * category-wise filterable & searchable article cards with pagination.
  */
-export function BlogView() {
+export function BlogView({
+  featured = null,
+  articles = [],
+  topics = BLOG_TOPICS,
+}: BlogViewProps = {}) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTopic, setActiveTopic] = useState<BlogTopicId>("all");
   const [visibleCount, setVisibleCount] = useState(INITIAL_PAGE_SIZE);
 
+  const categoryFilterOptions: readonly {
+    id: BlogTopicId;
+    label: string;
+    badgeTone?: string;
+  }[] = [
+    { id: "all", label: "All Categories" },
+    ...topics.map((topic) => ({
+      id: topic.id,
+      label: topic.label,
+      badgeTone: topic.badgeTone,
+    })),
+  ];
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredArticles = useMemo(() => {
-    return BLOG_ARTICLES.filter((article) => {
+    return articles.filter((article) => {
       if (activeTopic !== "all" && article.topicId !== activeTopic) {
         return false;
       }
@@ -67,14 +84,14 @@ export function BlogView() {
 
       return haystack.includes(normalizedQuery);
     });
-  }, [activeTopic, normalizedQuery]);
+  }, [articles, activeTopic, normalizedQuery]);
 
   const visibleArticles = filteredArticles.slice(0, visibleCount);
   const remainingCount = Math.max(0, filteredArticles.length - visibleArticles.length);
   const activeTopicObj =
     activeTopic === "all"
       ? undefined
-      : BLOG_TOPICS.find((topic) => topic.id === activeTopic);
+      : topics.find((topic) => topic.id === activeTopic);
 
   const hasActiveFilters = activeTopic !== "all" || normalizedQuery.length > 0;
 
@@ -116,45 +133,46 @@ export function BlogView() {
         }
       />
 
-      {/* Featured Article (1200 x 630 ratio media + authentic forest card) */}
-      <section
-        className={`${styles.section} ${blogStyles.featuredSection} ${layout.g}`}
-        aria-label="Featured guide"
-      >
-        <div className={layout.in}>
-          <article className={blogStyles.featuredBanner}>
-            <div className={blogStyles.featuredMedia}>
-              <Image
-                src={FEATURED_ARTICLE.image}
-                alt={FEATURED_ARTICLE.imageAlt}
-                fill
-                sizes="(max-width: 1080px) 100vw, 55vw"
-                className={blogStyles.featuredImg}
-                style={{ objectFit: "cover", objectPosition: "center" }}
-              />
-              <div className={blogStyles.featuredBadgeRow}>
-                <span className={blogStyles.featuredPill}>Featured guide</span>
-                <span className={blogStyles.featuredReadBadge}>
-                  {FEATURED_ARTICLE.readTime} read
-                </span>
+      {featured ? (
+        <section
+          className={`${styles.section} ${blogStyles.featuredSection} ${layout.g}`}
+          aria-label="Featured guide"
+        >
+          <div className={layout.in}>
+            <article className={blogStyles.featuredBanner}>
+              <div className={blogStyles.featuredMedia}>
+                <Image
+                  src={featured.image}
+                  alt={featured.imageAlt}
+                  fill
+                  sizes="(max-width: 1080px) 100vw, 55vw"
+                  className={blogStyles.featuredImg}
+                  style={{ objectFit: "cover", objectPosition: "center" }}
+                />
+                <div className={blogStyles.featuredBadgeRow}>
+                  <span className={blogStyles.featuredPill}>Featured guide</span>
+                  <span className={blogStyles.featuredReadBadge}>
+                    {featured.readTime} read
+                  </span>
+                </div>
               </div>
-            </div>
 
-            <div className={blogStyles.featuredContent}>
-              <p className={blogStyles.featuredMeta}>
-                Featured guide · {FEATURED_ARTICLE.date}
-              </p>
-              <h2 className={blogStyles.featuredTitle}>{FEATURED_ARTICLE.title}</h2>
-              <p className={blogStyles.featuredExcerpt}>{FEATURED_ARTICLE.excerpt}</p>
-              <div className={blogStyles.featuredActions}>
-                <Button href={`/blog/${FEATURED_ARTICLE.slug}`}>
-                  Read full blog
-                </Button>
+              <div className={blogStyles.featuredContent}>
+                <p className={blogStyles.featuredMeta}>
+                  Featured guide · {featured.date}
+                </p>
+                <h2 className={blogStyles.featuredTitle}>{featured.title}</h2>
+                <p className={blogStyles.featuredExcerpt}>{featured.excerpt}</p>
+                <div className={blogStyles.featuredActions}>
+                  <Button href={`/blog/${featured.slug}`}>
+                    Read full blog
+                  </Button>
+                </div>
               </div>
-            </div>
-          </article>
-        </div>
-      </section>
+            </article>
+          </div>
+        </section>
+      ) : null}
 
       {/* Section 4: Latest Guides + Category Filters + Search + Cards Grid + Pagination */}
       <section
@@ -225,7 +243,7 @@ export function BlogView() {
             role="group"
             aria-label="Filter guides by category"
           >
-            {CATEGORY_FILTER_OPTIONS.map((option) => {
+            {categoryFilterOptions.map((option) => {
               const isSelected = activeTopic === option.id;
               return (
                 <button
@@ -236,6 +254,17 @@ export function BlogView() {
                   className={`${blogStyles.categoryPill} ${
                     isSelected ? blogStyles.categoryPillActive : ""
                   }`.trim()}
+                  style={
+                    option.badgeTone && !isSelected
+                      ? { borderColor: option.badgeTone }
+                      : option.badgeTone && isSelected
+                        ? {
+                            borderColor: option.badgeTone,
+                            background: option.badgeTone,
+                            color: "#14201a",
+                          }
+                        : undefined
+                  }
                 >
                   {option.label}
                 </button>
@@ -293,15 +322,19 @@ export function BlogView() {
           ) : (
             <div className={blogStyles.emptyState}>
               <p className={blogStyles.emptyText}>
-                No guides match your search yet. Try another word, or browse by topic above.
+                {!featured && articles.length === 0
+                  ? "No guides published yet. Check back soon for brewing tips and barista career advice."
+                  : "No guides match your search yet. Try another word, or browse by topic above."}
               </p>
-              <button
-                type="button"
-                className={blogStyles.topicResetBtn}
-                onClick={handleResetFilters}
-              >
-                Show all guides
-              </button>
+              {featured || articles.length > 0 ? (
+                <button
+                  type="button"
+                  className={blogStyles.topicResetBtn}
+                  onClick={handleResetFilters}
+                >
+                  Show all guides
+                </button>
+              ) : null}
             </div>
           )}
         </div>
@@ -316,16 +349,22 @@ export function BlogView() {
 /**
  * Props for {@link PostView}.
  */
-export type PostViewProps = { article: BlogArticle };
+export type PostViewProps = {
+  article: BlogArticle;
+  relatedArticles?: readonly BlogArticle[];
+};
 
 /**
  * Native article detail view linked from `/blog` cards.
  */
-export function PostView({ article }: PostViewProps) {
-  const more = ALL_PILLAR_ARTICLES.filter((item) => item.slug !== article.slug).slice(
-    0,
-    3,
-  );
+export function PostView({ article, relatedArticles = [] }: PostViewProps) {
+  const more = relatedArticles
+    .filter((item) => item.slug !== article.slug)
+    .slice(0, 3);
+  const authorName = article.authorName || "Abdullah Al Nahid";
+  const authorRole = article.authorRole || "Coffee Brewing Specialist";
+  const authorImage =
+    article.authorImage || TRAINER_IMAGE.abdullah || PHOTO.staff;
 
   return (
     <PagesShell>
@@ -344,9 +383,14 @@ export function PostView({ article }: PostViewProps) {
             </span>
             <span className={styles.author}>
               <span className={`${styles.avatar} ${styles.avatarSm}`}>
-                <Image src={TRAINER_IMAGE.abdullah} alt="" width={44} height={44} />
+                <Image
+                  src={authorImage}
+                  alt=""
+                  width={44}
+                  height={44}
+                />
               </span>
-              Abdullah Al Nahid, Brewing Specialist · {article.date}
+              {authorName}, {authorRole} · {article.date}
             </span>
           </div>
         }
@@ -361,6 +405,7 @@ export function PostView({ article }: PostViewProps) {
               fill
               sizes="100vw"
               style={{ objectFit: "cover", objectPosition: "center" }}
+              unoptimized={/^https?:\/\//i.test(article.image)}
             />
             <span>Cover · {article.title}</span>
           </div>
@@ -369,7 +414,17 @@ export function PostView({ article }: PostViewProps) {
             <article className={styles.prose}>
               <p>{article.excerpt}</p>
 
-              {article.sections && article.sections.length > 0 ? (
+              {article.bodyMarkdown ? (
+                <>
+                  <BlogMarkdown source={article.bodyMarkdown} />
+                  <blockquote className={styles.quote}>
+                    &ldquo;Good coffee is not luck. It is a series of small decisions made carefully.&rdquo;
+                    <footer>
+                      {authorName}, DSCA
+                    </footer>
+                  </blockquote>
+                </>
+              ) : article.sections && article.sections.length > 0 ? (
                 <>
                   {article.sections.map((section) => (
                     <section key={section.heading}>
@@ -381,7 +436,9 @@ export function PostView({ article }: PostViewProps) {
                   ))}
                   <blockquote className={styles.quote}>
                     &ldquo;Good coffee is not luck. It is a series of small decisions made carefully.&rdquo;
-                    <footer>Abdullah Al Nahid, DSCA</footer>
+                    <footer>
+                      {authorName}, DSCA
+                    </footer>
                   </blockquote>
                 </>
               ) : (
@@ -392,7 +449,7 @@ export function PostView({ article }: PostViewProps) {
                   </p>
                   <blockquote className={styles.quote}>
                     &ldquo;Good coffee is not luck. It is a series of small decisions made carefully.&rdquo;
-                    <footer>Abdullah Al Nahid</footer>
+                    <footer>{authorName}</footer>
                   </blockquote>
                   <h2>Understand roast level in a minute</h2>
                   <div className={`${styles.grid} ${styles.g3}`} style={{ gap: 14, marginBottom: 28 }}>
@@ -421,13 +478,18 @@ export function PostView({ article }: PostViewProps) {
               <div className={styles.panel}>
                 <div className={styles.author}>
                   <span className={styles.avatar}>
-                    <Image src={TRAINER_IMAGE.abdullah} alt="" width={72} height={72} />
+                    <Image
+                      src={authorImage}
+                      alt=""
+                      width={72}
+                      height={72}
+                    />
                   </span>
                   <div>
                     <b style={{ font: "800 20px var(--font-display)", textTransform: "uppercase" }}>
-                      Abdullah Al Nahid
+                      {authorName}
                     </b>
-                    <div className={styles.muted}>Brewing Specialist</div>
+                    <div className={styles.muted}>{authorRole}</div>
                   </div>
                 </div>
               </div>

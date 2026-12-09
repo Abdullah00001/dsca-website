@@ -1,0 +1,409 @@
+/**
+ * @fileoverview Styles for the MDXEditor-based blog description field.
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.root[data-disabled="true"] {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.loading {
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid #d7ddd9;
+  background: #f8faf9;
+  color: #5c6b63;
+  font: 600 13px / 1.4 var(--font-body);
+}
+
+/*
+ * Visible editor chrome — wrapper only (never on MDX `className`).
+ * Popups mount into `.overlayHost` so they never paint a body-level white slab
+ * under the Cover image file dialog.
+ */
+.shell {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid #d7ddd9;
+  background: #fff;
+  overflow: visible;
+  min-height: 420px;
+}
+
+.overlayHost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  z-index: 80;
+}
+
+/* Passed as MDX `className` (also copied onto popup container) — no chrome. */
+.bridge:global(.mdxeditor-popup-container) {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  min-height: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  overflow: visible !important;
+
+  /* Brand tokens for portaled dialogs (Save / Cancel / overlays). */
+  --accentSolidHover: #0b1a14;
+  --accentBorder: #0b1a14;
+  --accentLine: #9aa89f;
+  --accentBg: #e8efeb;
+  --baseBase: #eefaf3;
+  --basePageBg: #ffffff;
+  --baseBgSubtle: #f8faf9;
+  --baseBg: #f3f6f4;
+  --baseBorder: #d7ddd9;
+  --baseSolidHover: #5c6b63;
+  --baseText: #5c6b63;
+  --baseTextContrast: #14201a;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="dialogOverlay"]) {
+  background-color: rgba(11, 26, 20, 0.55);
+  opacity: 1;
+  backdrop-filter: blur(4px);
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="largeDialogContent"]),
+.bridge:global(.mdxeditor-popup-container) :global([class*="dialogContent"]) {
+  /* Image dialog reuses a row-flex popover class — force a real modal column. */
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: min(440px, calc(100vw - 32px)) !important;
+  min-width: 0 !important;
+  max-width: 440px !important;
+  max-height: min(86vh, 640px);
+  overflow: auto;
+  padding: 22px 22px 18px !important;
+  border: 1px solid #d5ddd8 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  color: #14201a !important;
+  box-shadow: 0 28px 70px rgba(11, 26, 20, 0.28) !important;
+  filter: none !important;
+  font-family: var(--font-body);
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="dialogContent"]) > :global(h2) {
+  margin: 0 !important;
+  padding: 0 0 12px !important;
+  border-bottom: 1px solid #e6ebe8;
+  color: #14201a !important;
+  font: 800 20px / 1.2 var(--font-display) !important;
+  letter-spacing: -0.02em !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="dialogTitle"]) {
+  color: #14201a !important;
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="multiFieldForm"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="formField"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 100% !important;
+  position: relative;
+  overflow: visible;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="formField"]) :global(label) {
+  margin: 0 !important;
+  color: #14201a !important;
+  font: 700 12px / 1.3 var(--font-body) !important;
+  letter-spacing: 0.02em;
+}
+
+/* File picker — dropzone look, hide ugly native chrome mess */
+.bridge:global(.mdxeditor-popup-container) :global(input[type="file"]) {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 16px 14px !important;
+  border: 1px dashed #9aa89f !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #f8faf9 0%, #f3f6f4 100%) !important;
+  color: #14201a !important;
+  font: 600 13px / 1.4 var(--font-body) !important;
+  cursor: pointer !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global(input[type="file"]):hover {
+  border-color: #6f8578 !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global(input[type="file"])::file-selector-button {
+  appearance: none;
+  margin-right: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #0b1a14;
+  color: #eefaf3;
+  font: 700 11px / 1 var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global(input[type="file"])::-webkit-file-upload-button {
+  appearance: none;
+  margin-right: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #0b1a14;
+  color: #eefaf3;
+  font: 700 11px / 1 var(--font-body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer !important;
+}
+
+/* Text / URL / alt / title fields */
+.bridge:global(.mdxeditor-popup-container) :global(input:not([type="file"]):not([type="checkbox"]):not([type="radio"])),
+.bridge:global(.mdxeditor-popup-container) :global(textarea),
+.bridge:global(.mdxeditor-popup-container) :global([class*="textInput"]),
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftInput"]) {
+  all: unset !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cfd6d2 !important;
+  background: #ffffff !important;
+  color: #14201a !important;
+  font: 500 14px / 1.4 var(--font-body) !important;
+  box-shadow: 0 1px 0 rgba(20, 32, 26, 0.03);
+}
+
+.bridge:global(.mdxeditor-popup-container) :global(input:not([type="file"]):focus),
+.bridge:global(.mdxeditor-popup-container) :global([class*="textInput"]:focus),
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftInput"]:focus) {
+  outline: none !important;
+  border-color: #f2b84a !important;
+  box-shadow: 0 0 0 3px rgba(242, 184, 74, 0.28) !important;
+}
+
+/* Downshift URL autocomplete — keep dropdown inside field, no stray chips */
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftContainer"]),
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftInputWrapper"]) {
+  width: 100% !important;
+  position: relative !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftInputWrapper"]) > :global(button) {
+  display: none !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftAutocompleteContainer"]) {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: calc(100% + 4px) !important;
+  z-index: 60 !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftAutocompleteContainer"]) :global(ul) {
+  margin: 0 !important;
+  padding: 6px !important;
+  list-style: none !important;
+  border: 1px solid #d7ddd9 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 12px 28px rgba(11, 26, 20, 0.12) !important;
+  max-height: 180px;
+  overflow: auto;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="downshiftAutocompleteContainer"]) :global(ul[data-visible="false"]) {
+  display: none !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="visuallyHidden"]) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="primaryButton"]) {
+  appearance: none !important;
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  background: #0b1a14 !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  color: #eefaf3 !important;
+  font: 700 12px / 1 var(--font-body) !important;
+  letter-spacing: 0.03em !important;
+  cursor: pointer !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global([class*="secondaryButton"]) {
+  appearance: none !important;
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  background: #fff !important;
+  border: 1px solid #cfd6d2 !important;
+  border-radius: 10px !important;
+  color: #14201a !important;
+  font: 700 12px / 1 var(--font-body) !important;
+  letter-spacing: 0.03em !important;
+  cursor: pointer !important;
+}
+
+.bridge:global(.mdxeditor-popup-container) :global(form) > :global(div:last-child) {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid #e6ebe8;
+}
+
+.shell :global(.mdxeditor),
+.bridge:not(:global(.mdxeditor-popup-container)) {
+  --basePageBg: #ffffff;
+  --baseBg: #f8faf9;
+  --baseBorder: #d7ddd9;
+  --baseText: #14201a;
+  --baseTextContrast: #0b1a14;
+  --baseBorderHover: #9aa89f;
+  font-family: var(--font-body);
+  border-radius: 12px;
+}
+
+.shell :global(.mdxeditor-toolbar) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f3f6f4;
+  border-bottom: 1px solid #d7ddd9;
+  border-radius: 12px 12px 0 0;
+  padding: 8px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.shell :global([class*="selectTrigger"]),
+.shell :global([role="listbox"]),
+.shell :global([data-radix-popper-content-wrapper]) {
+  z-index: 40 !important;
+}
+
+.shell :global(.mdxeditor-root-contenteditable),
+.shell :global(.dsca-mdx-content) {
+  min-height: 320px;
+  padding: 18px 20px 32px;
+  font: 500 15px / 1.7 var(--font-body);
+  color: #14201a;
+}
+
+.shell :global(.dsca-mdx-content > *:first-child) {
+  margin-top: 0;
+}
+
+.shell :global(.dsca-mdx-content h1) {
+  margin: 1.2em 0 0.4em;
+  font: 800 30px / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  color: #0b1a14;
+}
+
+.shell :global(.dsca-mdx-content h2) {
+  margin: 1.35em 0 0.45em;
+  font: 800 24px / 1.2 var(--font-display);
+  letter-spacing: -0.02em;
+  color: #0b1a14;
+}
+
+.shell :global(.dsca-mdx-content h3),
+.shell :global(.dsca-mdx-content h4) {
+  margin: 1.1em 0 0.4em;
+  font: 800 18px / 1.25 var(--font-display);
+  color: #0b1a14;
+}
+
+.shell :global(.dsca-mdx-content p) {
+  margin: 0 0 0.9em;
+}
+
+.shell :global(.dsca-mdx-content ul),
+.shell :global(.dsca-mdx-content ol) {
+  margin: 0 0 0.9em;
+  padding-left: 1.4em;
+}
+
+.shell :global(.dsca-mdx-content a) {
+  color: #0a7a4b;
+  text-decoration: underline;
+}
+
+.shell :global(.dsca-mdx-content img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 12px 0;
+  display: block;
+}
+
+.shell :global(.dsca-mdx-content blockquote) {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 3px solid #f2b84a;
+  color: #5c6b63;
+  background: #f8faf9;
+  border-radius: 0 10px 10px 0;
+}
+
+.shell :global(.mdxeditor-diff-source-wrapper textarea) {
+  min-height: 320px;
+  font: 500 13px / 1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.hint {
+  margin: 0;
+  font: 500 12px / 1.45 var(--font-body);
+  color: #5c6b63;
+}

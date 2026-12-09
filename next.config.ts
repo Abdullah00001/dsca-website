@@ -76,9 +76,32 @@ const REDIRECT_PAIRS: readonly [string, string][] = [
   ["/terms", "/terms-and-conditions"],
 ];
 
+function spacesImageHosts(): string[] {
+  const hosts = new Set<string>(["**.digitaloceanspaces.com"]);
+  for (const raw of [
+    process.env.S3_PUBLIC_URL,
+    process.env.S3_ENDPOINT,
+    process.env.NEXT_PUBLIC_S3_PUBLIC_URL,
+  ]) {
+    if (!raw?.trim()) continue;
+    try {
+      hosts.add(new URL(raw.trim()).hostname);
+    } catch {
+      // ignore invalid env URLs
+    }
+  }
+  return Array.from(hosts);
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  images: {
+    remotePatterns: spacesImageHosts().map((hostname) => ({
+      protocol: "https" as const,
+      hostname,
+    })),
+  },
   async redirects() {
     return REDIRECT_PAIRS.flatMap(([source, destination]) => [
       { source, destination, statusCode: 301 as const },

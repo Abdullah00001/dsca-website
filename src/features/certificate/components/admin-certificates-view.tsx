@@ -7,10 +7,12 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ADMIN_LEGAL_PATH } from "@/libs/admin-paths";
-import layout from "@/styles/layout.module.css";
+import {
+  AdminConfirmDialog,
+  AdminFileField,
+  AdminShell,
+} from "@/components/admin";
 import adminStyles from "@/features/legal/components/admin.module.css";
-import { AdminSignOut } from "@/features/legal/components/admin-sign-out";
 import styles from "@/features/certificate/styles/admin-certificates.module.css";
 import type { CertificateRecord } from "@/libs/db/certificates";
 
@@ -61,6 +63,11 @@ export function AdminCertificatesView({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [loadingList, setLoadingList] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<CertificateRecord | null>(
+    null,
+  );
+  const [pendingPdfDelete, setPendingPdfDelete] = useState(false);
   const [status, setStatus] = useState<{ text: string; tone?: "error" }>({
     text: "",
   });
@@ -177,14 +184,10 @@ export function AdminCertificatesView({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function handleDeleteCurrentPdf() {
+  async function confirmDeleteCurrentPdf() {
     if (editingId === null || !form.certificatePdf) return;
-    const confirmed = window.confirm(
-      `Remove attached PDF for roll ${form.roll}? If stored in the bucket, the file will be permanently deleted.`,
-    );
-    if (!confirmed) return;
 
-    setSaving(true);
+    setDeleting(true);
     try {
       const response = await fetch(
         `/api/admin/certificates/${editingId}?pdfOnly=1`,
@@ -204,59 +207,51 @@ export function AdminCertificatesView({
       }
       setForm((prev) => ({ ...prev, certificatePdf: "" }));
       setStatus({ text: `Removed PDF for roll ${data.certificate.roll}.` });
+      setPendingPdfDelete(false);
       await loadCertificates(searchQuery, page);
     } catch {
       setStatus({ text: "Network error while deleting PDF.", tone: "error" });
     } finally {
-      setSaving(false);
+      setDeleting(false);
     }
   }
 
-  async function handleDelete(record: CertificateRecord) {
-    const confirmed = window.confirm(
-      `Delete certificate roll ${record.roll} (${record.studentName})? Any uploaded PDF in the bucket will also be deleted.`,
-    );
-    if (!confirmed) return;
-
-    const response = await fetch(`/api/admin/certificates/${record.id}`, {
-      method: "DELETE",
-    });
-    if (!response.ok) {
-      setStatus({ text: "Could not delete certificate.", tone: "error" });
-      return;
+  async function confirmDeleteCertificate() {
+    if (!pendingDelete) return;
+    const record = pendingDelete;
+    setDeleting(true);
+    try {
+      const response = await fetch(`/api/admin/certificates/${record.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        setStatus({ text: "Could not delete certificate.", tone: "error" });
+        return;
+      }
+      if (editingId === record.id) {
+        setEditingId(null);
+        setForm(EMPTY_FORM);
+        clearFileInput();
+      }
+      setStatus({ text: `Deleted certificate ${record.roll}.` });
+      setPendingDelete(null);
+      await loadCertificates(searchQuery, page);
+    } finally {
+      setDeleting(false);
     }
-    if (editingId === record.id) {
-      setEditingId(null);
-      setForm(EMPTY_FORM);
-      clearFileInput();
-    }
-    setStatus({ text: `Deleted certificate ${record.roll}.` });
-    await loadCertificates(searchQuery, page);
   }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
 
   return (
-    <section className={adminStyles.page}>
-      <div className={`${layout.g} ${adminStyles.frame}`}>
-        <div className={styles.topRow}>
-          <div>
-            <p className={adminStyles.kicker}>DSCA admin</p>
-            <h1 className={adminStyles.title}>Certificates</h1>
-          </div>
-          <div className={styles.topActions}>
-            <span className={styles.badge}>{total} records</span>
-            <Link className={adminStyles.quiet} href={ADMIN_LEGAL_PATH}>
-              Legal pages
-            </Link>
-            <AdminSignOut />
-          </div>
-        </div>
-
-        {/* Add / Edit Certificate Form */}
+    <AdminShell
+      title="Certificates"
+      eyebrow="Records"
+      badge={`${total} records`}
+    >
         <form className={adminStyles.card} onSubmit={handleSubmit}>
           <h2 className={styles.sectionTitle}>
-            {editingId !== null ? "Edit Certificate" : "Add New Certificate"}
+            {editingId !== null ? "Edit certificate" : "Add certificate"}
           </h2>
 
           <div className={styles.formGrid}>
@@ -329,41 +324,38 @@ export function AdminCertificatesView({
             </label>
 
             <div className={`${adminStyles.field} ${styles.fullSpan}`}>
-              <label htmlFor="cert-pdf-upload">
-                Upload Certificate PDF (Bucket Storage)
-              </label>
-              <div className={styles.uploadBox}>
-                <input
-                  id="cert-pdf-upload"
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className={styles.fileInput}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0] ?? null;
-                    setSelectedFile(file);
-                  }}
-                />
-                {selectedFile ? (
-                  <div className={styles.selectedFileRow}>
-                    <span className={styles.fileChip}>
-                      Selected: {selectedFile.name} (
-                      {Math.max(1, Math.round(selectedFile.size / 1024))} KB)
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.miniBtn}
-                      onClick={clearFileInput}
-                    >
-                      Clear
-                    </button>
-                  </div>
-                ) : (
-                  <span className={styles.uploadHint}>
-                    PDF up to 15 MB. Uploading here replaces any previous bucket PDF for this certificate.
+              <span>Upload Certificate PDF (Bucket Storage)</span>
+              <AdminFileField
+                id="cert-pdf-upload"
+                inputRef={fileInputRef}
+                accept="application/pdf,.pdf"
+                chooseLabel="Choose PDF"
+                fileName={selectedFile?.name ?? null}
+                hint={
+                  selectedFile
+                    ? undefined
+                    : "PDF up to 15 MB. Uploading here replaces any previous bucket PDF for this certificate."
+                }
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  setSelectedFile(file);
+                }}
+              />
+              {selectedFile ? (
+                <div className={styles.selectedFileRow}>
+                  <span className={styles.fileChip}>
+                    Selected: {selectedFile.name} (
+                    {Math.max(1, Math.round(selectedFile.size / 1024))} KB)
                   </span>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    className={styles.miniBtn}
+                    onClick={clearFileInput}
+                  >
+                    Clear
+                  </button>
+                </div>
+              ) : null}
 
               {editingId !== null && form.certificatePdf ? (
                 <div className={styles.currentPdfBar}>
@@ -383,7 +375,7 @@ export function AdminCertificatesView({
                       type="button"
                       className={`${styles.miniBtn} ${styles.miniDanger}`}
                       disabled={saving}
-                      onClick={() => void handleDeleteCurrentPdf()}
+                      onClick={() => setPendingPdfDelete(true)}
                     >
                       Delete PDF from Bucket
                     </button>
@@ -526,7 +518,7 @@ export function AdminCertificatesView({
                           <button
                             type="button"
                             className={`${styles.miniBtn} ${styles.miniDanger}`}
-                            onClick={() => void handleDelete(record)}
+                            onClick={() => setPendingDelete(record)}
                           >
                             Delete
                           </button>
@@ -563,7 +555,43 @@ export function AdminCertificatesView({
             </div>
           </div>
         </div>
-      </div>
-    </section>
+
+      <AdminConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete this certificate?"
+        description={
+          pendingDelete ? (
+            <>
+              Roll <strong>{pendingDelete.roll}</strong> (
+              {pendingDelete.studentName}) will be removed. Any uploaded PDF in
+              the bucket is deleted too.
+            </>
+          ) : null
+        }
+        confirmLabel="Delete certificate"
+        busy={deleting}
+        onCancel={() => {
+          if (!deleting) setPendingDelete(null);
+        }}
+        onConfirm={() => void confirmDeleteCertificate()}
+      />
+
+      <AdminConfirmDialog
+        open={pendingPdfDelete}
+        title="Remove attached PDF?"
+        description={
+          <>
+            PDF for roll <strong>{form.roll || "—"}</strong> will be permanently
+            deleted from the bucket if it is stored there.
+          </>
+        }
+        confirmLabel="Delete PDF"
+        busy={deleting}
+        onCancel={() => {
+          if (!deleting) setPendingPdfDelete(false);
+        }}
+        onConfirm={() => void confirmDeleteCurrentPdf()}
+      />
+    </AdminShell>
   );
 }

@@ -4,7 +4,7 @@
  * @module libs/sitemap
  */
 
-import { listAllBlogSlugs } from "@/features/blog/lib/blog-content";
+import { listPublicBlogSlugs } from "@/features/blog/lib/blog-public";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import {
   AREA_LIST,
@@ -72,8 +72,22 @@ export function pathsForSitemap(id: SitemapChildId): string[] {
     case "trainers":
       return ["/trainers", ...TRAINERS.map((trainer) => trainerPath(trainer))];
     case "blog":
-      return ["/blog", ...listAllBlogSlugs().map((slug) => `/blog/${slug}`)];
+      // Child sitemap routes are async; pathsForSitemap stays sync for pages/courses.
+      return ["/blog"];
   }
+}
+
+/**
+ * Async path lists when a child sitemap needs Neon (blog).
+ */
+export async function pathsForSitemapAsync(
+  id: SitemapChildId,
+): Promise<string[]> {
+  if (id === "blog") {
+    const slugs = await listPublicBlogSlugs();
+    return ["/blog", ...slugs.map((slug) => `/blog/${slug}`)];
+  }
+  return pathsForSitemap(id);
 }
 
 function escapeXml(value: string): string {
