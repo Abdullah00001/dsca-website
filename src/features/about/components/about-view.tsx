@@ -15,13 +15,14 @@ import { StorySection } from "@/features/about/components/story-section";
 import { TeamSection } from "@/features/about/components/team-section";
 import { WhySection } from "@/features/about/components/why-section";
 import { ABOUT_PAGE_CTA } from "@/features/about/lib/cta-content";
+import { getPublicTrainers } from "@/features/trainers/lib/trainers-public";
 
 /**
  * About page composition. Sections own their copy and styles.
- *
- * @returns About page view.
  */
-export function AboutView() {
+export async function AboutView() {
+  const trainers = await getPublicTrainers();
+
   return (
     <PagesShell>
       <HeroSection />
@@ -29,7 +30,7 @@ export function AboutView() {
       <PrinciplesSection />
       <WhySection />
       <IsoSection />
-      <TeamSection />
+      <TeamSection trainers={trainers} />
       <CampusSection />
       <ProgramsSection />
       <FaqSection />

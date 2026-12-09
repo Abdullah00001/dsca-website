@@ -13,20 +13,22 @@ import { IsoSection } from "@/features/trainers/components/iso-section";
 import { MethodSection } from "@/features/trainers/components/method-section";
 import { RosterSection } from "@/features/trainers/components/roster-section";
 import { VisitSection } from "@/features/trainers/components/visit-section";
+import { getPublicTrainers } from "@/features/trainers/lib/trainers-public";
 import { getGoogleReviewSummary } from "@/libs/google-reviews";
 
 /**
  * Trainers body after the Google line resolves. The shell does not wait on it.
- *
- * @returns Trainers sections.
  */
 async function TrainersBody() {
-  const google = await getGoogleReviewSummary();
+  const [google, trainers] = await Promise.all([
+    getGoogleReviewSummary(),
+    getPublicTrainers(),
+  ]);
 
   return (
     <>
       <HeroSection google={google} />
-      <RosterSection />
+      <RosterSection trainers={trainers} />
       <MethodSection />
       <AudienceSection />
       <IsoSection />
@@ -39,8 +41,6 @@ async function TrainersBody() {
 
 /**
  * Trainers pillar. Sections own their copy and styles.
- *
- * @returns Trainers page view.
  */
 export function TrainersView() {
   return (

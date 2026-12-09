@@ -4,6 +4,7 @@
 
 import { notFound, redirect } from "next/navigation";
 import { AdminBlogFormView } from "@/features/blog/components/admin-blog-form-view";
+import { listBlogAuthorOptions } from "@/features/blog/lib/blog-author";
 import { ADMIN_BASE_PATH } from "@/libs/admin-paths";
 import { readSession } from "@/libs/admin-session";
 import { getBlogPostById, listBlogCategories } from "@/libs/db/blog";
@@ -23,9 +24,10 @@ export default async function PortalBlogEditPage({ params }: PageProps) {
   const id = Number(rawId);
   if (!Number.isFinite(id) || id <= 0) notFound();
 
-  const [post, categories] = await Promise.all([
+  const [post, categories, authors] = await Promise.all([
     getBlogPostById(id),
     listBlogCategories(),
+    listBlogAuthorOptions(),
   ]);
   if (!post) notFound();
 
@@ -33,6 +35,7 @@ export default async function PortalBlogEditPage({ params }: PageProps) {
     <AdminBlogFormView
       mode="edit"
       categories={categories}
+      authors={authors}
       initialPost={post}
     />
   );

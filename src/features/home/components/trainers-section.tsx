@@ -11,18 +11,25 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
-import { TRAINERS_CONTENT } from "@/features/home/lib/trainers-content";
+import {
+  TRAINERS_CONTENT,
+  type HomeTrainer,
+} from "@/features/home/lib/trainers-content";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/trainers-section.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
+export type TrainersSectionProps = {
+  trainers?: readonly HomeTrainer[];
+};
+
 /**
  * “Taught by people who pour daily” trainer cards after the courses band.
- *
- * @returns Trainers landmark for the home page.
  */
-export function TrainersSection() {
+export function TrainersSection({
+  trainers = TRAINERS_CONTENT.trainers,
+}: TrainersSectionProps) {
   const rootRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -203,7 +210,7 @@ export function TrainersSection() {
       </div>
 
       <div className={`${styles.track} ${layout.in}`} role="list">
-        {TRAINERS_CONTENT.trainers.map((trainer) => (
+        {trainers.map((trainer) => (
           <Link
             key={trainer.id}
             href={trainer.href}

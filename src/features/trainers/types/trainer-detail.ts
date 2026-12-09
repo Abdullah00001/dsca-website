@@ -60,6 +60,8 @@ export type TrainerDetail = {
       }>
     >;
   };
+  /** Admin rich-text / Markdown body (preferred over plain intro.parts when set). */
+  bodyMarkdown?: string;
   stats?: readonly TrainerStatItem[];
   teaches?: {
     title: string;

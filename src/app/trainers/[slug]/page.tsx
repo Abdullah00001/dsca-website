@@ -5,52 +5,43 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TrainerView } from "@/features/trainers";
-import { getTrainerDetail } from "@/features/trainers/services/trainers.service";
-import { TRAINERS, TRAINER_IMAGE, findBySlug, trainerPath } from "@/libs/catalog";
+import {
+  getPublicTrainers,
+  resolvePublicTrainer,
+} from "@/features/trainers/lib/trainers-public";
+import { trainerPath } from "@/libs/catalog";
 import { SITE_URL, constructMetadata } from "@/libs/seo";
 
-/**
- * Prebuilds one page per trainer.
- *
- * @returns Static params.
- */
-export function generateStaticParams() {
-  return TRAINERS.map((trainer) => ({ slug: trainer.slug }));
-}
+export const dynamic = "force-dynamic";
 
-/**
- * Trainer metadata from the detailed profile document.
- *
- * @param props - Route params.
- * @returns Metadata.
- */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const trainer = findBySlug(TRAINERS, slug);
+  const trainer = await resolvePublicTrainer(slug);
   if (!trainer) return {};
 
-  const detail = getTrainerDetail(slug);
-  const title = detail?.meta.title ?? `${trainer.n} — ${trainer.r} | DSCA`;
-  const description = detail?.meta.description ?? trainer.b;
-  const image = TRAINER_IMAGE[trainer.id];
+  const title =
+    trainer.detail?.meta.title ?? `${trainer.name} — ${trainer.role} | DSCA`;
+  const description = trainer.detail?.meta.description ?? trainer.bio;
+  const image = trainer.image.startsWith("http")
+    ? trainer.image
+    : trainer.image
+      ? `${SITE_URL}${trainer.image}`
+      : undefined;
 
   return constructMetadata({
     title,
     description,
-    image: image ? `${SITE_URL}${image}` : undefined,
+    image,
     canonicalUrl: `${SITE_URL}${trainerPath(trainer)}`,
   });
 }
 
 /**
  * Trainer profile with Person, BreadcrumbList, and FAQPage JSON-LD.
- *
- * @param props - Route params.
- * @returns Trainer view and structured data.
  */
 export default async function TrainerPage({
   params,
@@ -58,24 +49,31 @@ export default async function TrainerPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const trainer = findBySlug(TRAINERS, slug);
+  const trainer = await resolvePublicTrainer(slug);
   if (!trainer) notFound();
 
-  const detail = getTrainerDetail(slug);
+  const relatedTrainers = await getPublicTrainers();
+  const detail = trainer.detail;
   const canonical = `${SITE_URL}${trainerPath(trainer)}`;
-  const imagePath = TRAINER_IMAGE[trainer.id];
+  const imagePath = trainer.image;
   const orgRef = { "@id": `${SITE_URL}/#organization` };
 
   const personNode: Record<string, unknown> = {
     "@type": "Person",
     "@id": `${canonical}/#person`,
-    name: trainer.n,
-    jobTitle: detail?.schema.jobTitle ?? trainer.r,
+    name: trainer.name,
+    jobTitle: detail?.schema.jobTitle ?? trainer.role,
     url: canonical,
-    ...(imagePath ? { image: `${SITE_URL}${imagePath}` } : {}),
+    ...(imagePath
+      ? {
+          image: imagePath.startsWith("http")
+            ? imagePath
+            : `${SITE_URL}${imagePath}`,
+        }
+      : {}),
     worksFor: orgRef,
     ...(detail?.schema.isFounder ? { founder: orgRef } : {}),
-    knowsAbout: detail?.schema.knowsAbout ?? trainer.f,
+    knowsAbout: detail?.schema.knowsAbout ?? trainer.focus,
     ...(detail?.schema.sameAs?.length ? { sameAs: detail.schema.sameAs } : {}),
   };
 
@@ -94,7 +92,7 @@ export default async function TrainerPage({
         {
           "@type": "ListItem",
           position: 3,
-          name: trainer.n,
+          name: trainer.name,
           item: canonical,
         },
       ],
@@ -123,8 +121,7 @@ export default async function TrainerPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <TrainerView trainer={trainer} />
+      <TrainerView trainer={trainer} relatedTrainers={relatedTrainers} />
     </>
   );
 }
-

@@ -12,13 +12,9 @@ import { Button } from "@/components/ui/button";
 import { CourseFeeCard } from "@/features/courses/components/course-fee-card";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { COURSE_DETAIL_CONTENT } from "@/features/courses/lib/detail-content";
-import {
-  COURSE_IMAGE,
-  TRAINER_IMAGE,
-  TRAINERS,
-  type CatalogCourse,
-} from "@/features/courses/lib";
+import { COURSE_IMAGE, type CatalogCourse } from "@/features/courses/lib";
 import type { CourseDetail } from "@/features/courses/types/course-detail";
+import type { PublicTrainer } from "@/features/trainers/lib/trainers-public";
 import styles from "@/components/page/pages.module.css";
 import layout from "@/styles/layout.module.css";
 import detailStyles from "@/features/courses/components/course-detail-section.module.css";
@@ -33,6 +29,7 @@ export type CourseDetailSectionProps = {
   batchValue?: string;
   /** Next-batch row in the fee card. */
   nextValue?: string;
+  trainers?: readonly PublicTrainer[];
 };
 
 /** Emphasizes `accent` or last word with `<em className="it">`. */
@@ -70,6 +67,7 @@ export function CourseDetailSection({
   detail,
   batchValue,
   nextValue,
+  trainers = [],
 }: CourseDetailSectionProps) {
   const copy = COURSE_DETAIL_CONTENT;
   const rootRef = useRef<HTMLElement>(null);
@@ -259,10 +257,10 @@ export function CourseDetailSection({
           {detail?.trainer ? (
             <div className={detailStyles.trainerBand}>
               <div className={detailStyles.avatars} aria-hidden="true">
-                {TRAINERS.map((trainer) => (
-                  <span key={trainer.id} className={detailStyles.avatar}>
+                {trainers.map((trainer) => (
+                  <span key={trainer.key} className={detailStyles.avatar}>
                     <Image
-                      src={TRAINER_IMAGE[trainer.id] ?? ""}
+                      src={trainer.image}
                       alt=""
                       fill
                       sizes="56px"

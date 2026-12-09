@@ -11,41 +11,36 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageCta } from "@/components/ui/page-cta";
-import { getTrainerDetail } from "@/features/trainers/services/trainers.service";
+import { BlogMarkdown } from "@/features/blog/components/blog-markdown";
+import type { PublicTrainer } from "@/features/trainers/lib/trainers-public";
 import { PAGE_CTA_VISIT } from "@/libs/page-cta";
 import pages from "@/components/page/pages.module.css";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/trainers/components/trainer-view.module.css";
-import {
-  COURSES,
-  PHOTO,
-  TRAINER_IMAGE,
-  TRAINERS,
-  trainerPath,
-  type CatalogTrainer,
-} from "../lib";
+import { COURSES, PHOTO, trainerPath } from "../lib";
 
 /** Props for {@link TrainerView}. */
-export type TrainerViewProps = { trainer: CatalogTrainer };
-
-const STAT_TONES = [pages.mint, pages.gold, pages.forest, pages.ink] as const;
-const AUDIENCE_TONES = [pages.gold, pages.mint] as const;
+export type TrainerViewProps = {
+  trainer: PublicTrainer;
+  relatedTrainers?: readonly PublicTrainer[];
+};
 
 /**
- * Emphasizes a target substring (or the last word) with `<em className="it">`.
+ * Emphasizes `target` when it appears in `text`.
+ * Without a target, italicizes the last word (section headings).
+ * If a target is given but missing, leave the title plain — do not invent emphasis.
  */
 function emphasize(text: string, target?: string) {
-  if (target) {
+  if (target?.trim()) {
     const idx = text.indexOf(target);
-    if (idx >= 0) {
-      return (
-        <>
-          {text.slice(0, idx)}
-          <em className="it">{target}</em>
-          {text.slice(idx + target.length)}
-        </>
-      );
-    }
+    if (idx < 0) return text;
+    return (
+      <>
+        {text.slice(0, idx)}
+        <em className="it">{target}</em>
+        {text.slice(idx + target.length)}
+      </>
+    );
   }
   const index = text.lastIndexOf(" ");
   if (index < 0) return text;
@@ -57,16 +52,18 @@ function emphasize(text: string, target?: string) {
 }
 
 /**
- * Trainer profile: bottom-docked portrait hero, story/stats/quote split with sticky
- * visit or courses sidebar, FAQ, and related trainers.
+ * Trainer profile: hero, Markdown description + visit sidebar, FAQ, related.
  *
  * @param props - Trainer record.
  * @returns Trainer page.
  */
-export function TrainerView({ trainer }: TrainerViewProps) {
-  const detail = getTrainerDetail(trainer.slug);
-  const first = trainer.n.split(" ")[0];
-  const others = TRAINERS.filter((item) => item.id !== trainer.id);
+export function TrainerView({
+  trainer,
+  relatedTrainers = [],
+}: TrainerViewProps) {
+  const detail = trainer.detail;
+  const first = trainer.name.split(" ")[0];
+  const others = relatedTrainers.filter((item) => item.key !== trainer.key);
 
   const crumbs = detail
     ? detail.hero.crumbs.map((item) =>
@@ -75,14 +72,12 @@ export function TrainerView({ trainer }: TrainerViewProps) {
     : [
         { label: "Home", href: "/" },
         { label: "Trainers", href: "/trainers" },
-        { label: trainer.n },
+        { label: trainer.name },
       ];
 
   const heroTitle = detail
     ? emphasize(detail.hero.title, detail.hero.accent)
-    : emphasize(trainer.n);
-
-  const storyMedia = detail?.quote?.image ?? detail?.media;
+    : emphasize(trainer.name);
 
   return (
     <PagesShell>
@@ -100,7 +95,7 @@ export function TrainerView({ trainer }: TrainerViewProps) {
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <span className={`${pages.tag} ${styles.roleTag} ${pages.tagInk}`}>
-                {detail ? detail.hero.role : trainer.r}
+                {detail ? detail.hero.role : trainer.role}
               </span>
               <h1
                 data-hero
@@ -124,8 +119,8 @@ export function TrainerView({ trainer }: TrainerViewProps) {
             </div>
             <div className={styles.portrait}>
               <Image
-                src={TRAINER_IMAGE[trainer.id] ?? ""}
-                alt={`${trainer.n}, ${detail ? detail.hero.role : trainer.r}`}
+                src={trainer.image}
+                alt={trainer.imageAlt}
                 fill
                 priority
                 sizes="(max-width: 900px) 100vw, 40vw"
@@ -142,119 +137,29 @@ export function TrainerView({ trainer }: TrainerViewProps) {
             <div className={styles.story}>
               <div className={pages.prose}>
                 <h2 style={{ marginTop: 0 }}>{detail.intro.title}</h2>
-                {detail.intro.parts.map((paragraph, pIdx) => (
-                  <p key={pIdx}>
-                    {paragraph.map((segment, sIdx) =>
-                      segment.href ? (
-                        <Link key={sIdx} href={segment.href}>
-                          {segment.text}
-                        </Link>
-                      ) : (
-                        <span key={sIdx}>{segment.text}</span>
-                      ),
-                    )}
-                  </p>
-                ))}
+                {detail.bodyMarkdown?.trim() ? (
+                  <BlogMarkdown source={detail.bodyMarkdown} />
+                ) : (
+                  detail.intro.parts.map((paragraph, pIdx) => (
+                    <p key={pIdx}>
+                      {paragraph.map((segment, sIdx) =>
+                        segment.href ? (
+                          <Link key={sIdx} href={segment.href}>
+                            {segment.text}
+                          </Link>
+                        ) : (
+                          <span key={sIdx}>{segment.text}</span>
+                        ),
+                      )}
+                    </p>
+                  ))
+                )}
               </div>
-
-              {detail.stats?.length ? (
-                <div className={styles.statsGrid}>
-                  {detail.stats.map((stat, index) => (
-                    <div
-                      key={stat.label}
-                      className={`${styles.statCard} ${STAT_TONES[index % STAT_TONES.length]}`}
-                    >
-                      <b className={styles.statValue}>{stat.value}</b>
-                      <span className={styles.statLabel}>{stat.label}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {detail.teaches ? (
-                <div className={styles.subBlock}>
-                  <h2 className={styles.subTitle}>{detail.teaches.title}</h2>
-                  <div className={styles.teachList}>
-                    {detail.teaches.items.map((item, index) => (
-                      <div key={item.title} className={styles.teachCard}>
-                        <span className={styles.teachNum}>0{index + 1}</span>
-                        <div>
-                          <h3>{item.title}</h3>
-                          <p>{item.body}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {detail.audience ? (
-                <div className={styles.subBlock}>
-                  <h2 className={styles.subTitle}>{detail.audience.title}</h2>
-                  {detail.audience.lead ? (
-                    <p className={styles.subLead}>{detail.audience.lead}</p>
-                  ) : null}
-                  <div className={styles.audienceGrid}>
-                    {detail.audience.items.map((item, index) => (
-                      <div
-                        key={item}
-                        className={`${styles.audienceCard} ${AUDIENCE_TONES[index % AUDIENCE_TONES.length]}`}
-                      >
-                        <span className={styles.audienceNum}>0{index + 1}</span>
-                        <p>{item}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
-              {detail.quote ? (
-                <blockquote className={styles.quoteCard}>
-                  <div className={styles.quoteBody}>
-                    {detail.quote.paragraphs.map((line) => (
-                      <p key={line}>{line}</p>
-                    ))}
-                  </div>
-                  <footer className={styles.quoteFoot}>
-                    <b>{detail.quote.author}</b>
-                    <span>{detail.quote.role}</span>
-                  </footer>
-                </blockquote>
-              ) : null}
-
-              {storyMedia ? (
-                <figure className={styles.mediaFigure}>
-                  <div className={styles.mediaWrap}>
-                    <Image
-                      src={storyMedia.src}
-                      alt={storyMedia.alt}
-                      fill
-                      sizes="(max-width: 900px) 100vw, 60vw"
-                      className={styles.mediaImg}
-                    />
-                  </div>
-                  {storyMedia.caption ? (
-                    <figcaption className={styles.mediaCaption}>
-                      {storyMedia.caption}
-                    </figcaption>
-                  ) : null}
-                </figure>
-              ) : null}
             </div>
           ) : (
             <div className={pages.prose}>
               <h2 style={{ marginTop: 0 }}>About {first}</h2>
-              <p>{trainer.b}</p>
-              <p>
-                Google reviewers describe the DSCA trainers as knowledgeable,
-                friendly, patient and supportive.
-              </p>
-              <h2>Teaching focus</h2>
-              <ul>
-                {trainer.f.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              <p>{trainer.bio}</p>
             </div>
           )}
 
@@ -365,15 +270,15 @@ export function TrainerView({ trainer }: TrainerViewProps) {
           <div className={`${pages.grid} ${pages.g3}`}>
             {others.map((item) => (
               <Card
-                key={item.id}
+                key={item.key}
                 href={trainerPath(item)}
-                imageSrc={TRAINER_IMAGE[item.id]}
-                imageAlt={`${item.n}, ${detail?.related.roles[item.id] ?? item.r}`}
+                imageSrc={item.image}
+                imageAlt={`${item.name}, ${detail?.related.roles[item.key] ?? item.role}`}
                 imageSizes="(max-width: 900px) 100vw, 33vw"
                 aspectRatio="4 / 5"
                 imagePosition="center 18%"
-                title={item.n}
-                excerpt={detail?.related.roles[item.id] ?? item.r}
+                title={item.name}
+                excerpt={detail?.related.roles[item.key] ?? item.role}
               />
             ))}
           </div>

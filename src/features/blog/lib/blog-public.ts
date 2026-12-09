@@ -21,14 +21,14 @@ import {
   type BlogPostRecord,
 } from "@/libs/db/blog";
 
-function postToArticle(post: BlogPostRecord): BlogArticle {
+async function postToArticle(post: BlogPostRecord): Promise<BlogArticle> {
   const isoDate = post.isoDate || post.createdAt.slice(0, 10);
   const image = post.image.trim() || PHOTO.lounge;
   const keywords = post.keywords
     .split(",")
     .map((part) => part.trim())
     .filter(Boolean);
-  const author = resolveBlogAuthor(post.authorTrainerId);
+  const author = await resolveBlogAuthor(post.authorTrainerId);
 
   return {
     slug: post.slug,
@@ -94,9 +94,8 @@ export async function getPublicBlogTopics(): Promise<readonly BlogTopic[]> {
  */
 export async function getPublicBlogArticles(): Promise<BlogArticle[]> {
   const dbPosts = await safePublishedPosts();
-  return dbPosts
-    .map(postToArticle)
-    .sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+  const articles = await Promise.all(dbPosts.map((post) => postToArticle(post)));
+  return articles.sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 }
 
 /**
@@ -135,7 +134,7 @@ export async function resolvePublicBlogArticle(
 
   try {
     const dbPost = await getPublishedBlogPostBySlug(cleanSlug);
-    if (dbPost) return postToArticle(dbPost);
+    if (dbPost) return await postToArticle(dbPost);
   } catch {
     return undefined;
   }

@@ -14,6 +14,7 @@ import { CourseRelatedSection } from "@/features/courses/components/course-relat
 import { COURSE_DETAIL_CONTENT } from "@/features/courses/lib/detail-content";
 import { COURSES, findById, type CatalogCourse } from "@/features/courses/lib";
 import type { CourseDetail } from "@/features/courses/types/course-detail";
+import { getPublicTrainers } from "@/features/trainers/lib/trainers-public";
 import { PAGE_CTA_POUR } from "@/libs/page-cta";
 
 /**
@@ -37,11 +38,13 @@ function fact(detail: CourseDetail, label: string): string | undefined {
  * @param props - Course document.
  * @returns Course page.
  */
-export function CourseView({ detail }: CourseViewProps) {
+export async function CourseView({ detail }: CourseViewProps) {
   const catalog = findById(COURSES, detail.slug);
   if (!catalog) {
     return null;
   }
+
+  const trainers = await getPublicTrainers();
 
   const course: CatalogCourse = {
     ...catalog,
@@ -82,6 +85,7 @@ export function CourseView({ detail }: CourseViewProps) {
         detail={detail}
         batchValue={fact(detail, "Batch size")}
         nextValue={fact(detail, "Batch starts")}
+        trainers={trainers}
       />
       {detail.certification ? (
         <CourseCertSection

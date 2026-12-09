@@ -6,6 +6,6 @@
 export * from "./blog-utils";
 export * from "./blog-content";
 export * from "./blog-body";
-export * from "./blog-author";
-// blog-public stays server-only — import from `@/features/blog/lib/blog-public`.
+export * from "./blog-author-types";
+// blog-author + blog-public are server-only — import those modules directly.
 export * from "@/libs/catalog";

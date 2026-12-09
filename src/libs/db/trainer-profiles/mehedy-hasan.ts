@@ -1,6 +1,6 @@
 /**
- * @fileoverview Mehedy Hasan trainer profile content & SEO brief.
- * @module features/trainers/lib/details/mehedy-hasan
+ * @fileoverview Mehedy Hasan canonical seed profile.
+ * @module libs/db/trainer-profiles/mehedy-hasan
  */
 
 import type { TrainerDetail } from "@/features/trainers/types/trainer-detail";

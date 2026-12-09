@@ -38,11 +38,7 @@ const postSchema = z.object({
   keywords: z.string().trim().max(400).optional().default(""),
   status: z.enum(["draft", "published", "archived"]).optional().default("draft"),
   featured: z.boolean().optional().default(false),
-  authorTrainerId: z
-    .string()
-    .trim()
-    .min(1, "Written by is required")
-    .refine(isKnownTrainerId, "Pick a trainer from the list"),
+  authorTrainerId: z.string().trim().min(1, "Written by is required"),
 });
 
 async function authorize(): Promise<NextResponse | null> {
@@ -100,6 +96,13 @@ export async function POST(request: Request) {
 
   if (!slug) {
     return NextResponse.json({ error: "Slug is required." }, { status: 400 });
+  }
+
+  if (!(await isKnownTrainerId(parsed.data.authorTrainerId))) {
+    return NextResponse.json(
+      { error: "Pick a trainer from the list" },
+      { status: 400 },
+    );
   }
 
   try {

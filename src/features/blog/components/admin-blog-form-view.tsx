@@ -16,19 +16,13 @@ import {
   BADGE_COLOR_PRESETS,
   normalizeBadgeHex,
 } from "@/features/blog/lib/badge-colors";
-import { listBlogAuthorOptions } from "@/features/blog/lib/blog-author";
+import type { BlogAuthor } from "@/features/blog/lib/blog-author-types";
 import {
   ADMIN_BLOG_PATH,
   ADMIN_BLOG_CATEGORIES_PATH,
 } from "@/libs/admin-paths";
 import type { BlogCategoryRecord, BlogPostRecord } from "@/libs/db/blog";
 import styles from "@/features/blog/styles/admin-blog.module.css";
-
-const AUTHOR_OPTIONS = listBlogAuthorOptions();
-const DEFAULT_AUTHOR_ID =
-  AUTHOR_OPTIONS.find((author) => author.id === "abdullah")?.id ||
-  AUTHOR_OPTIONS[0]?.id ||
-  "abdullah";
 
 type FormState = {
   slug: string;
@@ -59,7 +53,7 @@ const EMPTY_FORM: FormState = {
   keywords: "",
   status: "draft",
   featured: false,
-  authorTrainerId: DEFAULT_AUTHOR_ID,
+  authorTrainerId: "abdullah",
 };
 
 /** Hub card blurb: prefer explicit excerpt, else first plain lines of body. */
@@ -78,6 +72,7 @@ function summaryFromBody(body: string, max = 180): string {
 export type AdminBlogFormViewProps = {
   mode: "create" | "edit";
   categories: BlogCategoryRecord[];
+  authors: readonly BlogAuthor[];
   initialPost?: BlogPostRecord | null;
 };
 
@@ -87,10 +82,15 @@ export type AdminBlogFormViewProps = {
 export function AdminBlogFormView({
   mode,
   categories: initialCategories,
+  authors,
   initialPost = null,
 }: AdminBlogFormViewProps) {
   const router = useRouter();
   const editingId = mode === "edit" && initialPost ? initialPost.id : null;
+  const defaultAuthorId =
+    authors.find((author) => author.id === "abdullah")?.id ||
+    authors[0]?.id ||
+    "abdullah";
   const [categories, setCategories] = useState(initialCategories);
   const [form, setForm] = useState<FormState>(() => {
     if (initialPost) {
@@ -107,13 +107,13 @@ export function AdminBlogFormView({
         keywords: initialPost.keywords,
         status: initialPost.status,
         featured: initialPost.featured,
-        authorTrainerId: initialPost.authorTrainerId || DEFAULT_AUTHOR_ID,
+        authorTrainerId: initialPost.authorTrainerId || defaultAuthorId,
       };
     }
     return {
       ...EMPTY_FORM,
       categoryId: initialCategories[0] ? String(initialCategories[0].id) : "",
-      authorTrainerId: DEFAULT_AUTHOR_ID,
+      authorTrainerId: defaultAuthorId,
     };
   });
   const [saving, setSaving] = useState(false);
@@ -517,7 +517,7 @@ export function AdminBlogFormView({
                     }))
                   }
                 >
-                  {AUTHOR_OPTIONS.map((author) => (
+                  {authors.map((author) => (
                     <option key={author.id} value={author.id}>
                       {author.name} — {author.role}
                     </option>

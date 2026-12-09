@@ -1,6 +1,6 @@
 /**
- * @fileoverview Abdullah Al Nahid trainer profile content & SEO brief.
- * @module features/trainers/lib/details/abdullah-al-nahid
+ * @fileoverview Abdullah Al Nahid canonical seed profile.
+ * @module libs/db/trainer-profiles/abdullah-al-nahid
  */
 
 import type { TrainerDetail } from "@/features/trainers/types/trainer-detail";

@@ -4,10 +4,13 @@
 
 import {
   buildUrlSetXml,
-  pathsForSitemap,
+  pathsForSitemapAsync,
   sitemapResponse,
 } from "@/libs/sitemap";
 
-export function GET() {
-  return sitemapResponse(buildUrlSetXml(pathsForSitemap("trainers")));
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const paths = await pathsForSitemapAsync("trainers");
+  return sitemapResponse(buildUrlSetXml(paths));
 }

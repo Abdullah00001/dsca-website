@@ -158,11 +158,8 @@ function extensionForMime(mime: string, fileName: string): string {
   return "jpg";
 }
 
-/**
- * Uploads a public blog/cover image to `blog/{kind}/…` in the bucket.
- */
-export async function uploadBlogImage(
-  kind: "cover" | "inline",
+async function uploadPublicImage(
+  keyPrefix: string,
   file: {
     name: string;
     type: string;
@@ -207,7 +204,7 @@ export async function uploadBlogImage(
             : "image/jpeg";
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const key = `blog/${kind}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const key = `${keyPrefix}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const encodedKey = encodeS3Key(key);
   const canonicalUri = `${config.pathPrefix}/${encodedKey}`;
   const payloadHash = sha256Hex(buffer);
@@ -243,6 +240,33 @@ export async function uploadBlogImage(
     key,
     url: `${config.publicBaseUrl}/${encodedKey}`,
   };
+}
+
+/**
+ * Uploads a public blog/cover image to `blog/{kind}/…` in the bucket.
+ */
+export async function uploadBlogImage(
+  kind: "cover" | "inline",
+  file: {
+    name: string;
+    type: string;
+    size: number;
+    arrayBuffer: () => Promise<ArrayBuffer>;
+  },
+): Promise<{ url: string; key: string }> {
+  return uploadPublicImage(`blog/${kind}`, file);
+}
+
+/**
+ * Uploads a trainer portrait to `trainers/portrait/…` in the bucket.
+ */
+export async function uploadTrainerPortrait(file: {
+  name: string;
+  type: string;
+  size: number;
+  arrayBuffer: () => Promise<ArrayBuffer>;
+}): Promise<{ url: string; key: string }> {
+  return uploadPublicImage("trainers/portrait", file);
 }
 
 /**

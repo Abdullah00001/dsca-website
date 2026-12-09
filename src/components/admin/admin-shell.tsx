@@ -14,12 +14,14 @@ import {
   ADMIN_BLOG_PATH,
   ADMIN_CERTIFICATES_PATH,
   ADMIN_LEGAL_PATH,
+  ADMIN_TRAINERS_PATH,
 } from "@/libs/admin-paths";
 import styles from "@/components/admin/admin-shell.module.css";
 
 type NavIcon =
   | "dashboard"
   | "posts"
+  | "trainers"
   | "privacy"
   | "terms"
   | "certificates";
@@ -44,6 +46,12 @@ const NAV = [
         label: "Blog posts",
         match: "prefix" as const,
         icon: "posts" as const,
+      },
+      {
+        href: ADMIN_TRAINERS_PATH,
+        label: "Trainers",
+        match: "prefix" as const,
+        icon: "trainers" as const,
       },
       {
         href: `${ADMIN_LEGAL_PATH}/privacy`,
@@ -100,6 +108,15 @@ function NavGlyph({ name }: { name: NavIcon }) {
           <path d="M5 4h10l4 4v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" />
           <path d="M15 4v4h4" />
           <path d="M8 13h8M8 17h5" />
+        </svg>
+      );
+    case "trainers":
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="8" r="3" />
+          <circle cx="16" cy="9" r="2.5" />
+          <path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.5 19" />
+          <path d="M13 19c.3-2 1.7-3.2 3.5-3.2 1.5 0 2.7.8 3.2 2.2" />
         </svg>
       );
     case "privacy":

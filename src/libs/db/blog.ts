@@ -46,7 +46,7 @@ export interface BlogPostRecord {
   keywords: string;
   status: BlogPostStatus;
   featured: boolean;
-  /** Catalog trainer id (`TRAINERS[].id`) for Written by. */
+  /** Stable trainer key (`trainers.trainer_key`) for Written by. */
   authorTrainerId: string;
   createdAt: string;
   updatedAt: string;

@@ -10,11 +10,13 @@ import {
   ADMIN_BLOG_PATH,
   ADMIN_CERTIFICATES_PATH,
   ADMIN_LEGAL_PATH,
+  ADMIN_TRAINERS_PATH,
 } from "@/libs/admin-paths";
 import { readLegal } from "@/features/legal/lib/legal-content";
 import { LEGAL_PAGES, type LegalSlug } from "@/features/legal/lib/legal-slugs";
 import { getBlogPostCount, listBlogCategories } from "@/libs/db/blog";
 import { getCertificateCount } from "@/libs/db/certificates";
+import { getTrainerCount } from "@/libs/db/trainers";
 import styles from "@/features/legal/components/admin.module.css";
 
 /**
@@ -25,11 +27,13 @@ export async function AdminHome() {
   const documents = await Promise.all(slugs.map((slug) => readLegal(slug)));
   let certCount = 0;
   let blogCount = 0;
+  let trainerCount = 0;
   let categories: Awaited<ReturnType<typeof listBlogCategories>> = [];
   try {
-    [certCount, blogCount, categories] = await Promise.all([
+    [certCount, blogCount, trainerCount, categories] = await Promise.all([
       getCertificateCount(),
       getBlogPostCount(),
+      getTrainerCount(),
       listBlogCategories(),
     ]);
   } catch (err) {
@@ -52,6 +56,10 @@ export async function AdminHome() {
           <p className={styles.statValue}>{blogCount}</p>
         </div>
         <div className={styles.stat}>
+          <p className={styles.statLabel}>Trainers</p>
+          <p className={styles.statValue}>{trainerCount}</p>
+        </div>
+        <div className={styles.stat}>
           <p className={styles.statLabel}>Categories</p>
           <p className={styles.statValue}>{categories.length}</p>
         </div>
@@ -68,6 +76,11 @@ export async function AdminHome() {
           <span className={styles.choiceMeta}>Content</span>
           <strong>Blog posts</strong>
           <span>Draft or publish guides that appear on the public /blog hub.</span>
+        </Link>
+        <Link className={styles.choice} href={ADMIN_TRAINERS_PATH}>
+          <span className={styles.choiceMeta}>Content</span>
+          <strong>Trainers</strong>
+          <span>Roster, portraits, and profile pages for /trainers.</span>
         </Link>
         <Link className={styles.choice} href={ADMIN_BLOG_CATEGORIES_PATH}>
           <span className={styles.choiceMeta}>Content</span>

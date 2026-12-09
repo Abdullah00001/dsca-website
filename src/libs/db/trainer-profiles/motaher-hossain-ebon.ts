@@ -1,6 +1,6 @@
 /**
- * @fileoverview Motaher Hossain Ebon trainer profile content & SEO brief.
- * @module features/trainers/lib/details/motaher-hossain-ebon
+ * @fileoverview Motaher Hossain Ebon canonical seed profile.
+ * @module libs/db/trainer-profiles/motaher-hossain-ebon
  */
 
 import type { TrainerDetail } from "@/features/trainers/types/trainer-detail";

@@ -11,8 +11,15 @@ export const ADMIN_BLOG_PATH = `${ADMIN_BASE_PATH}/blogs`;
 /** Create a new blog post. */
 export const ADMIN_BLOG_CREATE_PATH = `${ADMIN_BLOG_PATH}/create`;
 export const ADMIN_BLOG_CATEGORIES_PATH = `${ADMIN_BLOG_PATH}/categories`;
+/** Trainers roster (admin). */
+export const ADMIN_TRAINERS_PATH = `${ADMIN_BASE_PATH}/trainers`;
+export const ADMIN_TRAINERS_CREATE_PATH = `${ADMIN_TRAINERS_PATH}/create`;
 
 export function adminBlogEditPath(id: number | string) {
   return `${ADMIN_BLOG_PATH}/${id}/edit`;
+}
+
+export function adminTrainerEditPath(id: number | string) {
+  return `${ADMIN_TRAINERS_PATH}/${id}/edit`;
 }
 

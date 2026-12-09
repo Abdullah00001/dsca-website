@@ -12,7 +12,8 @@ import gsap from "gsap";
 import pages from "@/components/page/pages.module.css";
 import { playOnEnter } from "@/features/courses/lib/courses-motion";
 import { TRAINER_PILLAR } from "@/features/trainers/lib/pillar-content";
-import { TRAINER_IMAGE, TRAINERS, trainerPath } from "@/libs/catalog";
+import type { PublicTrainer } from "@/features/trainers/lib/trainers-public";
+import { trainerPath } from "@/libs/catalog";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/trainers/components/roster-section.module.css";
 
@@ -36,13 +37,15 @@ function emphasizeLastWord(text: string) {
   );
 }
 
+export type RosterSectionProps = {
+  trainers: readonly PublicTrainer[];
+};
+
 /**
- * Four portrait cards matching the reference `#trainers` layout:
+ * Portrait cards matching the reference `#trainers` layout:
  * 4 / 4.2 portrait, role pill above name, bio, focus chips, and arrow CTA.
- *
- * @returns Roster section.
  */
-export function RosterSection() {
+export function RosterSection({ trainers }: RosterSectionProps) {
   const content = TRAINER_PILLAR.roster;
   const rootRef = useRef<HTMLElement>(null);
 
@@ -93,42 +96,47 @@ export function RosterSection() {
           {emphasizeLastWord(content.title)}
         </h2>
         <div className={`${pages.grid} ${pages.g2} ${styles.grid}`}>
-          {content.people.map((person, index) => {
-            const trainer = TRAINERS.find((item) => item.id === person.id);
-            if (!trainer) {
-              return null;
-            }
+          {trainers.map((trainer, index) => {
+            const pillar = content.people.find(
+              (person) => person.id === trainer.key,
+            );
+            const roleLabel = pillar?.role ?? trainer.role;
+            const bio = pillar?.bio ?? trainer.bio;
+            const cta =
+              pillar?.cta ?? `Learn more about ${trainer.name.split(" ")[0]}`;
             return (
               <Link
-                key={person.id}
+                key={trainer.key}
                 href={trainerPath(trainer)}
                 className={`${pages.card} ${styles.card}`}
               >
                 <div className={styles.cover}>
                   <Image
-                    src={TRAINER_IMAGE[person.id] ?? ""}
-                    alt={`${trainer.n}, ${person.role}`}
+                    src={trainer.image}
+                    alt={trainer.imageAlt}
                     fill
                     sizes="(max-width: 900px) 100vw, 50vw"
                     className={styles.img}
                   />
                 </div>
                 <div className={styles.body}>
-                  <span className={`${pages.tag} ${ROLE_TONE[index]} ${styles.role}`}>
-                    {person.role}
+                  <span
+                    className={`${pages.tag} ${ROLE_TONE[index % ROLE_TONE.length]} ${styles.role}`}
+                  >
+                    {roleLabel}
                   </span>
-                  <h3 className={styles.name}>{trainer.n}</h3>
-                  <p className={styles.bio}>{person.bio}</p>
-                  {trainer.f.length > 0 ? (
+                  <h3 className={styles.name}>{trainer.name}</h3>
+                  <p className={styles.bio}>{bio}</p>
+                  {trainer.focus.length > 0 ? (
                     <div className={styles.chips}>
-                      {trainer.f.map((focus) => (
-                        <span key={focus} className={styles.focusChip}>
+                      {trainer.focus.slice(0, 3).map((focus) => (
+                        <span key={focus} className={styles.focusChip} title={focus}>
                           {focus}
                         </span>
                       ))}
                     </div>
                   ) : null}
-                  <b className={`${pages.more} ${styles.cta}`}>{person.cta} →</b>
+                  <b className={`${pages.more} ${styles.cta}`}>{cta} →</b>
                 </div>
               </Link>
             );

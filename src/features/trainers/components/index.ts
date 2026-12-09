@@ -13,3 +13,5 @@ export * from "./iso-section";
 export * from "./visit-section";
 export * from "./faq-section";
 export * from "./cta-section";
+export * from "./admin-trainers-list-view";
+export * from "./admin-trainer-form-view";

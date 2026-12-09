@@ -1,59 +1,87 @@
 /**
- * @fileoverview Resolve catalog trainers for blog “Written by” attribution.
+ * @fileoverview Resolve trainers for blog “Written by” attribution (server-only).
  * @module features/blog/lib/blog-author
  */
 
-import { TRAINER_IMAGE, TRAINERS, type CatalogTrainer } from "@/libs/catalog";
+import "server-only";
 
-export type BlogAuthor = {
-  id: string;
-  slug: string;
-  name: string;
-  role: string;
-  image: string;
-};
+import type { BlogAuthor } from "@/features/blog/lib/blog-author-types";
+import {
+  getTrainerByKey,
+  listPublishedTrainers,
+  type TrainerRecord,
+} from "@/libs/db/trainers";
+import { TRAINER_IMAGE } from "@/libs/catalog";
+
+export type { BlogAuthor } from "@/features/blog/lib/blog-author-types";
 
 const DEFAULT_TRAINER_ID = "abdullah";
 
-function toAuthor(trainer: CatalogTrainer): BlogAuthor {
+function recordToAuthor(trainer: TrainerRecord): BlogAuthor {
   return {
-    id: trainer.id,
+    id: trainer.trainerKey,
     slug: trainer.slug,
-    name: trainer.n,
-    role: trainer.r,
-    image: TRAINER_IMAGE[trainer.id] || TRAINER_IMAGE.abdullah || "",
+    name: trainer.name,
+    role: trainer.role,
+    image: trainer.image || TRAINER_IMAGE[trainer.trainerKey] || "",
   };
 }
 
-/** Trainers available in the admin Written by select. */
-export function listBlogAuthorOptions(): readonly BlogAuthor[] {
-  return TRAINERS.map(toAuthor);
+function hardcodedFallbackAuthor(trainerId: string): BlogAuthor {
+  return {
+    id: trainerId || DEFAULT_TRAINER_ID,
+    slug: "abdullah-al-nahid",
+    name: "Abdullah Al Nahid",
+    role: "Coffee Brewing Specialist",
+    image: TRAINER_IMAGE.abdullah || "",
+  };
+}
+
+/** Published trainers for the admin Written by select. */
+export async function listBlogAuthorOptions(): Promise<readonly BlogAuthor[]> {
+  try {
+    const trainers = await listPublishedTrainers();
+    if (trainers.length > 0) {
+      return trainers.map(recordToAuthor);
+    }
+  } catch (err) {
+    console.error("[blog-author] listBlogAuthorOptions failed", err);
+  }
+  return [hardcodedFallbackAuthor(DEFAULT_TRAINER_ID)];
 }
 
 /**
- * Resolve a stored trainer id to display fields.
- * Falls back to Abdullah (current public default) then first roster entry.
+ * Resolve a stored trainer key to display fields.
+ * Falls back to Abdullah then first published roster entry.
  */
-export function resolveBlogAuthor(
+export async function resolveBlogAuthor(
   trainerId: string | null | undefined,
-): BlogAuthor {
+): Promise<BlogAuthor> {
   const clean = (trainerId ?? "").trim();
-  const match =
-    TRAINERS.find((trainer) => trainer.id === clean) ||
-    TRAINERS.find((trainer) => trainer.id === DEFAULT_TRAINER_ID) ||
-    TRAINERS[0];
-  if (!match) {
-    return {
-      id: DEFAULT_TRAINER_ID,
-      slug: "abdullah-al-nahid",
-      name: "Abdullah Al Nahid",
-      role: "Coffee Brewing Specialist",
-      image: TRAINER_IMAGE.abdullah || "",
-    };
+  try {
+    if (clean) {
+      const byKey = await getTrainerByKey(clean);
+      if (byKey) return recordToAuthor(byKey);
+    }
+    const published = await listPublishedTrainers();
+    const preferred =
+      published.find((t) => t.trainerKey === DEFAULT_TRAINER_ID) || published[0];
+    if (preferred) return recordToAuthor(preferred);
+  } catch (err) {
+    console.error("[blog-author] resolveBlogAuthor failed", err);
   }
-  return toAuthor(match);
+
+  return hardcodedFallbackAuthor(clean || DEFAULT_TRAINER_ID);
 }
 
-export function isKnownTrainerId(trainerId: string): boolean {
-  return TRAINERS.some((trainer) => trainer.id === trainerId.trim());
+export async function isKnownTrainerId(trainerId: string): Promise<boolean> {
+  const clean = trainerId.trim();
+  if (!clean) return false;
+  try {
+    const match = await getTrainerByKey(clean);
+    if (match) return true;
+  } catch {
+    // fall through
+  }
+  return false;
 }

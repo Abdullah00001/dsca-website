@@ -1,6 +1,6 @@
 /**
- * @fileoverview Zobayer Hosen trainer profile content & SEO brief.
- * @module features/trainers/lib/details/zobayer-hosen
+ * @fileoverview Zobayer Hosen canonical seed profile.
+ * @module libs/db/trainer-profiles/zobayer-hosen
  */
 
 import type { TrainerDetail } from "@/features/trainers/types/trainer-detail";
