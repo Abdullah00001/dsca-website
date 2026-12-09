@@ -18,7 +18,6 @@ import layout from "@/styles/layout.module.css";
 import {
   BLOG_HERO,
   BLOG_PAGE_CTA,
-  BLOG_TOPICS,
   PHOTO,
   TRAINER_IMAGE,
   type BlogArticle,
@@ -44,7 +43,7 @@ export type BlogViewProps = {
 export function BlogView({
   featured = null,
   articles = [],
-  topics = BLOG_TOPICS,
+  topics = [],
 }: BlogViewProps = {}) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTopic, setActiveTopic] = useState<BlogTopicId>("all");

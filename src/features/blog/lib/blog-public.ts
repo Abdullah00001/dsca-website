@@ -6,7 +6,6 @@
 import "server-only";
 
 import {
-  BLOG_TOPICS,
   type BlogArticle,
   type BlogTopic,
 } from "@/features/blog/lib/blog-content";
@@ -83,11 +82,10 @@ async function safeCategories(): Promise<BlogCategoryRecord[]> {
 }
 
 /**
- * Topics for public filters: DB categories when available, else static deck.
+ * Topics for public filters — admin categories only (no static fallback).
  */
 export async function getPublicBlogTopics(): Promise<readonly BlogTopic[]> {
   const categories = await safeCategories();
-  if (categories.length === 0) return BLOG_TOPICS;
   return categories.map(categoryToTopic);
 }
 

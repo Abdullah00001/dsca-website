@@ -115,71 +115,6 @@ type PostRow = {
   updated_at: string;
 };
 
-const DEFAULT_CATEGORIES: readonly {
-  slug: string;
-  label: string;
-  description: string;
-  badgeTone: BlogBadgeTone;
-  sortOrder: number;
-}[] = [
-  {
-    slug: "brewing-methods",
-    label: "Brewing Methods",
-    description: "Pour-over, French press, AeroPress and moka pot, step by step.",
-    badgeTone: "#d4c4f0",
-    sortOrder: 10,
-  },
-  {
-    slug: "espresso-basics",
-    label: "Espresso Basics",
-    description: "Dose, grind, extraction and how to fix a bad shot.",
-    badgeTone: "#f2b84a",
-    sortOrder: 20,
-  },
-  {
-    slug: "latte-art-and-milk",
-    label: "Latte Art and Milk",
-    description: "Steaming, texture and the first pours.",
-    badgeTone: "#f5c4a8",
-    sortOrder: 30,
-  },
-  {
-    slug: "coffee-beans-and-origins",
-    label: "Coffee Beans and Origins",
-    description: "Arabica, robusta, roast levels and how to choose.",
-    badgeTone: "#c9efd9",
-    sortOrder: 40,
-  },
-  {
-    slug: "barista-careers",
-    label: "Barista Careers",
-    description: "Jobs, skills and certificates in Bangladesh and abroad.",
-    badgeTone: "#f2b84a",
-    sortOrder: 50,
-  },
-  {
-    slug: "cafe-operations",
-    label: "Cafe Operations",
-    description: "Running a bar, costs and service basics.",
-    badgeTone: "#c9efd9",
-    sortOrder: 60,
-  },
-  {
-    slug: "equipment",
-    label: "Equipment",
-    description: "Grinders, machines and tools worth buying.",
-    badgeTone: "#f5c4a8",
-    sortOrder: 70,
-  },
-  {
-    slug: "dhaka-coffee-guide",
-    label: "Dhaka Coffee Guide",
-    description: "Cafes, roasters and local coffee culture.",
-    badgeTone: "#d4c4f0",
-    sortOrder: 80,
-  },
-];
-
 let schemaReady = false;
 
 function normalizeBadgeTone(value: string | undefined): BlogBadgeTone {
@@ -275,19 +210,7 @@ async function ensureSchema(): Promise<void> {
     // column already exists
   }
 
-  for (const category of DEFAULT_CATEGORIES) {
-    sql`
-      INSERT INTO blog_categories (slug, label, description, badge_tone, sort_order)
-      VALUES (
-        ${category.slug},
-        ${category.label},
-        ${category.description},
-        ${category.badgeTone},
-        ${category.sortOrder}
-      )
-      ON CONFLICT (slug) DO NOTHING
-    `;
-  }
+  // Categories are admin-managed — do not re-seed defaults (would undo deletes).
 
   schemaReady = true;
 }
