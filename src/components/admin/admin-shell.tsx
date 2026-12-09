@@ -29,7 +29,7 @@ const NAV = [
     group: "Overview",
     items: [
       {
-        href: ADMIN_LEGAL_PATH,
+        href: ADMIN_BASE_PATH,
         label: "Dashboard",
         match: "exact" as const,
         icon: "dashboard" as const,
@@ -152,7 +152,7 @@ export function AdminShell({
   actions,
   children,
 }: AdminShellProps) {
-  const pathname = usePathname() || ADMIN_LEGAL_PATH;
+  const pathname = usePathname() || ADMIN_BASE_PATH;
   const router = useRouter();
 
   async function signOut() {
@@ -164,7 +164,7 @@ export function AdminShell({
   return (
     <div className={styles.shell} data-theme="light">
       <aside className={styles.sidebar}>
-        <Link className={styles.brand} href={ADMIN_LEGAL_PATH}>
+        <Link className={styles.brand} href={ADMIN_BASE_PATH}>
           <span className={styles.brandMark}>DSCA</span>
           <span className={styles.brandPill}>Admin</span>
         </Link>

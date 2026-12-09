@@ -1,16 +1,13 @@
 /**
- * @fileoverview Portal password gate.
+ * @fileoverview Portal gate + dashboard at `/dsca-739482`.
  */
 
-import { redirect } from "next/navigation";
-import { AdminLogin } from "@/features/legal";
-import { ADMIN_LEGAL_PATH } from "@/libs/admin-paths";
+import { AdminHome, AdminLogin } from "@/features/legal";
 import { readSession } from "@/libs/admin-session";
 
 export default async function PortalPage() {
   if (await readSession()) {
-    redirect(ADMIN_LEGAL_PATH);
+    return <AdminHome />;
   }
   return <AdminLogin />;
 }
-
