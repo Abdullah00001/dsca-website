@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ADMIN_ANNOUNCEMENT_PATH,
   ADMIN_BASE_PATH,
   ADMIN_BLOG_CATEGORIES_PATH,
   ADMIN_BLOG_PATH,
@@ -21,6 +22,7 @@ import styles from "@/components/admin/admin-shell.module.css";
 
 type NavIcon =
   | "dashboard"
+  | "announcement"
   | "posts"
   | "trainers"
   | "gallery"
@@ -37,6 +39,12 @@ const NAV = [
         label: "Dashboard",
         match: "exact" as const,
         icon: "dashboard" as const,
+      },
+      {
+        href: ADMIN_ANNOUNCEMENT_PATH,
+        label: "Announcement",
+        match: "exact" as const,
+        icon: "announcement" as const,
       },
     ],
   },
@@ -108,6 +116,13 @@ function NavGlyph({ name }: { name: NavIcon }) {
           <rect x="14" y="3" width="7" height="5" rx="1.5" />
           <rect x="14" y="12" width="7" height="9" rx="1.5" />
           <rect x="3" y="16" width="7" height="5" rx="1.5" />
+        </svg>
+      );
+    case "announcement":
+      return (
+        <svg {...common}>
+          <path d="M4 9h11l5-3v12l-5-3H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" />
+          <path d="M7 15v3a2 2 0 0 0 2 2h1" />
         </svg>
       );
     case "posts":

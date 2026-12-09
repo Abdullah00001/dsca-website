@@ -14,6 +14,8 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
+import { AnnouncementBar } from "@/features/announcement/components/announcement-bar";
+import type { PublicAnnouncement } from "@/features/announcement/lib/announcement-public-types";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { ADMIN_BASE_PATH } from "@/libs/admin-paths";
@@ -37,6 +39,8 @@ const MobileMenu = dynamic(
 export interface SiteShellProps {
   /** Page content rendered beneath the fixed header. */
   children: ReactNode;
+  /** Optional live announcement strip above the navbar. */
+  announcement?: PublicAnnouncement | null;
 }
 
 /**
@@ -47,7 +51,10 @@ export interface SiteShellProps {
  * @param props - Children to render inside the shell.
  * @returns Header + mobile menu + main content region.
  */
-export function SiteShell({ children }: SiteShellProps) {
+export function SiteShell({
+  children,
+  announcement = null,
+}: SiteShellProps) {
   const pathname = usePathname();
   const isAdminRoute = Boolean(pathname?.startsWith(ADMIN_BASE_PATH));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -151,6 +158,9 @@ export function SiteShell({ children }: SiteShellProps) {
   return (
     <>
       <MagneticButtons enabled={!menuOpen} />
+      {announcement?.enabled ? (
+        <AnnouncementBar announcement={announcement} />
+      ) : null}
       <Header
         menuOpen={menuOpen}
         onMenuToggle={toggleMenu}

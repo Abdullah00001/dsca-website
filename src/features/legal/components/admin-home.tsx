@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { AdminShell } from "@/components/admin";
 import {
+  ADMIN_ANNOUNCEMENT_PATH,
   ADMIN_BLOG_CATEGORIES_PATH,
   ADMIN_BLOG_PATH,
   ADMIN_CERTIFICATES_PATH,
@@ -15,6 +16,7 @@ import {
 } from "@/libs/admin-paths";
 import { readLegal } from "@/features/legal/lib/legal-content";
 import { LEGAL_PAGES, type LegalSlug } from "@/features/legal/lib/legal-slugs";
+import { getAnnouncement } from "@/libs/db/announcement";
 import { getBlogPostCount, listBlogCategories } from "@/libs/db/blog";
 import { getCertificateCount } from "@/libs/db/certificates";
 import { listGalleryCategories } from "@/libs/db/gallery";
@@ -31,20 +33,24 @@ export async function AdminHome() {
   let blogCount = 0;
   let trainerCount = 0;
   let galleryCount = 0;
+  let announcementOn = false;
   let categories: Awaited<ReturnType<typeof listBlogCategories>> = [];
   try {
-    const [certs, blogs, trainers, blogCats, galleryCats] = await Promise.all([
-      getCertificateCount(),
-      getBlogPostCount(),
-      getTrainerCount(),
-      listBlogCategories(),
-      listGalleryCategories(),
-    ]);
+    const [certs, blogs, trainers, blogCats, galleryCats, announcement] =
+      await Promise.all([
+        getCertificateCount(),
+        getBlogPostCount(),
+        getTrainerCount(),
+        listBlogCategories(),
+        listGalleryCategories(),
+        getAnnouncement(),
+      ]);
     certCount = certs;
     blogCount = blogs;
     trainerCount = trainers;
     categories = blogCats;
     galleryCount = galleryCats.reduce((sum, cat) => sum + cat.imageCount, 0);
+    announcementOn = announcement.enabled && Boolean(announcement.message.trim());
   } catch (err) {
     console.error("[admin-home] dashboard stats unavailable", err);
   }
@@ -75,10 +81,21 @@ export async function AdminHome() {
           <p className={styles.statLabel}>Gallery photos</p>
           <p className={styles.statValue}>{galleryCount}</p>
         </div>
+        <div className={styles.stat}>
+          <p className={styles.statLabel}>Announcement</p>
+          <p className={styles.statValue}>{announcementOn ? "On" : "Off"}</p>
+        </div>
       </div>
 
       <p className={styles.sectionLabel}>Modules</p>
       <div className={styles.list}>
+        <Link className={styles.choice} href={ADMIN_ANNOUNCEMENT_PATH}>
+          <span className={styles.choiceMeta}>Overview</span>
+          <strong>Announcement bar</strong>
+          <span>
+            On/off strip above the public navbar — message and optional CTA.
+          </span>
+        </Link>
         <Link className={styles.choice} href={ADMIN_CERTIFICATES_PATH}>
           <span className={styles.choiceMeta}>Records</span>
           <strong>Certificates</strong>

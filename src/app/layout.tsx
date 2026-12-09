@@ -6,6 +6,7 @@ import {
   Figtree,
 } from "next/font/google";
 import { SiteShell } from "@/components/layout";
+import { getPublicAnnouncement } from "@/features/announcement/lib/announcement-public";
 import { constructMetadata, getOrganizationJsonLd } from "@/libs/seo";
 import "./globals.css";
 
@@ -43,8 +44,13 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const jsonLd = getOrganizationJsonLd();
+  const announcement = await getPublicAnnouncement();
 
   return (
     <html
@@ -66,7 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell announcement={announcement}>{children}</SiteShell>
       </body>
     </html>
   );

@@ -6,6 +6,8 @@
 export const ADMIN_BASE_PATH = "/dsca-739482";
 export const ADMIN_CERTIFICATES_PATH = `${ADMIN_BASE_PATH}/certificates`;
 export const ADMIN_LEGAL_PATH = `${ADMIN_BASE_PATH}/legal`;
+/** Site announcement bar above the public navbar. */
+export const ADMIN_ANNOUNCEMENT_PATH = `${ADMIN_BASE_PATH}/announcement`;
 /** Blog posts list (admin). */
 export const ADMIN_BLOG_PATH = `${ADMIN_BASE_PATH}/blogs`;
 /** Create a new blog post. */

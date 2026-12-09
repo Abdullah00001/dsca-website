@@ -7,7 +7,8 @@
 
 .header {
   position: fixed;
-  top: env(safe-area-inset-top, 0px);
+  /* Announcement bar sets `--dsca-announce-offset` to its full height (incl. safe area). */
+  top: var(--dsca-announce-offset, env(safe-area-inset-top, 0px));
   left: 0;
   right: 0;
   z-index: 80;
