@@ -23,11 +23,18 @@ import styles from "@/features/legal/components/admin.module.css";
 export async function AdminHome() {
   const slugs = Object.keys(LEGAL_PAGES) as LegalSlug[];
   const documents = await Promise.all(slugs.map((slug) => readLegal(slug)));
-  const [certCount, blogCount, categories] = await Promise.all([
-    getCertificateCount(),
-    getBlogPostCount(),
-    listBlogCategories(),
-  ]);
+  let certCount = 0;
+  let blogCount = 0;
+  let categories: Awaited<ReturnType<typeof listBlogCategories>> = [];
+  try {
+    [certCount, blogCount, categories] = await Promise.all([
+      getCertificateCount(),
+      getBlogPostCount(),
+      listBlogCategories(),
+    ]);
+  } catch (err) {
+    console.error("[admin-home] dashboard stats unavailable", err);
+  }
 
   return (
     <AdminShell

@@ -1,12 +1,18 @@
 /**
- * @fileoverview SQLite repository for blog categories and posts (`data/dsca.db`).
+ * @fileoverview Blog repository (Neon on preview/prod, SQLite locally).
  * @module libs/db/blog
  */
 
 import "server-only";
 
 import { normalizeBadgeHex } from "@/features/blog/lib/badge-colors";
-import { execSql, isSqliteConfigured, sql } from "@/libs/db/sqlite";
+import {
+  execSqliteDdl,
+  getDbDriver,
+  isDbConfigured,
+  nowIso,
+  sql,
+} from "@/libs/db/client";
 
 /** Badge color as `#rrggbb` (legacy gold/mint/peach/lilac names still accepted on write). */
 export type BlogBadgeTone = string;
@@ -125,6 +131,12 @@ function normalizeStatus(value: string | undefined): BlogPostStatus {
   return value === "published" ? "published" : "draft";
 }
 
+function asText(value: unknown): string {
+  if (value == null) return "";
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
+}
+
 function mapCategory(row: CategoryRow): BlogCategoryRecord {
   return {
     id: Number(row.id),
@@ -133,8 +145,8 @@ function mapCategory(row: CategoryRow): BlogCategoryRecord {
     description: row.description ?? "",
     badgeTone: normalizeBadgeTone(row.badge_tone),
     sortOrder: Number(row.sort_order ?? 0),
-    createdAt: row.created_at ?? "",
-    updatedAt: row.updated_at ?? "",
+    createdAt: asText(row.created_at),
+    updatedAt: asText(row.updated_at),
   };
 }
 
@@ -156,58 +168,108 @@ function mapPost(row: PostRow): BlogPostRecord {
     status: normalizeStatus(row.status),
     featured: Boolean(row.featured),
     authorTrainerId: (row.author_trainer_id ?? "").trim() || "abdullah",
-    createdAt: row.created_at ?? "",
-    updatedAt: row.updated_at ?? "",
+    createdAt: asText(row.created_at),
+    updatedAt: asText(row.updated_at),
   };
 }
 
 async function ensureSchema(): Promise<void> {
   if (schemaReady) return;
 
-  execSql(`
-    CREATE TABLE IF NOT EXISTS blog_categories (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT NOT NULL UNIQUE,
-      label TEXT NOT NULL,
-      description TEXT NOT NULL DEFAULT '',
-      badge_tone TEXT NOT NULL DEFAULT 'gold',
-      sort_order INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+  if (getDbDriver() === "neon") {
+    await sql`
+      CREATE TABLE IF NOT EXISTS blog_categories (
+        id SERIAL PRIMARY KEY,
+        slug TEXT NOT NULL UNIQUE,
+        label TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        badge_tone TEXT NOT NULL DEFAULT 'gold',
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS blog_posts (
+        id SERIAL PRIMARY KEY,
+        slug TEXT NOT NULL UNIQUE,
+        category_id INTEGER NOT NULL REFERENCES blog_categories(id) ON DELETE RESTRICT,
+        title TEXT NOT NULL,
+        excerpt TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL DEFAULT '',
+        iso_date TEXT NOT NULL DEFAULT '',
+        read_time TEXT NOT NULL DEFAULT '5 min',
+        image TEXT NOT NULL DEFAULT '',
+        image_alt TEXT NOT NULL DEFAULT '',
+        keywords TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'draft',
+        featured BOOLEAN NOT NULL DEFAULT false,
+        author_trainer_id TEXT NOT NULL DEFAULT 'abdullah',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_blog_posts_status_date
+      ON blog_posts (status, iso_date)
+    `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_blog_posts_category
+      ON blog_posts (category_id)
+    `;
+    try {
+      await sql`
+        ALTER TABLE blog_posts
+        ADD COLUMN IF NOT EXISTS author_trainer_id TEXT NOT NULL DEFAULT 'abdullah'
+      `;
+    } catch {
+      // older Postgres without IF NOT EXISTS on ADD COLUMN
+    }
+  } else {
+    execSqliteDdl(`
+      CREATE TABLE IF NOT EXISTS blog_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL UNIQUE,
+        label TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        badge_tone TEXT NOT NULL DEFAULT 'gold',
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
 
-    CREATE TABLE IF NOT EXISTS blog_posts (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT NOT NULL UNIQUE,
-      category_id INTEGER NOT NULL REFERENCES blog_categories(id) ON DELETE RESTRICT,
-      title TEXT NOT NULL,
-      excerpt TEXT NOT NULL DEFAULT '',
-      body TEXT NOT NULL DEFAULT '',
-      iso_date TEXT NOT NULL DEFAULT '',
-      read_time TEXT NOT NULL DEFAULT '5 min',
-      image TEXT NOT NULL DEFAULT '',
-      image_alt TEXT NOT NULL DEFAULT '',
-      keywords TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'draft',
-      featured INTEGER NOT NULL DEFAULT 0,
-      author_trainer_id TEXT NOT NULL DEFAULT 'abdullah',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      CREATE TABLE IF NOT EXISTS blog_posts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL UNIQUE,
+        category_id INTEGER NOT NULL REFERENCES blog_categories(id) ON DELETE RESTRICT,
+        title TEXT NOT NULL,
+        excerpt TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL DEFAULT '',
+        iso_date TEXT NOT NULL DEFAULT '',
+        read_time TEXT NOT NULL DEFAULT '5 min',
+        image TEXT NOT NULL DEFAULT '',
+        image_alt TEXT NOT NULL DEFAULT '',
+        keywords TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'draft',
+        featured INTEGER NOT NULL DEFAULT 0,
+        author_trainer_id TEXT NOT NULL DEFAULT 'abdullah',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
 
-    CREATE INDEX IF NOT EXISTS idx_blog_posts_status_date
-      ON blog_posts (status, iso_date);
-    CREATE INDEX IF NOT EXISTS idx_blog_posts_category
-      ON blog_posts (category_id);
-  `);
+      CREATE INDEX IF NOT EXISTS idx_blog_posts_status_date
+        ON blog_posts (status, iso_date);
+      CREATE INDEX IF NOT EXISTS idx_blog_posts_category
+        ON blog_posts (category_id);
+    `);
 
-  // Older local DBs may predate Written by.
-  try {
-    execSql(
-      `ALTER TABLE blog_posts ADD COLUMN author_trainer_id TEXT NOT NULL DEFAULT 'abdullah'`,
-    );
-  } catch {
-    // column already exists
+    try {
+      execSqliteDdl(
+        `ALTER TABLE blog_posts ADD COLUMN author_trainer_id TEXT NOT NULL DEFAULT 'abdullah'`,
+      );
+    } catch {
+      // column already exists
+    }
   }
 
   // Categories are admin-managed — do not re-seed defaults (would undo deletes).
@@ -216,10 +278,10 @@ async function ensureSchema(): Promise<void> {
 }
 
 /**
- * Returns true when the local SQLite file path is usable.
+ * Returns true when a blog database backend is available.
  */
 export function isBlogDbConfigured(): boolean {
-  return isSqliteConfigured();
+  return isDbConfigured();
 }
 
 /**
@@ -227,7 +289,7 @@ export function isBlogDbConfigured(): boolean {
  */
 export async function listBlogCategories(): Promise<BlogCategoryRecord[]> {
   await ensureSchema();
-  const rows = sql<CategoryRow>`
+  const rows = await sql<CategoryRow>`
     SELECT id, slug, label, description, badge_tone, sort_order,
            created_at, updated_at
     FROM blog_categories
@@ -243,7 +305,7 @@ export async function getBlogCategoryById(
   id: number,
 ): Promise<BlogCategoryRecord | null> {
   await ensureSchema();
-  const rows = sql<CategoryRow>`
+  const rows = await sql<CategoryRow>`
     SELECT id, slug, label, description, badge_tone, sort_order,
            created_at, updated_at
     FROM blog_categories WHERE id = ${id} LIMIT 1
@@ -264,14 +326,14 @@ export async function createBlogCategory(
   const badgeTone = normalizeBadgeTone(input.badgeTone);
   const sortOrder = Number.isFinite(input.sortOrder) ? Number(input.sortOrder) : 0;
 
-  const existing = sql<{ id: number }>`
+  const existing = await sql<{ id: number }>`
     SELECT id FROM blog_categories WHERE slug = ${slug} LIMIT 1
   `;
   if (existing.length > 0) {
     throw new DuplicateBlogSlugError("category", slug);
   }
 
-  const rows = sql<CategoryRow>`
+  const rows = await sql<CategoryRow>`
     INSERT INTO blog_categories (slug, label, description, badge_tone, sort_order)
     VALUES (${slug}, ${label}, ${description}, ${badgeTone}, ${sortOrder})
     RETURNING id, slug, label, description, badge_tone, sort_order,
@@ -290,7 +352,7 @@ export async function updateBlogCategory(
 ): Promise<BlogCategoryRecord | null> {
   await ensureSchema();
 
-  const current = sql<{ id: number }>`
+  const current = await sql<{ id: number }>`
     SELECT id FROM blog_categories WHERE id = ${id} LIMIT 1
   `;
   if (current.length === 0) return null;
@@ -301,21 +363,22 @@ export async function updateBlogCategory(
   const badgeTone = normalizeBadgeTone(input.badgeTone);
   const sortOrder = Number.isFinite(input.sortOrder) ? Number(input.sortOrder) : 0;
 
-  const duplicate = sql<{ id: number }>`
+  const duplicate = await sql<{ id: number }>`
     SELECT id FROM blog_categories WHERE slug = ${slug} AND id != ${id} LIMIT 1
   `;
   if (duplicate.length > 0) {
     throw new DuplicateBlogSlugError("category", slug);
   }
 
-  const rows = sql<CategoryRow>`
+  const updatedAt = nowIso();
+  const rows = await sql<CategoryRow>`
     UPDATE blog_categories
     SET slug = ${slug},
         label = ${label},
         description = ${description},
         badge_tone = ${badgeTone},
         sort_order = ${sortOrder},
-        updated_at = datetime('now')
+        updated_at = ${updatedAt}
     WHERE id = ${id}
     RETURNING id, slug, label, description, badge_tone, sort_order,
               created_at, updated_at
@@ -333,14 +396,14 @@ export async function deleteBlogCategory(id: number): Promise<boolean> {
   const category = await getBlogCategoryById(id);
   if (!category) return false;
 
-  const usage = sql<{ count: number }>`
+  const usage = await sql<{ count: number }>`
     SELECT COUNT(*) AS count FROM blog_posts WHERE category_id = ${id}
   `;
   if (Number(usage[0]?.count ?? 0) > 0) {
     throw new BlogCategoryInUseError(category.slug);
   }
 
-  const rows = sql<{ id: number }>`
+  const rows = await sql<{ id: number }>`
     DELETE FROM blog_categories WHERE id = ${id} RETURNING id
   `;
   return rows.length > 0;
@@ -375,7 +438,7 @@ export async function listBlogPosts({
   const like = cleanQuery ? `%${cleanQuery.toLowerCase()}%` : "";
 
   if (cleanQuery && statusFilter) {
-    const countRows = sql<{ count: number }>`
+    const countRows = await sql<{ count: number }>`
       SELECT COUNT(*) AS count
       FROM blog_posts p
       JOIN blog_categories c ON c.id = p.category_id
@@ -387,7 +450,7 @@ export async function listBlogPosts({
           OR lower(c.label) LIKE ${like}
         )
     `;
-    const rows = sql<PostRow>`
+    const rows = await sql<PostRow>`
       SELECT p.id, p.slug, p.category_id, c.slug AS category_slug, c.label AS category_label,
              p.title, p.excerpt, p.body, p.iso_date, p.read_time, p.image, p.image_alt,
              p.keywords, p.status, p.featured, p.author_trainer_id,
@@ -413,7 +476,7 @@ export async function listBlogPosts({
   }
 
   if (cleanQuery) {
-    const countRows = sql<{ count: number }>`
+    const countRows = await sql<{ count: number }>`
       SELECT COUNT(*) AS count
       FROM blog_posts p
       JOIN blog_categories c ON c.id = p.category_id
@@ -422,7 +485,7 @@ export async function listBlogPosts({
          OR lower(p.excerpt) LIKE ${like}
          OR lower(c.label) LIKE ${like}
     `;
-    const rows = sql<PostRow>`
+    const rows = await sql<PostRow>`
       SELECT p.id, p.slug, p.category_id, c.slug AS category_slug, c.label AS category_label,
              p.title, p.excerpt, p.body, p.iso_date, p.read_time, p.image, p.image_alt,
              p.keywords, p.status, p.featured, p.author_trainer_id,
@@ -445,10 +508,10 @@ export async function listBlogPosts({
   }
 
   if (statusFilter) {
-    const countRows = sql<{ count: number }>`
+    const countRows = await sql<{ count: number }>`
       SELECT COUNT(*) AS count FROM blog_posts WHERE status = ${statusFilter}
     `;
-    const rows = sql<PostRow>`
+    const rows = await sql<PostRow>`
       SELECT p.id, p.slug, p.category_id, c.slug AS category_slug, c.label AS category_label,
              p.title, p.excerpt, p.body, p.iso_date, p.read_time, p.image, p.image_alt,
              p.keywords, p.status, p.featured, p.author_trainer_id,
@@ -467,10 +530,10 @@ export async function listBlogPosts({
     };
   }
 
-  const countRows = sql<{ count: number }>`
+  const countRows = await sql<{ count: number }>`
     SELECT COUNT(*) AS count FROM blog_posts
   `;
-  const rows = sql<PostRow>`
+  const rows = await sql<PostRow>`
     SELECT p.id, p.slug, p.category_id, c.slug AS category_slug, c.label AS category_label,
            p.title, p.excerpt, p.body, p.iso_date, p.read_time, p.image, p.image_alt,
            p.keywords, p.status, p.featured, p.author_trainer_id,
@@ -494,7 +557,7 @@ export async function listBlogPosts({
  */
 export async function listPublishedBlogPosts(): Promise<BlogPostRecord[]> {
   await ensureSchema();
-  const rows = sql<PostRow>`
+  const rows = await sql<PostRow>`
     SELECT p.id, p.slug, p.category_id, c.slug AS category_slug, c.label AS category_label,
            p.title, p.excerpt, p.body, p.iso_date, p.read_time, p.image, p.image_alt,
            p.keywords, p.status, p.featured, p.author_trainer_id,
@@ -514,7 +577,7 @@ export async function getBlogPostById(
   id: number,
 ): Promise<BlogPostRecord | null> {
   await ensureSchema();
-  const rows = sql<PostRow>`
+  const rows = await sql<PostRow>`
     SELECT p.id, p.slug, p.category_id, c.slug AS category_slug, c.label AS category_label,
            p.title, p.excerpt, p.body, p.iso_date, p.read_time, p.image, p.image_alt,
            p.keywords, p.status, p.featured, p.author_trainer_id,
@@ -537,7 +600,7 @@ export async function getPublishedBlogPostBySlug(
   if (!clean) return null;
 
   await ensureSchema();
-  const rows = sql<PostRow>`
+  const rows = await sql<PostRow>`
     SELECT p.id, p.slug, p.category_id, c.slug AS category_slug, c.label AS category_label,
            p.title, p.excerpt, p.body, p.iso_date, p.read_time, p.image, p.image_alt,
            p.keywords, p.status, p.featured, p.author_trainer_id,
@@ -577,14 +640,14 @@ export async function createBlogPost(
   const authorTrainerId =
     (input.authorTrainerId ?? "").trim() || "abdullah";
 
-  const existing = sql<{ id: number }>`
+  const existing = await sql<{ id: number }>`
     SELECT id FROM blog_posts WHERE slug = ${slug} LIMIT 1
   `;
   if (existing.length > 0) {
     throw new DuplicateBlogSlugError("post", slug);
   }
 
-  const rows = sql<{ id: number }>`
+  const rows = await sql<{ id: number }>`
     INSERT INTO blog_posts (
       slug, category_id, title, excerpt, body, iso_date, read_time,
       image, image_alt, keywords, status, featured, author_trainer_id
@@ -634,14 +697,15 @@ export async function updateBlogPost(
   const authorTrainerId =
     (input.authorTrainerId ?? "").trim() || "abdullah";
 
-  const duplicate = sql<{ id: number }>`
+  const duplicate = await sql<{ id: number }>`
     SELECT id FROM blog_posts WHERE slug = ${slug} AND id != ${id} LIMIT 1
   `;
   if (duplicate.length > 0) {
     throw new DuplicateBlogSlugError("post", slug);
   }
 
-  sql`
+  const updatedAt = nowIso();
+  await sql`
     UPDATE blog_posts
     SET slug = ${slug},
         category_id = ${category.id},
@@ -656,7 +720,7 @@ export async function updateBlogPost(
         status = ${status},
         featured = ${featured},
         author_trainer_id = ${authorTrainerId},
-        updated_at = datetime('now')
+        updated_at = ${updatedAt}
     WHERE id = ${id}
   `;
 
@@ -668,7 +732,7 @@ export async function updateBlogPost(
  */
 export async function deleteBlogPost(id: number): Promise<boolean> {
   await ensureSchema();
-  const rows = sql<{ id: number }>`
+  const rows = await sql<{ id: number }>`
     DELETE FROM blog_posts WHERE id = ${id} RETURNING id
   `;
   return rows.length > 0;
@@ -679,7 +743,7 @@ export async function deleteBlogPost(id: number): Promise<boolean> {
  */
 export async function getBlogPostCount(): Promise<number> {
   await ensureSchema();
-  const rows = sql<{ count: number }>`
+  const rows = await sql<{ count: number }>`
     SELECT COUNT(*) AS count FROM blog_posts
   `;
   return Number(rows[0]?.count ?? 0);

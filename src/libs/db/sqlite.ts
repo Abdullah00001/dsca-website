@@ -1,5 +1,6 @@
 /**
  * @fileoverview Local SQLite access via Node built-in `node:sqlite`.
+ * Used when `DATABASE_URL` is unset (local/dev). Preview/prod should set Neon.
  * Default file: `data/dsca.db` (override with `SQLITE_PATH`).
  * @module libs/db/sqlite
  */

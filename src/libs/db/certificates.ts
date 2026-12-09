@@ -1,11 +1,16 @@
 /**
- * @fileoverview SQLite repository for DSCA student certificates (`data/dsca.db`).
+ * @fileoverview Certificate repository (Neon on preview/prod, SQLite locally).
  * @module libs/db/certificates
  */
 
 import "server-only";
 
-import { execSql, sql } from "@/libs/db/sqlite";
+import {
+  execSqliteDdl,
+  getDbDriver,
+  nowIso,
+  sql,
+} from "@/libs/db/client";
 
 export interface CertificateRecord {
   id: number;
@@ -53,22 +58,50 @@ let schemaReady = false;
 
 async function ensureSchema(): Promise<void> {
   if (schemaReady) return;
-  execSql(`
-    CREATE TABLE IF NOT EXISTS certificates (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      roll TEXT NOT NULL UNIQUE,
-      student_name TEXT NOT NULL,
-      course_name TEXT NOT NULL,
-      issue_date TEXT NOT NULL DEFAULT '',
-      certificate_pdf TEXT NOT NULL DEFAULT '',
-      wp_post_id INTEGER,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    CREATE INDEX IF NOT EXISTS idx_certificates_roll_lower
-      ON certificates (lower(trim(roll)));
-  `);
+
+  if (getDbDriver() === "neon") {
+    await sql`
+      CREATE TABLE IF NOT EXISTS certificates (
+        id SERIAL PRIMARY KEY,
+        roll TEXT NOT NULL UNIQUE,
+        student_name TEXT NOT NULL,
+        course_name TEXT NOT NULL,
+        issue_date TEXT NOT NULL DEFAULT '',
+        certificate_pdf TEXT NOT NULL DEFAULT '',
+        wp_post_id INTEGER,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_certificates_roll_lower
+      ON certificates (lower(trim(roll)))
+    `;
+  } else {
+    execSqliteDdl(`
+      CREATE TABLE IF NOT EXISTS certificates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        roll TEXT NOT NULL UNIQUE,
+        student_name TEXT NOT NULL,
+        course_name TEXT NOT NULL,
+        issue_date TEXT NOT NULL DEFAULT '',
+        certificate_pdf TEXT NOT NULL DEFAULT '',
+        wp_post_id INTEGER,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX IF NOT EXISTS idx_certificates_roll_lower
+        ON certificates (lower(trim(roll)));
+    `);
+  }
+
   schemaReady = true;
+}
+
+function asText(value: unknown): string {
+  if (value == null) return "";
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
 }
 
 function mapRow(row: CertificateRow): CertificateRecord {
@@ -79,8 +112,8 @@ function mapRow(row: CertificateRow): CertificateRecord {
     courseName: row.course_name,
     issueDate: row.issue_date ?? "",
     certificatePdf: row.certificate_pdf ?? "",
-    createdAt: row.created_at ?? "",
-    updatedAt: row.updated_at ?? "",
+    createdAt: asText(row.created_at),
+    updatedAt: asText(row.updated_at),
   };
 }
 
@@ -94,7 +127,7 @@ export async function verifyCertificateByCode(
   if (!clean) return null;
 
   await ensureSchema();
-  const rows = sql<
+  const rows = await sql<
     Pick<
       CertificateRow,
       | "roll"
@@ -147,7 +180,7 @@ export async function listCertificates({
 
   if (cleanQuery) {
     const like = `%${cleanQuery.toLowerCase()}%`;
-    const countRows = sql<{ count: number }>`
+    const countRows = await sql<{ count: number }>`
       SELECT COUNT(*) AS count
       FROM certificates
       WHERE lower(roll) LIKE ${like}
@@ -155,7 +188,7 @@ export async function listCertificates({
          OR lower(course_name) LIKE ${like}
     `;
 
-    const rows = sql<CertificateRow>`
+    const rows = await sql<CertificateRow>`
       SELECT id, roll, student_name, course_name, issue_date, certificate_pdf,
              created_at, updated_at
       FROM certificates
@@ -174,11 +207,11 @@ export async function listCertificates({
     };
   }
 
-  const countRows = sql<{ count: number }>`
+  const countRows = await sql<{ count: number }>`
     SELECT COUNT(*) AS count FROM certificates
   `;
 
-  const rows = sql<CertificateRow>`
+  const rows = await sql<CertificateRow>`
     SELECT id, roll, student_name, course_name, issue_date, certificate_pdf,
            created_at, updated_at
     FROM certificates
@@ -195,11 +228,11 @@ export async function listCertificates({
 }
 
 /**
- * Total count of certificates in local SQLite.
+ * Total count of certificates.
  */
 export async function getCertificateCount(): Promise<number> {
   await ensureSchema();
-  const rows = sql<{ count: number }>`
+  const rows = await sql<{ count: number }>`
     SELECT COUNT(*) AS count FROM certificates
   `;
   return Number(rows[0]?.count ?? 0);
@@ -218,7 +251,7 @@ export async function createCertificate(
   const issueDate = (input.issueDate ?? "").trim();
   const certificatePdf = (input.certificatePdf ?? "").trim();
 
-  const existing = sql<{ id: number }>`
+  const existing = await sql<{ id: number }>`
     SELECT id FROM certificates WHERE lower(trim(roll)) = lower(trim(${roll})) LIMIT 1
   `;
 
@@ -226,7 +259,7 @@ export async function createCertificate(
     throw new DuplicateRollError(roll);
   }
 
-  const rows = sql<CertificateRow>`
+  const rows = await sql<CertificateRow>`
     INSERT INTO certificates (roll, student_name, course_name, issue_date, certificate_pdf)
     VALUES (${roll}, ${studentName}, ${courseName}, ${issueDate}, ${certificatePdf})
     RETURNING id, roll, student_name, course_name, issue_date, certificate_pdf,
@@ -245,7 +278,7 @@ export async function updateCertificate(
 ): Promise<CertificateRecord | null> {
   await ensureSchema();
 
-  const current = sql<{ id: number }>`
+  const current = await sql<{ id: number }>`
     SELECT id FROM certificates WHERE id = ${id} LIMIT 1
   `;
 
@@ -256,8 +289,9 @@ export async function updateCertificate(
   const courseName = input.courseName.trim();
   const issueDate = (input.issueDate ?? "").trim();
   const certificatePdf = (input.certificatePdf ?? "").trim();
+  const updatedAt = nowIso();
 
-  const duplicate = sql<{ id: number }>`
+  const duplicate = await sql<{ id: number }>`
     SELECT id FROM certificates
     WHERE lower(trim(roll)) = lower(trim(${roll})) AND id != ${id}
     LIMIT 1
@@ -267,14 +301,14 @@ export async function updateCertificate(
     throw new DuplicateRollError(roll);
   }
 
-  const rows = sql<CertificateRow>`
+  const rows = await sql<CertificateRow>`
     UPDATE certificates
     SET roll = ${roll},
         student_name = ${studentName},
         course_name = ${courseName},
         issue_date = ${issueDate},
         certificate_pdf = ${certificatePdf},
-        updated_at = datetime('now')
+        updated_at = ${updatedAt}
     WHERE id = ${id}
     RETURNING id, roll, student_name, course_name, issue_date, certificate_pdf,
               created_at, updated_at
@@ -290,7 +324,7 @@ export async function getCertificateById(
   id: number,
 ): Promise<CertificateRecord | null> {
   await ensureSchema();
-  const rows = sql<CertificateRow>`
+  const rows = await sql<CertificateRow>`
     SELECT id, roll, student_name, course_name, issue_date, certificate_pdf,
            created_at, updated_at
     FROM certificates WHERE id = ${id} LIMIT 1
@@ -304,7 +338,7 @@ export async function getCertificateById(
  */
 export async function deleteCertificate(id: number): Promise<boolean> {
   await ensureSchema();
-  const rows = sql<{ id: number }>`
+  const rows = await sql<{ id: number }>`
     DELETE FROM certificates WHERE id = ${id} RETURNING id
   `;
   return rows.length > 0;
