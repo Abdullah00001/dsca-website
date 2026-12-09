@@ -310,6 +310,11 @@
   color: #0a7a4b;
 }
 
+.statusArchived {
+  background: #f3eee4;
+  color: #8a6a2f;
+}
+
 .hint {
   margin: 0 0 12px;
   font: 500 12px / 1.45 var(--font-body);

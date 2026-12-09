@@ -36,7 +36,7 @@ const postSchema = z.object({
     .default(""),
   imageAlt: z.string().trim().max(200).optional().default(""),
   keywords: z.string().trim().max(400).optional().default(""),
-  status: z.enum(["draft", "published"]).optional().default("draft"),
+  status: z.enum(["draft", "published", "archived"]).optional().default("draft"),
   featured: z.boolean().optional().default(false),
   authorTrainerId: z
     .string()
@@ -63,7 +63,9 @@ export async function GET(request: Request) {
   const query = searchParams.get("q") ?? "";
   const statusParam = searchParams.get("status") ?? "all";
   const status =
-    statusParam === "draft" || statusParam === "published"
+    statusParam === "draft" ||
+    statusParam === "published" ||
+    statusParam === "archived"
       ? statusParam
       : "all";
   const page = Number(searchParams.get("page") ?? "1") || 1;

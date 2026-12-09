@@ -15,7 +15,7 @@ import {
   ADMIN_BLOG_CREATE_PATH,
   adminBlogEditPath,
 } from "@/libs/admin-paths";
-import type { BlogPostRecord } from "@/libs/db/blog";
+import type { BlogPostRecord, BlogPostStatus } from "@/libs/db/blog";
 import styles from "@/features/blog/styles/admin-blog.module.css";
 
 export type AdminBlogListViewProps = {
@@ -25,8 +25,21 @@ export type AdminBlogListViewProps = {
 
 const PAGE_LIMIT = 25;
 
+type StatusFilter = "all" | BlogPostStatus;
+
+type PendingAction =
+  | { kind: "archive"; post: BlogPostRecord }
+  | { kind: "restore"; post: BlogPostRecord }
+  | { kind: "delete"; post: BlogPostRecord };
+
+function statusPillClass(status: BlogPostStatus): string {
+  if (status === "published") return styles.statusPublished;
+  if (status === "archived") return styles.statusArchived;
+  return styles.statusDraft;
+}
+
 /**
- * Posts registry with search, filters, and links to create/edit.
+ * Posts registry with search, filters, archive, and permanent delete.
  */
 export function AdminBlogListView({
   initialItems,
@@ -37,20 +50,16 @@ export function AdminBlogListView({
   const [total, setTotal] = useState(initialTotal);
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "published">(
-    "all",
-  );
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [loadingList, setLoadingList] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<BlogPostRecord | null>(
-    null,
-  );
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<PendingAction | null>(null);
   const [status, setStatus] = useState<{ text: string; tone?: "error" }>({
     text: "",
   });
 
   const loadPosts = useCallback(
-    async (q: string, targetPage: number, filter: typeof statusFilter) => {
+    async (q: string, targetPage: number, filter: StatusFilter) => {
       setLoadingList(true);
       try {
         const params = new URLSearchParams({
@@ -85,27 +94,74 @@ export function AdminBlogListView({
     return () => clearTimeout(timer);
   }, [searchQuery, statusFilter, loadPosts]);
 
-  async function confirmDelete() {
-    if (!pendingDelete) return;
-    const record = pendingDelete;
-    setDeleting(true);
+  async function confirmPending() {
+    if (!pending) return;
+    const action = pending;
+    setBusy(true);
     try {
-      const response = await fetch(`/api/admin/blog/posts/${record.id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) {
-        setStatus({ text: "Could not delete post.", tone: "error" });
-        return;
+      if (action.kind === "delete") {
+        const response = await fetch(
+          `/api/admin/blog/posts/${action.post.id}`,
+          { method: "DELETE" },
+        );
+        if (!response.ok) {
+          setStatus({ text: "Could not permanently delete post.", tone: "error" });
+          return;
+        }
+        setStatus({ text: `Permanently deleted “${action.post.title}”.` });
+      } else {
+        const nextStatus: BlogPostStatus =
+          action.kind === "archive" ? "archived" : "draft";
+        const response = await fetch(
+          `/api/admin/blog/posts/${action.post.id}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: nextStatus }),
+          },
+        );
+        if (!response.ok) {
+          setStatus({
+            text:
+              action.kind === "archive"
+                ? "Could not archive post."
+                : "Could not restore post.",
+            tone: "error",
+          });
+          return;
+        }
+        setStatus({
+          text:
+            action.kind === "archive"
+              ? `Archived “${action.post.title}” — hidden from public listing.`
+              : `Restored “${action.post.title}” as draft.`,
+        });
       }
-      setStatus({ text: `Deleted “${record.title}”.` });
-      setPendingDelete(null);
+      setPending(null);
       await loadPosts(searchQuery, page, statusFilter);
+      router.refresh();
     } finally {
-      setDeleting(false);
+      setBusy(false);
     }
   }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
+
+  const dialogTitle =
+    pending?.kind === "delete"
+      ? "Permanently delete this post?"
+      : pending?.kind === "archive"
+        ? "Archive this post?"
+        : pending?.kind === "restore"
+          ? "Restore this post?"
+          : "";
+
+  const dialogConfirm =
+    pending?.kind === "delete"
+      ? "Delete forever"
+      : pending?.kind === "archive"
+        ? "Archive"
+        : "Restore to draft";
 
   return (
     <AdminShell
@@ -130,7 +186,8 @@ export function AdminBlogListView({
               All posts {loadingList ? "…" : ""}
             </h2>
             <p className={adminStyles.cardHint}>
-              Published rows appear on the public <code>/blog</code> hub.
+              Published = public listing. Archive = hide from site but keep in
+              admin. Permanent delete removes the post entirely.
             </p>
           </div>
           <div className={styles.toolbar}>
@@ -145,14 +202,13 @@ export function AdminBlogListView({
               className={styles.selectInput}
               value={statusFilter}
               onChange={(event) =>
-                setStatusFilter(
-                  event.target.value as "all" | "draft" | "published",
-                )
+                setStatusFilter(event.target.value as StatusFilter)
               }
             >
               <option value="all">All statuses</option>
               <option value="published">Published</option>
               <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
             </select>
           </div>
         </div>
@@ -199,11 +255,7 @@ export function AdminBlogListView({
                       <td>{item.categoryLabel}</td>
                       <td>
                         <span
-                          className={`${styles.statusPill} ${
-                            item.status === "published"
-                              ? styles.statusPublished
-                              : styles.statusDraft
-                          }`}
+                          className={`${styles.statusPill} ${statusPillClass(item.status)}`}
                         >
                           {item.status}
                         </span>
@@ -230,12 +282,35 @@ export function AdminBlogListView({
                           >
                             Edit
                           </button>
+                          {item.status === "archived" ? (
+                            <button
+                              type="button"
+                              className={styles.miniBtn}
+                              onClick={() =>
+                                setPending({ kind: "restore", post: item })
+                              }
+                            >
+                              Restore
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className={styles.miniBtn}
+                              onClick={() =>
+                                setPending({ kind: "archive", post: item })
+                              }
+                            >
+                              Archive
+                            </button>
+                          )}
                           <button
                             type="button"
                             className={`${styles.miniBtn} ${styles.miniDanger}`}
-                            onClick={() => setPendingDelete(item)}
+                            onClick={() =>
+                              setPending({ kind: "delete", post: item })
+                            }
                           >
-                            Delete
+                            Delete forever
                           </button>
                         </div>
                       </td>
@@ -277,23 +352,37 @@ export function AdminBlogListView({
       </div>
 
       <AdminConfirmDialog
-        open={pendingDelete !== null}
-        title="Delete this post?"
+        open={pending !== null}
+        title={dialogTitle}
         description={
-          pendingDelete ? (
-            <>
-              <strong>{pendingDelete.title}</strong> will be removed from admin
-              and the public <code>/blog/{pendingDelete.slug}</code> page. This
-              cannot be undone.
-            </>
+          pending ? (
+            pending.kind === "delete" ? (
+              <>
+                <strong>{pending.post.title}</strong> will be removed forever
+                from admin and <code>/blog/{pending.post.slug}</code>. Cover and
+                inline images on Spaces are deleted too. This cannot be undone.
+              </>
+            ) : pending.kind === "archive" ? (
+              <>
+                <strong>{pending.post.title}</strong> will leave the public{" "}
+                <code>/blog</code> listing and detail page, but stay in admin so
+                you can restore it later.
+              </>
+            ) : (
+              <>
+                <strong>{pending.post.title}</strong> will become a{" "}
+                <strong>draft</strong> again (still not public until you
+                publish).
+              </>
+            )
           ) : null
         }
-        confirmLabel="Delete post"
-        busy={deleting}
+        confirmLabel={dialogConfirm}
+        busy={busy}
         onCancel={() => {
-          if (!deleting) setPendingDelete(null);
+          if (!busy) setPending(null);
         }}
-        onConfirm={() => void confirmDelete()}
+        onConfirm={() => void confirmPending()}
       />
     </AdminShell>
   );

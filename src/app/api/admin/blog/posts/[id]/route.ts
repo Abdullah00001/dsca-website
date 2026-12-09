@@ -13,6 +13,8 @@ import {
   deleteBlogPost,
   getBlogPostById,
   updateBlogPost,
+  updateBlogPostStatus,
+  type BlogPostStatus,
 } from "@/libs/db/blog";
 import {
   collectBlogMediaUrls,
@@ -41,13 +43,17 @@ const postSchema = z.object({
     .default(""),
   imageAlt: z.string().trim().max(200).optional().default(""),
   keywords: z.string().trim().max(400).optional().default(""),
-  status: z.enum(["draft", "published"]).optional().default("draft"),
+  status: z.enum(["draft", "published", "archived"]).optional().default("draft"),
   featured: z.boolean().optional().default(false),
   authorTrainerId: z
     .string()
     .trim()
     .min(1, "Written by is required")
     .refine(isKnownTrainerId, "Pick a trainer from the list"),
+});
+
+const statusOnlySchema = z.object({
+  status: z.enum(["draft", "published", "archived"]),
 });
 
 type RouteContext = {
@@ -130,6 +136,56 @@ export async function PUT(request: Request, context: RouteContext) {
   }
 }
 
+/**
+ * Lightweight status change: archive / restore / publish without rewriting the post.
+ */
+export async function PATCH(request: Request, context: RouteContext) {
+  const denied = await authorize();
+  if (denied) return denied;
+
+  const { id } = await context.params;
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return NextResponse.json({ error: "Invalid id" }, { status: 400 });
+  }
+
+  const existing = await getBlogPostById(numericId);
+  if (!existing) {
+    return NextResponse.json({ error: "Post not found" }, { status: 404 });
+  }
+
+  let json: unknown;
+  try {
+    json = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = statusOnlySchema.safeParse(json);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Invalid status." },
+      { status: 400 },
+    );
+  }
+
+  const nextStatus = parsed.data.status as BlogPostStatus;
+  const post = await updateBlogPostStatus(numericId, nextStatus);
+  if (!post) {
+    return NextResponse.json({ error: "Post not found" }, { status: 404 });
+  }
+
+  revalidatePath("/blog");
+  revalidatePath(`/blog/${existing.slug}`);
+  revalidatePath(`/blog/${post.slug}`);
+  revalidatePath("/sitemap-blog.xml");
+
+  return NextResponse.json({ ok: true, post });
+}
+
+/**
+ * Permanent delete — removes the row and owned Spaces media.
+ */
 export async function DELETE(_request: Request, context: RouteContext) {
   const denied = await authorize();
   if (denied) return denied;

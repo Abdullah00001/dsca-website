@@ -16,7 +16,8 @@ import {
 
 /** Badge color as `#rrggbb` (legacy gold/mint/peach/lilac names still accepted on write). */
 export type BlogBadgeTone = string;
-export type BlogPostStatus = "draft" | "published";
+/** `published` = public listing; `draft` = admin only; `archived` = hidden from public, kept in admin. */
+export type BlogPostStatus = "draft" | "published" | "archived";
 
 export interface BlogCategoryRecord {
   id: number;
@@ -128,7 +129,8 @@ function normalizeBadgeTone(value: string | undefined): BlogBadgeTone {
 }
 
 function normalizeStatus(value: string | undefined): BlogPostStatus {
-  return value === "published" ? "published" : "draft";
+  if (value === "published" || value === "archived") return value;
+  return "draft";
 }
 
 function asText(value: unknown): string {
@@ -434,7 +436,9 @@ export async function listBlogPosts({
   const offset = (safePage - 1) * safeLimit;
   const cleanQuery = query.trim();
   const statusFilter =
-    status === "draft" || status === "published" ? status : null;
+    status === "draft" || status === "published" || status === "archived"
+      ? status
+      : null;
   const like = cleanQuery ? `%${cleanQuery.toLowerCase()}%` : "";
 
   if (cleanQuery && statusFilter) {
@@ -728,7 +732,29 @@ export async function updateBlogPost(
 }
 
 /**
- * Deletes a blog post by id.
+ * Sets only the post status (archive / restore / publish without rewriting body).
+ */
+export async function updateBlogPostStatus(
+  id: number,
+  status: BlogPostStatus,
+): Promise<BlogPostRecord | null> {
+  await ensureSchema();
+  const current = await getBlogPostById(id);
+  if (!current) return null;
+
+  const nextStatus = normalizeStatus(status);
+  const updatedAt = nowIso();
+  await sql`
+    UPDATE blog_posts
+    SET status = ${nextStatus},
+        updated_at = ${updatedAt}
+    WHERE id = ${id}
+  `;
+  return getBlogPostById(id);
+}
+
+/**
+ * Permanently deletes a blog post by id.
  */
 export async function deleteBlogPost(id: number): Promise<boolean> {
   await ensureSchema();

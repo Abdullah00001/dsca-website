@@ -41,7 +41,7 @@ type FormState = {
   image: string;
   imageAlt: string;
   keywords: string;
-  status: "draft" | "published";
+  status: "draft" | "published" | "archived";
   featured: boolean;
   authorTrainerId: string;
 };
@@ -314,7 +314,8 @@ export function AdminBlogFormView({
                 {mode === "edit" ? "Edit post" : "Create post"}
               </h2>
               <p className={adminStyles.cardHint}>
-                Goes live on public <code>/blog</code> when status is Published.
+                Published = public listing. Archive hides from the site; draft stays
+                admin-only.
               </p>
             </div>
             <div className={adminStyles.actions}>
@@ -536,8 +537,9 @@ export function AdminBlogFormView({
                     }))
                   }
                 >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
+                  <option value="draft">Draft (admin only)</option>
+                  <option value="published">Published (public listing)</option>
+                  <option value="archived">Archived (hidden from site)</option>
                 </select>
               </label>
 
