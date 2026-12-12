@@ -57,7 +57,7 @@ Configure on **dhakaspecialitycoffeeacademy/dsca-website** → Settings → Secr
 | Secret | Purpose |
 |--------|---------|
 | `VPS_HOST` | VPS public IP (e.g. `152.42.206.248`) |
-| `VPS_USER` | SSH user (e.g. `root`) |
+| `VPS_USER` | SSH user — must be **`deploy`** (not `root`) |
 | `VPS_SSH_PRIVATE_KEY` | Deploy private key (full PEM / OpenSSH block) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key baked into the client build |
 | `S3_PUBLIC_URL` | Spaces public base URL (Next `images.remotePatterns`) |
@@ -113,13 +113,22 @@ grep '"rt":[1-9]' /var/www/dsca/logs/nginx-access.log | tail
 
 Nginx log format + site config live in [`deploy/nginx/dsca.conf`](../deploy/nginx/dsca.conf). Logrotate: [`deploy/logrotate/dsca`](../deploy/logrotate/dsca).
 
-Useful commands on the VPS:
+### SSH users
+
+| User | Access |
+|------|--------|
+| **`deploy`** | App owner. Password + CI deploy key. Runs pm2. Limited sudo for nginx reload. |
+| **`root`** | **Password login disabled** (`PermitRootLogin prohibit-password`). Key-only emergency access. |
+
+CI must SSH as `deploy` (`VPS_USER=deploy`). App paths under `/var/www/dsca` are owned by `deploy`.
+
+Useful commands on the VPS (as `deploy`):
 
 ```bash
 pm2 status
 pm2 logs dsca
 tail -f /var/www/dsca/logs/nginx-access.log
-nginx -t && systemctl reload nginx
+sudo nginx -t && sudo systemctl reload nginx
 curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3000/
 ```
 

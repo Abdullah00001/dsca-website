@@ -85,6 +85,7 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
+          # VPS_USER must be `deploy` (root password SSH is disabled).
           ssh "${VPS_USER}@${VPS_HOST}" 'bash -s' <<'REMOTE'
           set -euo pipefail
           cd /var/www/dsca
