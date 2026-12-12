@@ -30,7 +30,7 @@ const PEEK_W = 300;
  */
 export function CoursesSection() {
   const rootRef = useRef<HTMLElement>(null);
-  const rowsRef = useRef<HTMLDivElement>(null);
+  const rowsRef = useRef<HTMLUListElement>(null);
   const peekRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -415,51 +415,51 @@ export function CoursesSection() {
           {COURSES_CONTENT.lead}
         </p>
 
-        <div ref={rowsRef} className={styles.rows} role="list">
+        <ul ref={rowsRef} className={styles.rows}>
           {COURSES_CONTENT.courses.map((course, index) => (
-            <Link
-              key={course.id}
-              href={
-                listCourseDetailSlugs().includes(courseSlug(course.id))
-                  ? coursePath(course.id)
-                  : "/courses"
-              }
-              className={styles.row}
-              role="listitem"
-              data-index={index}
-              prefetch
-            >
-              <div className={styles.body}>
-                <span className={styles.index}>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <div className={styles.copy}>
-                  <h3 className={styles.name}>{course.name}</h3>
-                  <small className={styles.best}>
-                    Best for: {course.bestFor}
-                  </small>
-                </div>
-                <span className={styles.meta}>
-                  <span className={styles.duration}>{course.duration}</span>
-                  <span className={styles.priceLine}>
-                    <DiscountBadge off={COURSES_CONTENT.discount} />
-                    <span className={styles.price}>{course.price}</span>
+            <li key={course.id} className={styles.rowItem}>
+              <Link
+                href={
+                  listCourseDetailSlugs().includes(courseSlug(course.id))
+                    ? coursePath(course.id)
+                    : "/courses"
+                }
+                className={styles.row}
+                data-index={index}
+                prefetch
+              >
+                <div className={styles.body}>
+                  <span className={styles.index}>
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                </span>
-              </div>
+                  <div className={styles.copy}>
+                    <h3 className={styles.name}>{course.name}</h3>
+                    <small className={styles.best}>
+                      Best for: {course.bestFor}
+                    </small>
+                  </div>
+                  <span className={styles.meta}>
+                    <span className={styles.duration}>{course.duration}</span>
+                    <span className={styles.priceLine}>
+                      <DiscountBadge off={COURSES_CONTENT.discount} />
+                      <span className={styles.price}>{course.price}</span>
+                    </span>
+                  </span>
+                </div>
 
-              <div className={styles.thumb} aria-hidden="true">
-                <Image
-                  src={course.image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 1024px) 42vw, 220px"
-                  className={styles.thumbImg}
-                />
-              </div>
-            </Link>
+                <div className={styles.thumb} aria-hidden="true">
+                  <Image
+                    src={course.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 1024px) 42vw, 220px"
+                    className={styles.thumbImg}
+                  />
+                </div>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
 
         <div className={styles.cta} data-courses-animate="cta">
           <Button href={COURSES_CONTENT.cta.href}>

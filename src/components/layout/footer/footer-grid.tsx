@@ -48,7 +48,7 @@ export function FooterGrid() {
       </div>
 
       <div>
-        <h4>Quick Links</h4>
+        <h2 className={styles.heading}>Quick Links</h2>
         {FOOTER_QUICK_LINKS.map((item) => (
           <Link key={item.href} href={item.href}>
             {item.label}
@@ -57,7 +57,7 @@ export function FooterGrid() {
       </div>
 
       <div>
-        <h4>Barista Courses by Area</h4>
+        <h2 className={styles.heading}>Barista Courses by Area</h2>
         <div className={styles.ar2}>
           {FOOTER_AREA_LINKS.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -68,7 +68,7 @@ export function FooterGrid() {
       </div>
 
       <div>
-        <h4>Visit DSCA</h4>
+        <h2 className={styles.heading}>Visit DSCA</h2>
         <p>{SITE_CONTACT.address}</p>
         <span className={styles.chipf}>{SITE_CONTACT.hours}</span>
         <a href={SITE_CONTACT.phoneHref} className={styles.chipf}>

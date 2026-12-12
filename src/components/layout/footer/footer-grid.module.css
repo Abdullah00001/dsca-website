@@ -35,7 +35,7 @@
   max-width: 340px;
 }
 
-.ftgrid h4 {
+.heading {
   margin: 0 0 16px;
   font: 700 12px var(--font-body);
   letter-spacing: 0.18em;

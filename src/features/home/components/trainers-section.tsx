@@ -209,31 +209,27 @@ export function TrainersSection({
         </div>
       </div>
 
-      <div className={`${styles.track} ${layout.in}`} role="list">
+      <ul className={`${styles.track} ${layout.in}`}>
         {trainers.map((trainer) => (
-          <Link
-            key={trainer.id}
-            href={trainer.href}
-            className={styles.card}
-            role="listitem"
-            prefetch
-          >
-            <div className={styles.photo}>
-              <Image
-                src={trainer.image}
-                alt={`${trainer.name}, ${trainer.role}`}
-                fill
-                sizes="(max-width: 900px) 78vw, 25vw"
-                className={styles.img}
-              />
-            </div>
-            <div className={styles.copy}>
-              <h3 className={styles.name}>{trainer.name}</h3>
-              <small className={styles.role}>{trainer.role}</small>
-            </div>
-          </Link>
+          <li key={trainer.id} className={styles.trackItem}>
+            <Link href={trainer.href} className={styles.card} prefetch>
+              <div className={styles.photo}>
+                <Image
+                  src={trainer.image}
+                  alt={`${trainer.name}, ${trainer.role}`}
+                  fill
+                  sizes="(max-width: 900px) 78vw, 25vw"
+                  className={styles.img}
+                />
+              </div>
+              <div className={styles.copy}>
+                <h3 className={styles.name}>{trainer.name}</h3>
+                <small className={styles.role}>{trainer.role}</small>
+              </div>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <div className={`${styles.cta} ${layout.in}`} data-trainers-animate="cta">
         <Button href={TRAINERS_CONTENT.cta.href} variant="line">

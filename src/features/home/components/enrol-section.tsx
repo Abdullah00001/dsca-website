@@ -452,7 +452,7 @@ export function EnrolForm({
                     aria-haspopup="listbox"
                     aria-expanded={courseOpen}
                     aria-controls={listboxId}
-                    aria-labelledby={`${ENROL_CONTENT.fields.course.id}-label`}
+                    aria-labelledby={`${ENROL_CONTENT.fields.course.id}-label ${ENROL_CONTENT.fields.course.id}-value`}
                     disabled={status === "submitting"}
                     onClick={() => setCourseOpen((open) => !open)}
                     onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
@@ -462,7 +462,12 @@ export function EnrolForm({
                       }
                     }}
                   >
-                    <span className={styles.selectValue}>{course.label}</span>
+                    <span
+                      id={`${ENROL_CONTENT.fields.course.id}-value`}
+                      className={styles.selectValue}
+                    >
+                      {course.label}
+                    </span>
                     <span className={styles.selectChevron} aria-hidden="true">
                       ▾
                     </span>
