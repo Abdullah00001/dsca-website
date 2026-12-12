@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   Bricolage_Grotesque,
   Instrument_Serif,
   Figtree,
 } from "next/font/google";
 import { SiteShell } from "@/components/layout";
-import { getPublicAnnouncement } from "@/features/announcement/lib/announcement-public";
-import { getPublicOffer } from "@/features/offer/lib/offer-public";
+import { AnnouncementLoader } from "@/features/announcement/components/announcement-loader";
+import { OfferLoader } from "@/features/offer/components/offer-loader";
 import { constructMetadata, getOrganizationJsonLd } from "@/libs/seo";
 import "./globals.css";
 
@@ -34,6 +35,8 @@ const figtree = Figtree({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  // Body copy is not the LCP candidate — don't contend with the hero logo.
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -45,16 +48,12 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: ReactNode;
 }) {
   const jsonLd = getOrganizationJsonLd();
-  const [announcement, offer] = await Promise.all([
-    getPublicAnnouncement(),
-    getPublicOffer(),
-  ]);
 
   return (
     <html
@@ -76,7 +75,18 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-fg">
-        <SiteShell announcement={announcement} offer={offer}>
+        <SiteShell
+          announcement={
+            <Suspense fallback={null}>
+              <AnnouncementLoader />
+            </Suspense>
+          }
+          offer={
+            <Suspense fallback={null}>
+              <OfferLoader />
+            </Suspense>
+          }
+        >
           {children}
         </SiteShell>
       </body>

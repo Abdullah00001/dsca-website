@@ -9,7 +9,7 @@ import { HERO_POSTER_SRC } from "@/features/home/lib/hero-content";
 /**
  * Home landing route.
  *
- * @returns Home feature view with early LCP poster preload.
+ * @returns Home feature view with early poster preload (first paint).
  */
 export default function HomePage() {
   return (

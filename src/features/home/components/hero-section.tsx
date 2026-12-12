@@ -6,7 +6,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,23 +51,19 @@ function canLoadHeroVideo(): boolean {
 }
 
 /**
- * Hero mark image shared by the start slot and flying logo.
+ * Flying logo mark as a CSS background (not an img element).
+ * Late-mounted next/image was stealing mobile LCP from the poster
+ * (Lighthouse: flyerLogo load-delay ~80% of a 6–9s LCP).
  *
- * @param props - Whether this instance is the LCP-critical start mark.
- * @returns Optimized hero logo image.
+ * @returns Decorative brand mark for the fixed flyer shell.
  */
-function HeroLogoMark({ priority = false }: { priority?: boolean }) {
+function HeroFlyerMark() {
   return (
-    <Image
-      src={HERO_LOGO_SRC}
-      alt="Dhaka Specialty Coffee Academy"
-      width={HERO_LOGO_SIZE.width}
-      height={HERO_LOGO_SIZE.height}
-      // Poster owns fetchPriority=high; logo stays eager without competing.
-      priority={priority}
-      fetchPriority={priority ? "low" : "auto"}
-      unoptimized
+    <span
       className={styles.flyerLogo}
+      style={{ backgroundImage: `url(${HERO_LOGO_SRC})` }}
+      role="img"
+      aria-label="Dhaka Specialty Coffee Academy"
     />
   );
 }
@@ -229,8 +224,16 @@ export function HeroSection() {
       };
     }
 
-    html.dataset.heroLogo = "flying";
+    // Phone layouts hide the resting logo and use the header mark instead.
+    // Skipping the pin journey here keeps the headline as an early text LCP
+    // (GSAP boot was adding ~5s render-delay on Slow-4G).
+    const phoneHero = window.matchMedia("(max-width: 767px)").matches;
+    if (phoneHero) {
+      return;
+    }
 
+    // Leave data-hero-logo unset at rest so the in-slot startLogo paints
+    // and the fixed flyer stays opacity 0 (avoids stealing mobile LCP).
     let cancelled = false;
     let ctx: { revert: () => void } | null = null;
     let rafId = 0;
@@ -245,17 +248,19 @@ export function HeroSection() {
       cancelIdleCallback?: (id: number) => void;
     };
 
-    const afterIdle = (): Promise<void> =>
+    // Boot the pin timeline ASAP — a long idle deferral delayed the headline
+    // LCP (text render-delay ~5s on mobile Slow-4G once the logo was hidden).
+    const afterPaint = (): Promise<void> =>
       new Promise((resolve) => {
         if (typeof win.requestIdleCallback === "function") {
-          idleId = win.requestIdleCallback(() => resolve(), { timeout: 2000 });
+          idleId = win.requestIdleCallback(() => resolve(), { timeout: 120 });
         } else {
-          timerId = window.setTimeout(resolve, 700);
+          timerId = window.setTimeout(resolve, 50);
         }
       });
 
     void (async () => {
-      await afterIdle();
+      await afterPaint();
       if (cancelled) {
         return;
       }
@@ -339,9 +344,19 @@ export function HeroSection() {
               invalidateOnRefresh: true,
               onRefreshInit: sizeFlyer,
               onUpdate: (self) => {
+                const resting = self.progress < 0.002;
                 const docked = self.progress >= dockAtProgress;
-                gsap.set(flyer, { opacity: docked ? 0 : 1 });
-                html.dataset.heroLogo = docked ? "docked" : "flying";
+                // Opacity 0 at rest → excluded from LCP; scroll stops LCP updates.
+                gsap.set(flyer, {
+                  opacity: resting || docked ? 0 : 1,
+                });
+                if (docked) {
+                  html.dataset.heroLogo = "docked";
+                } else if (resting) {
+                  delete html.dataset.heroLogo;
+                } else {
+                  html.dataset.heroLogo = "flying";
+                }
               },
             },
           });
@@ -352,7 +367,6 @@ export function HeroSection() {
               x: () => flyerStart().x,
               y: () => flyerStart().y,
               scale: 1,
-              opacity: 1,
             },
             {
               x: () => headerLogo.getBoundingClientRect().left,
@@ -366,6 +380,7 @@ export function HeroSection() {
             },
             0,
           );
+          gsap.set(flyer, { opacity: 0 });
 
           gsap.set(flyer, {
             backgroundColor: "rgba(255,255,255,0)",
@@ -526,9 +541,14 @@ export function HeroSection() {
                 className={styles.startSlot}
                 aria-hidden="true"
               >
-                <div
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
                   className={styles.startLogo}
-                  style={{ backgroundImage: `url(${HERO_LOGO_SRC})` }}
+                  src={HERO_LOGO_SRC}
+                  alt=""
+                  width={HERO_LOGO_SIZE.width}
+                  height={HERO_LOGO_SIZE.height}
+                  decoding="async"
                 />
               </div>
 
@@ -616,7 +636,7 @@ export function HeroSection() {
         data-hero-flyer
         aria-hidden="true"
       >
-        {flyerReady ? <HeroLogoMark /> : null}
+        {flyerReady ? <HeroFlyerMark /> : null}
       </div>
     </>
   );
