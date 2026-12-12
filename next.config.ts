@@ -95,6 +95,8 @@ function spacesImageHosts(): string[] {
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Local build → copy `.next/standalone` to the 1GB VPS (no on-server compile).
+  output: "standalone",
   reactCompiler: true,
   // Keep local SQLite (and other runtime writes) from thrashing Fast Refresh.
   webpack: (config) => {

@@ -157,6 +157,7 @@ After substantive UI work: check the running app in the browser (and mobile widt
 | Next.js API uncertainty | Read `node_modules/next/dist/docs/` |
 | Captcha / enrol | Turnstile only unless user asks otherwise; keep `/api/enrol` verify |
 | Values / commitments band | Do **not** re-add unless user asks (explicitly removed) |
+| Production deploy | Push `main` to **`secondary`** only; see [`docs/deploy.md`](./deploy.md). Never build on the 1GB VPS; never enable Neon there |
 
 ---
 
@@ -176,6 +177,7 @@ After substantive UI work: check the running app in the browser (and mobile widt
 |-----|---------|
 | [`AGENTS.md`](../AGENTS.md) | Entry point + Next.js version warning |
 | [`docs/home.md`](./home.md) | Home section inventory + enrol/Turnstile |
+| [`docs/deploy.md`](./deploy.md) | VPS layout, Cloudflare Origin TLS, CI/CD (`secondary` only) |
 | [`README.md`](../README.md) | Human setup |
 | [`tokens/README.md`](../tokens/README.md) | Design token pipeline |
 | `.env.example` | Env var names |

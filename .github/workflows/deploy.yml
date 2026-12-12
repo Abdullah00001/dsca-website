@@ -1,0 +1,99 @@
+# Deploys the Next.js standalone build to the DSCA VPS.
+# Intended for the org remote only:
+#   git push secondary main
+# Personal `origin` pushes are ignored even if this file exists there.
+
+name: Deploy VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps-${{ github.repository }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build + rsync + pm2
+    runs-on: ubuntu-latest
+    # Only the org / secondary remote should deploy production.
+    if: github.repository == 'dhakaspecialitycoffeeacademy/dsca-website'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build standalone (no Neon)
+        env:
+          # Keep production on SQLite — never inject DATABASE_URL in CI.
+          NODE_ENV: production
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+          S3_PUBLIC_URL: ${{ secrets.S3_PUBLIC_URL }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+        run: |
+          unset DATABASE_URL DATABASE_URL_UNPOOLED || true
+          pnpm build
+
+      - name: Package standalone release
+        run: bash scripts/ci-package-standalone.sh
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+
+      - name: Trust VPS host key
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Rsync app to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          rsync -az --delete \
+            --exclude '.env' \
+            --exclude '.env.*' \
+            --exclude 'data/' \
+            --exclude '*.db' \
+            --exclude '*.db-*' \
+            .deploy/app/ \
+            "${VPS_USER}@${VPS_HOST}:/var/www/dsca/app/"
+
+      - name: Restart pm2
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh "${VPS_USER}@${VPS_HOST}" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          cd /var/www/dsca
+          if [ -f ecosystem.config.cjs ]; then
+            pm2 startOrReload ecosystem.config.cjs --update-env
+          else
+            pm2 restart dsca --update-env
+          fi
+          pm2 save
+          sleep 2
+          curl -fsS -o /dev/null -w "health=%{http_code}\n" http://127.0.0.1:3000/
+          REMOTE

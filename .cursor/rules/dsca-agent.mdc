@@ -10,6 +10,7 @@ Before editing this codebase:
 1. Read root `AGENTS.md` (includes Next.js 16 docs warning).
 2. Follow `docs/agent-guide.md` for mission, layout, and coding standards.
 3. For home page work, also read `docs/home.md`.
+4. For production / CI/CD, read `docs/deploy.md` (deploy only via `secondary` remote).
 
 ## Must follow
 

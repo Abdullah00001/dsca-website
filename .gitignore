@@ -42,6 +42,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# CI / local standalone deploy staging
+.deploy/
+
 # vercel
 .vercel
 

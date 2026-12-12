@@ -17,6 +17,7 @@ Any AI coding agent working in this repo should start here.
 1. **This file** — Next.js 16 warning above + links below.
 2. **[`docs/agent-guide.md`](docs/agent-guide.md)** — project mission, map, non-negotiables, home workflow, coding standards, decision tree.
 3. **[`docs/home.md`](docs/home.md)** — home section order, enrol/Turnstile, responsive notes.
+4. **[`docs/deploy.md`](docs/deploy.md)** — VPS + CI/CD (`secondary` remote only; SQLite; nginx/pm2).
 
 ## Hard constraints (summary)
 
@@ -36,3 +37,5 @@ pnpm build
 ```
 
 Env names: `.env.example` (Turnstile for `/api/enrol`; `SQLITE_PATH` for local DB).
+
+Production deploy: push `main` to **`secondary`** (`dhakaspecialitycoffeeacademy/dsca-website`). See [`docs/deploy.md`](docs/deploy.md).
