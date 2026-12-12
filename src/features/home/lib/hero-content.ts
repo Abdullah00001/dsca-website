@@ -45,6 +45,12 @@ export const HERO_CONTENT = {
 /** Public path to the looping hero timelapse. */
 export const HERO_VIDEO_SRC = "/assets/hero-section-timelapse.mp4";
 
+/** Full-bleed LCP poster (shown until video plays, or alone on slow links). */
+export const HERO_POSTER_SRC = "/assets/hero-poster.webp";
+
+/** Intrinsic size of {@link HERO_POSTER_SRC}. */
+export const HERO_POSTER_SIZE = { width: 1920, height: 1080 } as const;
+
 /** Large hero mark used for the flying logo (docks into the header). */
 export const HERO_LOGO_SRC = "/assets/hero-logo.svg";
 

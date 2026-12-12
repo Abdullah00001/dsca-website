@@ -4,12 +4,23 @@
  */
 
 import { HomeView } from "@/features/home/components/home-view";
+import { HERO_POSTER_SRC } from "@/features/home/lib/hero-content";
 
 /**
  * Home landing route.
  *
- * @returns Home feature view.
+ * @returns Home feature view with early LCP poster preload.
  */
 export default function HomePage() {
-  return <HomeView />;
+  return (
+    <>
+      <link
+        rel="preload"
+        as="image"
+        href={HERO_POSTER_SRC}
+        fetchPriority="high"
+      />
+      <HomeView />
+    </>
+  );
 }

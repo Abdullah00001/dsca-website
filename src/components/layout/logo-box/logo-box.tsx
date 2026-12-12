@@ -30,7 +30,8 @@ export function LogoBox({ onNavigate }: LogoBoxProps) {
       aria-label="DSCA home"
       onClick={onNavigate}
     >
-      <Logo priority height={46} />
+      {/* Hero owns LCP brand mark on `/`; header logo stays non-priority. */}
+      <Logo height={46} />
     </Link>
   );
 }

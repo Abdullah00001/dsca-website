@@ -83,8 +83,8 @@ export const AREA_LIST = raw.areaList as AreaCard[];
 
 /** Portrait paths already in `/public`. */
 export const TRAINER_IMAGE: Record<string, string> = {
-  zobayer: "/assets/trainers/zobayer.jpg",
-  mehedy: "/assets/trainers/mehedy.jpg",
+  zobayer: "/assets/trainers/zobayer.webp",
+  mehedy: "/assets/trainers/mehedy.webp",
   abdullah: "/assets/trainers/nahid.webp",
   motaher: "/assets/trainers/ebon.webp",
 };

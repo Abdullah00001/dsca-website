@@ -6,7 +6,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
 import styles from "@/components/ui/marquee/marquee.module.css";
 
 /**
@@ -107,67 +106,110 @@ export function Marquee({
       return;
     }
 
-    let tween: gsap.core.Tween | null = null;
+    let cancelled = false;
+    let tween: { kill: () => void } | null = null;
     let baseHtml = "";
+    let resizeTimer = 0;
+    let idleId = 0;
+    let timerId = 0;
+    let onResize: (() => void) | null = null;
     const from = reverse ? -50 : 0;
     const to = reverse ? 0 : -50;
 
-    /**
-     * Rebuilds the duplicated strip and restarts the infinite scroll.
-     * Same math as the home ticker: `need / scrollWidth` → `base.repeat(n * 2)`.
-     */
-    const setup = (): void => {
-      tween?.kill();
-      gsap.set(track, { xPercent: from });
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
 
-      if (!baseHtml) {
-        baseHtml = track.innerHTML;
+    void (async () => {
+      const gsapMod = await import("gsap");
+      if (cancelled) {
+        return;
       }
-      track.innerHTML = baseHtml;
+      const gsap = gsapMod.default;
 
-      const width = track.scrollWidth || 600;
-      const need = Math.max(window.innerWidth, window.screen.width || 0) * 1.4;
-      const n = Math.max(1, Math.ceil(need / width));
-      track.innerHTML = baseHtml.repeat(n * 2);
+      /**
+       * Rebuilds the duplicated strip and restarts the infinite scroll.
+       * Same math as the home ticker: `need / scrollWidth` → `base.repeat(n * 2)`.
+       */
+      const setup = (): void => {
+        tween?.kill();
+        gsap.set(track, { xPercent: from });
 
-      let duration = 78 * n;
-      // Footer band copies the hero strip's pixel speed. The shared 78 * n
-      // duration crawls a shorter line more slowly.
-      if (variant === "band") {
-        const hero = document.querySelector<HTMLElement>(`.${styles.track}`);
-        const heroTween = hero ? gsap.getTweensOf(hero)[0] : undefined;
-        if (hero && heroTween && hero.offsetWidth > 0 && track.offsetWidth > 0) {
-          const heroSpeed = hero.offsetWidth / 2 / heroTween.duration();
-          if (heroSpeed > 0) {
-            duration = track.offsetWidth / 2 / heroSpeed;
+        if (!baseHtml) {
+          baseHtml = track.innerHTML;
+        }
+        track.innerHTML = baseHtml;
+
+        const width = track.scrollWidth || 600;
+        const need =
+          Math.max(window.innerWidth, window.screen.width || 0) * 1.4;
+        const n = Math.max(1, Math.ceil(need / width));
+        track.innerHTML = baseHtml.repeat(n * 2);
+
+        let duration = 78 * n;
+        if (variant === "band") {
+          const hero = document.querySelector<HTMLElement>(`.${styles.track}`);
+          const heroTween = hero ? gsap.getTweensOf(hero)[0] : undefined;
+          if (
+            hero &&
+            heroTween &&
+            hero.offsetWidth > 0 &&
+            track.offsetWidth > 0
+          ) {
+            const heroSpeed = hero.offsetWidth / 2 / heroTween.duration();
+            if (heroSpeed > 0) {
+              duration = track.offsetWidth / 2 / heroSpeed;
+            }
           }
         }
+
+        tween = gsap.fromTo(
+          track,
+          { xPercent: from },
+          {
+            xPercent: to,
+            duration,
+            ease: "none",
+            repeat: -1,
+          },
+        );
+      };
+
+      onResize = (): void => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(setup, 150);
+      };
+
+      const start = (): void => {
+        if (cancelled || !onResize) {
+          return;
+        }
+        setup();
+        window.addEventListener("resize", onResize);
+      };
+
+      // Defer past LCP — hero owns the first paint budget.
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(start, { timeout: 1800 });
+      } else {
+        timerId = window.setTimeout(start, 600);
       }
+    })();
 
-      tween = gsap.fromTo(
-        track,
-        { xPercent: from },
-        {
-          xPercent: to,
-          duration,
-          ease: "none",
-          repeat: -1,
-        },
-      );
-    };
-
-    setup();
-
-    let resizeTimer = 0;
-    const onResize = (): void => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(setup, 150);
-    };
-
-    window.addEventListener("resize", onResize);
     return () => {
+      cancelled = true;
       window.clearTimeout(resizeTimer);
-      window.removeEventListener("resize", onResize);
+      window.clearTimeout(timerId);
+      if (idleId && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (onResize) {
+        window.removeEventListener("resize", onResize);
+      }
       tween?.kill();
     };
   }, [itemsKey, reverse, variant]);

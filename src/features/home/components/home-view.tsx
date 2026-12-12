@@ -103,19 +103,42 @@ async function LiveRatings() {
 }
 
 /**
- * Home landing composition. Additional sections mount beneath the hero
- * as the feature grows.
+ * Trainers band — own await so hero HTML can stream first.
+ */
+async function HomeTrainersBand() {
+  const trainers = await getHomeTrainers();
+  return <TrainersSection trainers={trainers} />;
+}
+
+/**
+ * Gallery band — own await so hero HTML can stream first.
+ */
+async function HomeGalleryBand() {
+  const homeGallery = await getHomeGallery();
+  return (
+    <GallerySection
+      filters={homeGallery.filters}
+      items={homeGallery.items}
+    />
+  );
+}
+
+/**
+ * Blog band — own await so hero HTML can stream first.
+ */
+async function HomeBlogBand() {
+  const publicArticles = await getPublicBlogArticles();
+  const blogPosts = mapHomeBlogPosts(publicArticles);
+  return <BlogSection posts={blogPosts} />;
+}
+
+/**
+ * Home landing composition. Hero streams immediately; below-fold data
+ * loads in nested async children.
  *
  * @returns Home page view.
  */
 export async function HomeView() {
-  const [publicArticles, homeTrainers, homeGallery] = await Promise.all([
-    getPublicBlogArticles(),
-    getHomeTrainers(),
-    getHomeGallery(),
-  ]);
-  const blogPosts = mapHomeBlogPosts(publicArticles);
-
   return (
     <div className={styles.page}>
       <HeroSection />
@@ -126,7 +149,9 @@ export async function HomeView() {
       <OnboardSection />
       <CoursesSection />
       <CountdownSection />
-      <TrainersSection trainers={homeTrainers} />
+      <Suspense fallback={null}>
+        <HomeTrainersBand />
+      </Suspense>
       <WhySection />
       <Suspense
         fallback={
@@ -138,14 +163,15 @@ export async function HomeView() {
       >
         <LiveRatings />
       </Suspense>
-      <GallerySection
-        filters={homeGallery.filters}
-        items={homeGallery.items}
-      />
+      <Suspense fallback={null}>
+        <HomeGalleryBand />
+      </Suspense>
       <AreasSection />
       <MapSection />
       <VideoSection />
-      <BlogSection posts={blogPosts} />
+      <Suspense fallback={null}>
+        <HomeBlogBand />
+      </Suspense>
       <FaqSection />
       <EnrolSection />
       <PageCta content={PAGE_CTA_ENROLL} marqueeReverse={false} />

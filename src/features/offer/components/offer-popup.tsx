@@ -6,11 +6,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { PublicOffer } from "@/features/offer/lib/offer-public-types";
 import styles from "@/features/offer/components/offer-popup.module.css";
 
 const STORAGE_KEY = "dsca-offer-dismissed";
+/** Floor so the modal cannot become Lighthouse LCP on Slow 4G. */
+const MIN_OPEN_DELAY_MS = 5000;
 
 export type OfferPopupProps = {
   offer: PublicOffer;
@@ -34,6 +37,7 @@ function writeDismissed(version: string): void {
 
 /**
  * Session-once offer dialog: creative image + close control.
+ * Opens after first scroll or after ≥5s (whichever comes first).
  */
 export function OfferPopup({ offer }: OfferPopupProps) {
   const [open, setOpen] = useState(false);
@@ -42,13 +46,26 @@ export function OfferPopup({ offer }: OfferPopupProps) {
     if (!offer.enabled || !offer.imageUrl.trim()) return;
     if (readDismissed() === offer.version) return;
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const delay = reduceMotion ? 0 : Math.max(0, offer.delayMs);
+    let opened = false;
+    const openOnce = () => {
+      if (opened) return;
+      opened = true;
+      setOpen(true);
+    };
 
-    const timer = window.setTimeout(() => setOpen(true), delay);
-    return () => window.clearTimeout(timer);
+    const delay = Math.max(MIN_OPEN_DELAY_MS, Math.max(0, offer.delayMs));
+    const timer = window.setTimeout(openOnce, delay);
+
+    function onScroll() {
+      openOnce();
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true, once: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [offer]);
 
   useEffect(() => {
@@ -79,14 +96,19 @@ export function OfferPopup({ offer }: OfferPopupProps) {
   if (!open) return null;
 
   const media = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Image
       src={offer.imageUrl}
       alt="Offer"
+      width={1040}
+      height={1300}
       className={styles.image}
-      decoding="async"
+      sizes="(max-width: 560px) 92vw, 520px"
+      fetchPriority="low"
+      priority={false}
+      // Unknown creative aspect; CSS keeps layout fluid.
+      style={{ width: "100%", height: "auto" }}
     />
-  );
+  )
 
   return (
     <div className={styles.overlay} role="presentation" onClick={dismiss}>

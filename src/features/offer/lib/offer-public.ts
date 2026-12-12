@@ -15,7 +15,7 @@ const HIDDEN: PublicOffer = {
   enabled: false,
   imageUrl: "",
   linkHref: "",
-  delayMs: 2000,
+  delayMs: 5000,
   version: "",
 };
 

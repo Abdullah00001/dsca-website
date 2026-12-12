@@ -20,7 +20,10 @@
   will-change: transform, filter;
 }
 
-.video {
+.poster {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -28,6 +31,28 @@
   object-fit: cover;
   object-position: center;
   pointer-events: none;
+}
+
+.video {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  /* Empty/unready video must not cover the poster. */
+  background: transparent;
+}
+
+.videoIdle {
+  opacity: 0;
+}
+
+.videoPlaying {
+  opacity: 1;
 }
 
 .scrim {
@@ -354,13 +379,18 @@
 }
 
 .startLogo {
-  display: none;
+  /* Always paint the brand mark in-slot (all breakpoints).
+     Background-image (not <img>) so LCP stays on the full-bleed poster.
+     The fixed flyer mounts later for the scroll dock animation. */
+  display: block;
   width: 100%;
   height: 100%;
-  align-items: center;
-  justify-content: center;
   padding: 0;
-  background: transparent;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: drop-shadow(0 10px 28px rgba(0, 20, 12, 0.35));
 }
 
 /*
@@ -676,10 +706,6 @@
 
   .flyer {
     display: none;
-  }
-
-  .startLogo {
-    display: flex;
   }
 
   .journey {

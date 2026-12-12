@@ -87,7 +87,7 @@ export function AdminOfferView({ initial }: AdminOfferViewProps) {
           linkHref: linkHref.trim(),
           linkLabel: "",
           imageUrl: image,
-          delayMs: Number(delayMs) || 2000,
+          delayMs: Number(delayMs) || 5000,
         }),
       });
       const data = (await response.json()) as {

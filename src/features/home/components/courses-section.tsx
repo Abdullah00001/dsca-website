@@ -6,6 +6,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -447,11 +448,15 @@ export function CoursesSection() {
                 </span>
               </div>
 
-              <div
-                className={styles.thumb}
-                style={{ backgroundImage: `url(${course.image})` }}
-                aria-hidden="true"
-              />
+              <div className={styles.thumb} aria-hidden="true">
+                <Image
+                  src={course.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 1024px) 42vw, 220px"
+                  className={styles.thumbImg}
+                />
+              </div>
             </Link>
           ))}
         </div>

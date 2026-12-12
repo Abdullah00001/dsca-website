@@ -66,7 +66,7 @@ function mapRow(row: OfferRow): OfferRecord {
     linkHref: row.link_href ?? "",
     linkLabel: row.link_label ?? "",
     imageUrl: row.image_url ?? "",
-    delayMs: Number(row.delay_ms) || 2000,
+    delayMs: Number(row.delay_ms) || 5000,
     updatedAt: row.updated_at,
   };
 }
@@ -80,7 +80,7 @@ const EMPTY: OfferRecord = {
   linkHref: "",
   linkLabel: "",
   imageUrl: "",
-  delayMs: 2000,
+  delayMs: 5000,
   updatedAt: "",
 };
 
@@ -98,7 +98,7 @@ async function ensureSchema(): Promise<void> {
         link_href TEXT NOT NULL DEFAULT '',
         link_label TEXT NOT NULL DEFAULT '',
         image_url TEXT NOT NULL DEFAULT '',
-        delay_ms INTEGER NOT NULL DEFAULT 2000,
+        delay_ms INTEGER NOT NULL DEFAULT 5000,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )
     `;
@@ -113,7 +113,7 @@ async function ensureSchema(): Promise<void> {
         link_href TEXT NOT NULL DEFAULT '',
         link_label TEXT NOT NULL DEFAULT '',
         image_url TEXT NOT NULL DEFAULT '',
-        delay_ms INTEGER NOT NULL DEFAULT 2000,
+        delay_ms INTEGER NOT NULL DEFAULT 5000,
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       );
     `);
@@ -140,7 +140,7 @@ async function ensureRow(): Promise<OfferRecord> {
         id, enabled, eyebrow, title, message, link_href, link_label,
         image_url, delay_ms, updated_at
       ) VALUES (
-        1, false, '', '', '', '', '', '', 2000, ${stamp}
+        1, false, '', '', '', '', '', '', 5000, ${stamp}
       )
       ON CONFLICT (id) DO NOTHING
     `;
@@ -150,7 +150,7 @@ async function ensureRow(): Promise<OfferRecord> {
         id, enabled, eyebrow, title, message, link_href, link_label,
         image_url, delay_ms, updated_at
       ) VALUES (
-        1, 0, '', '', '', '', '', '', 2000, ${stamp}
+        1, 0, '', '', '', '', '', '', 5000, ${stamp}
       )
     `;
   }
@@ -194,7 +194,7 @@ export async function upsertOffer(input: OfferWriteInput): Promise<OfferRecord> 
   const imageUrl = (input.imageUrl ?? "").trim();
   const delayMs = Math.min(
     15000,
-    Math.max(0, Number(input.delayMs) || 2000),
+    Math.max(0, Number(input.delayMs) || 5000),
   );
 
   if (getDbDriver() === "neon") {

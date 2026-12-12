@@ -17,7 +17,7 @@ const offerSchema = z.object({
   linkHref: z.string().trim().max(240).optional().default(""),
   linkLabel: z.string().trim().max(40).optional().default(""),
   imageUrl: z.string().trim().max(500).optional().default(""),
-  delayMs: z.coerce.number().int().min(0).max(15000).optional().default(2000),
+  delayMs: z.coerce.number().int().min(0).max(15000).optional().default(5000),
 });
 
 async function authorize(): Promise<NextResponse | null> {

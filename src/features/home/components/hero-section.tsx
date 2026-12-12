@@ -8,40 +8,65 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import {
   HERO_CONTENT,
   HERO_LOGO_DOCK_AT,
   HERO_LOGO_SIZE,
   HERO_LOGO_SRC,
+  HERO_POSTER_SRC,
   HERO_VIDEO_SRC,
 } from "@/features/home/lib/hero-content";
 import { enableHomeScrollTriggerStability } from "@/features/home/lib/home-utils";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/hero-section.module.css";
 
-gsap.registerPlugin(ScrollTrigger);
-if (typeof window !== "undefined") {
-  enableHomeScrollTriggerStability();
-}
-
 const HEADER_LOGO_ID = "dsca-header-logo";
+
+type NetworkInformationLike = {
+  saveData?: boolean;
+  effectiveType?: string;
+};
+
+/**
+ * Whether the hero should attach the timelapse (good link, motion OK).
+ */
+function canLoadHeroVideo(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return false;
+  }
+  const connection = (
+    navigator as Navigator & { connection?: NetworkInformationLike }
+  ).connection;
+  if (connection?.saveData) {
+    return false;
+  }
+  const type = connection?.effectiveType;
+  if (type === "slow-2g" || type === "2g" || type === "3g") {
+    return false;
+  }
+  return true;
+}
 
 /**
  * Hero mark image shared by the start slot and flying logo.
  *
+ * @param props - Whether this instance is the LCP-critical start mark.
  * @returns Optimized hero logo image.
  */
-function HeroLogoMark() {
+function HeroLogoMark({ priority = false }: { priority?: boolean }) {
   return (
     <Image
       src={HERO_LOGO_SRC}
       alt="Dhaka Specialty Coffee Academy"
       width={HERO_LOGO_SIZE.width}
       height={HERO_LOGO_SIZE.height}
-      priority
+      // Poster owns fetchPriority=high; logo stays eager without competing.
+      priority={priority}
+      fetchPriority={priority ? "low" : "auto"}
       unoptimized
       className={styles.flyerLogo}
     />
@@ -64,24 +89,27 @@ export function HeroSection() {
   const scrollHintRef = useRef<HTMLParagraphElement>(null);
   const journeyRef = useRef<HTMLDivElement>(null);
   const [videoSrcReady, setVideoSrcReady] = useState(false);
-
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  /** Flyer mounts after GSAP so it cannot steal mobile LCP from the poster/slot. */
+  const [flyerReady, setFlyerReady] = useState(false);
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) {
+    if (!canLoadHeroVideo()) {
       return;
     }
 
     let idleId = 0;
     let timerId = 0;
     const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(
-        () => setVideoSrcReady(true),
-        { timeout: 1200 },
-      );
+      idleId = win.requestIdleCallback(() => setVideoSrcReady(true), {
+        timeout: 1200,
+      });
     } else {
       timerId = window.setTimeout(() => setVideoSrcReady(true), 400);
     }
@@ -115,6 +143,7 @@ export function HeroSection() {
       }
       if (reduce.matches) {
         video.pause();
+        setVideoPlaying(false);
         return;
       }
       void video.play().catch(() => {
@@ -147,14 +176,20 @@ export function HeroSection() {
       void video.play().catch(() => undefined);
     }
 
+    function onPlaying(): void {
+      setVideoPlaying(true);
+    }
+
     video.load();
     video.addEventListener("timeupdate", onTimeUpdate);
     video.addEventListener("ended", onEnded);
+    video.addEventListener("playing", onPlaying);
     syncPlayback();
     reduce.addEventListener("change", syncPlayback);
     return () => {
       video.removeEventListener("timeupdate", onTimeUpdate);
       video.removeEventListener("ended", onEnded);
+      video.removeEventListener("playing", onPlaying);
       reduce.removeEventListener("change", syncPlayback);
     };
   }, [videoSrcReady]);
@@ -186,9 +221,6 @@ export function HeroSection() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // Pin+scrub stays on for phone/tablet; HomeView enables
-    // ScrollTrigger ignoreMobileResize so URL-bar height changes
-    // do not rebuild pins and yank scroll up.
     if (reduceMotion) {
       html.dataset.heroLogo = "docked";
       return () => {
@@ -198,199 +230,251 @@ export function HeroSection() {
 
     html.dataset.heroLogo = "flying";
 
-    /**
-     * Matches flyer to the visible start-slot footprint (width may be
-     * height-capped on tablet — never size to a collapsed/over-wide box).
-     */
-    const sizeFlyer = (): void => {
-      const w = startSlot.offsetWidth;
-      const h = startSlot.offsetHeight;
-      if (w <= 0) {
+    let cancelled = false;
+    let ctx: { revert: () => void } | null = null;
+    let rafId = 0;
+    let idleId = 0;
+    let timerId = 0;
+
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const afterIdle = (): Promise<void> =>
+      new Promise((resolve) => {
+        if (typeof win.requestIdleCallback === "function") {
+          idleId = win.requestIdleCallback(() => resolve(), { timeout: 2000 });
+        } else {
+          timerId = window.setTimeout(resolve, 700);
+        }
+      });
+
+    void (async () => {
+      await afterIdle();
+      if (cancelled) {
         return;
       }
-      const fitted =
-        h > 0 ? Math.min(w, h * (HERO_LOGO_SIZE.width / HERO_LOGO_SIZE.height)) : w;
-      flyer.style.width = `${fitted}px`;
-    };
+      const gsapMod = await import("gsap");
+      const stMod = await import("gsap/ScrollTrigger");
+      if (cancelled) {
+        return;
+      }
+      const gsap = gsapMod.default;
+      const { ScrollTrigger } = stMod;
+      gsap.registerPlugin(ScrollTrigger);
+      enableHomeScrollTriggerStability();
+      setFlyerReady(true);
+      // Wait for React to commit the flyer mark before measuring / pinning.
+      await new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => resolve());
+        });
+      });
+      if (cancelled) {
+        return;
+      }
 
-    /**
-     * Top-left of the flyer so it stays centered over the start slot.
-     */
-    const flyerStart = (): { x: number; y: number } => {
-      const slot = startSlot.getBoundingClientRect();
-      const fw = flyer.offsetWidth || slot.width;
-      const fh = flyer.offsetHeight || slot.height;
-      return {
-        x: slot.left + (slot.width - fw) / 2,
-        y: slot.top + (slot.height - fh) / 2,
+      /**
+       * Matches flyer to the visible start-slot footprint (width may be
+       * height-capped on tablet — never size to a collapsed/over-wide box).
+       */
+      const sizeFlyer = (): void => {
+        const w = startSlot.offsetWidth;
+        const h = startSlot.offsetHeight;
+        if (w <= 0) {
+          return;
+        }
+        const fitted =
+          h > 0
+            ? Math.min(w, h * (HERO_LOGO_SIZE.width / HERO_LOGO_SIZE.height))
+            : w;
+        flyer.style.width = `${fitted}px`;
       };
-    };
 
-    sizeFlyer();
+      /**
+       * Top-left of the flyer so it stays centered over the start slot.
+       */
+      const flyerStart = (): { x: number; y: number } => {
+        const slot = startSlot.getBoundingClientRect();
+        const fw = flyer.offsetWidth || slot.width;
+        const fh = flyer.offsetHeight || slot.height;
+        return {
+          x: slot.left + (slot.width - fw) / 2,
+          y: slot.top + (slot.height - fh) / 2,
+        };
+      };
 
-    const wipeEls = root.querySelectorAll<HTMLElement>(`.${styles.wipe}`);
-    const blurEls = root.querySelectorAll<HTMLElement>(`.${styles.blurLine}`);
-    const journeyLines = journey.querySelectorAll<HTMLElement>(
-      `.${styles.journeyLine}`,
-    );
-    const journeyGlow = journey.querySelector<HTMLElement>(
-      `.${styles.journeyGlow}`,
-    );
+      sizeFlyer();
 
-    let ctx: gsap.Context | null = null;
-    const rafId = window.requestAnimationFrame(() => {
-      ctx = gsap.context(() => {
-      // Resolved after the timeline is built (logo time / total duration).
-      let dockAtProgress = HERO_LOGO_DOCK_AT;
-
-      // Soft scrub so a sudden flick never lands on an empty mid-frame.
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "+=115%",
-          pin: true,
-          scrub: 0.55,
-          refreshPriority: 1,
-          invalidateOnRefresh: true,
-          onRefreshInit: sizeFlyer,
-          onUpdate: (self) => {
-            const docked = self.progress >= dockAtProgress;
-            gsap.set(flyer, { opacity: docked ? 0 : 1 });
-            html.dataset.heroLogo = docked ? "docked" : "flying";
-          },
-        },
-      });
-
-      // ——— Beat 1: intro clears while logo docks ———
-      tl.fromTo(
-        flyer,
-        {
-          x: () => flyerStart().x,
-          y: () => flyerStart().y,
-          scale: 1,
-          opacity: 1,
-        },
-        {
-          x: () => headerLogo.getBoundingClientRect().left,
-          y: () => headerLogo.getBoundingClientRect().top,
-          scale: () =>
-            headerLogo.getBoundingClientRect().width /
-            Math.max(flyer.offsetWidth, 1),
-          duration: HERO_LOGO_DOCK_AT,
-          ease: "power3.inOut",
-          immediateRender: true,
-        },
-        0,
+      const wipeEls = root.querySelectorAll<HTMLElement>(`.${styles.wipe}`);
+      const blurEls = root.querySelectorAll<HTMLElement>(`.${styles.blurLine}`);
+      const journeyLines = journey.querySelectorAll<HTMLElement>(
+        `.${styles.journeyLine}`,
+      );
+      const journeyGlow = journey.querySelector<HTMLElement>(
+        `.${styles.journeyGlow}`,
       );
 
-      gsap.set(flyer, {
-        backgroundColor: "rgba(255,255,255,0)",
-        paddingTop: 0,
-        paddingRight: 0,
-        paddingBottom: 0,
-        paddingLeft: 0,
-        boxShadow: "0 0 0 0 rgba(0,0,0,0)",
+      rafId = window.requestAnimationFrame(() => {
+        if (cancelled) {
+          return;
+        }
+        ctx = gsap.context(() => {
+          let dockAtProgress = HERO_LOGO_DOCK_AT;
+
+          const tl = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: "+=115%",
+              pin: true,
+              scrub: 0.55,
+              refreshPriority: 1,
+              invalidateOnRefresh: true,
+              onRefreshInit: sizeFlyer,
+              onUpdate: (self) => {
+                const docked = self.progress >= dockAtProgress;
+                gsap.set(flyer, { opacity: docked ? 0 : 1 });
+                html.dataset.heroLogo = docked ? "docked" : "flying";
+              },
+            },
+          });
+
+          tl.fromTo(
+            flyer,
+            {
+              x: () => flyerStart().x,
+              y: () => flyerStart().y,
+              scale: 1,
+              opacity: 1,
+            },
+            {
+              x: () => headerLogo.getBoundingClientRect().left,
+              y: () => headerLogo.getBoundingClientRect().top,
+              scale: () =>
+                headerLogo.getBoundingClientRect().width /
+                Math.max(flyer.offsetWidth, 1),
+              duration: HERO_LOGO_DOCK_AT,
+              ease: "power3.inOut",
+              immediateRender: true,
+            },
+            0,
+          );
+
+          gsap.set(flyer, {
+            backgroundColor: "rgba(255,255,255,0)",
+            paddingTop: 0,
+            paddingRight: 0,
+            paddingBottom: 0,
+            paddingLeft: 0,
+            boxShadow: "0 0 0 0 rgba(0,0,0,0)",
+          });
+          tl.to(
+            flyer,
+            {
+              backgroundColor: "rgba(255,255,255,1)",
+              paddingTop: 6,
+              paddingRight: 16,
+              paddingBottom: 6,
+              paddingLeft: 16,
+              boxShadow: "0 14px 30px -14px rgba(0,0,0,0.5)",
+              duration: 0.28,
+              ease: "power2.in",
+            },
+            0.22,
+          );
+
+          if (wipeEls.length > 0) {
+            tl.fromTo(
+              wipeEls,
+              { clipPath: "inset(0% 0% 0% 0%)" },
+              {
+                clipPath: "inset(0% 0% 100% 0%)",
+                duration: 0.28,
+                stagger: 0.06,
+                ease: "power2.inOut",
+              },
+              0.04,
+            );
+          }
+
+          if (blurEls.length > 0) {
+            tl.fromTo(
+              blurEls,
+              { opacity: 1, filter: "blur(0px)" },
+              {
+                opacity: 0,
+                filter: "blur(12px)",
+                duration: 0.3,
+                stagger: 0.05,
+                ease: "power1.inOut",
+              },
+              0.06,
+            );
+          }
+
+          if (scrollHint) {
+            tl.to(scrollHint, { opacity: 0, duration: 0.1 }, 0);
+          }
+
+          tl.to(media, { filter: "blur(8px)", scale: 1.06, duration: 0.85 }, 0);
+          tl.to(
+            overlay,
+            { opacity: 0.72, duration: 0.4, ease: "power1.in" },
+            0,
+          );
+
+          if (journeyGlow) {
+            tl.fromTo(
+              journeyGlow,
+              { opacity: 0, scale: 0.7 },
+              { opacity: 1, scale: 1, duration: 0.28, ease: "power2.out" },
+              0.2,
+            );
+          }
+
+          if (journeyLines.length > 0) {
+            tl.fromTo(
+              journeyLines,
+              { opacity: 0, y: 36, filter: "blur(14px)" },
+              {
+                opacity: 1,
+                y: 0,
+                filter: "blur(0px)",
+                duration: 0.28,
+                stagger: 0.07,
+                ease: "power2.out",
+              },
+              0.22,
+            );
+
+            tl.to(journeyLines, { opacity: 1, duration: 0.35 }, 0.55);
+          }
+
+          if (journeyGlow) {
+            tl.to(journeyGlow, { opacity: 1, scale: 1, duration: 0.35 }, 0.55);
+          }
+
+          tl.to(overlay, { opacity: 0.78, duration: 0.35 }, 0.55);
+
+          dockAtProgress = HERO_LOGO_DOCK_AT / Math.max(tl.duration(), 0.001);
+        }, root);
+        ScrollTrigger.refresh();
       });
-      tl.to(
-        flyer,
-        {
-          backgroundColor: "rgba(255,255,255,1)",
-          paddingTop: 6,
-          paddingRight: 16,
-          paddingBottom: 6,
-          paddingLeft: 16,
-          boxShadow: "0 14px 30px -14px rgba(0,0,0,0.5)",
-          duration: 0.28,
-          ease: "power2.in",
-        },
-        0.22,
-      );
-
-      if (wipeEls.length > 0) {
-        tl.fromTo(
-          wipeEls,
-          { clipPath: "inset(0% 0% 0% 0%)" },
-          {
-            clipPath: "inset(0% 0% 100% 0%)",
-            duration: 0.28,
-            stagger: 0.06,
-            ease: "power2.inOut",
-          },
-          0.04,
-        );
-      }
-
-      if (blurEls.length > 0) {
-        tl.fromTo(
-          blurEls,
-          { opacity: 1, filter: "blur(0px)" },
-          {
-            opacity: 0,
-            filter: "blur(12px)",
-            duration: 0.3,
-            stagger: 0.05,
-            ease: "power1.inOut",
-          },
-          0.06,
-        );
-      }
-
-      if (scrollHint) {
-        tl.to(scrollHint, { opacity: 0, duration: 0.1 }, 0);
-      }
-
-      // Soft forest field under the journey copy — never a dead void.
-      tl.to(media, { filter: "blur(8px)", scale: 1.06, duration: 0.85 }, 0);
-      tl.to(overlay, { opacity: 0.72, duration: 0.4, ease: "power1.in" }, 0);
-
-      // ——— Beat 2: journey crossfades in early and HOLDS until pin end ———
-      // Previous gap (wipe done → journey late → early exit) left a blank
-      // green frame on fast scrolls. Overlap wipe + keep lines on screen.
-      if (journeyGlow) {
-        tl.fromTo(
-          journeyGlow,
-          { opacity: 0, scale: 0.7 },
-          { opacity: 1, scale: 1, duration: 0.28, ease: "power2.out" },
-          0.2,
-        );
-      }
-
-      if (journeyLines.length > 0) {
-        tl.fromTo(
-          journeyLines,
-          { opacity: 0, y: 36, filter: "blur(14px)" },
-          {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            duration: 0.28,
-            stagger: 0.07,
-            ease: "power2.out",
-          },
-          0.22,
-        );
-
-        // Hold journey through the rest of the pin. Fading it out early left a
-        // blank green frame on fast scrolls; unpin scrolls the hero away instead.
-        tl.to(journeyLines, { opacity: 1, duration: 0.35 }, 0.55);
-      }
-
-      if (journeyGlow) {
-        tl.to(journeyGlow, { opacity: 1, scale: 1, duration: 0.35 }, 0.55);
-      }
-
-      // Stay on the soft forest field — never ramp to a solid empty green.
-      tl.to(overlay, { opacity: 0.78, duration: 0.35 }, 0.55);
-
-      dockAtProgress = HERO_LOGO_DOCK_AT / Math.max(tl.duration(), 0.001);
-      }, root);
-      ScrollTrigger.refresh();
-    });
+    })();
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+      if (idleId && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
       ctx?.revert();
       delete html.dataset.heroLogo;
     };
@@ -404,10 +488,21 @@ export function HeroSection() {
         aria-labelledby="hero-heading"
       >
         <div ref={mediaRef} className={styles.media}>
+          {/* Plain img so preload href matches and LCP sees a real full-bleed element. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={HERO_POSTER_SRC}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+            width={1920}
+            height={1080}
+            className={styles.poster}
+          />
           <video
             ref={videoRef}
-            className={styles.video}
-            poster="/assets/hero-poster.webp"
+            className={`${styles.video} ${videoPlaying ? styles.videoPlaying : styles.videoIdle}`}
+            poster={HERO_POSTER_SRC}
             autoPlay
             muted
             playsInline
@@ -430,9 +525,10 @@ export function HeroSection() {
                 className={styles.startSlot}
                 aria-hidden="true"
               >
-                <div className={styles.startLogo}>
-                  <HeroLogoMark />
-                </div>
+                <div
+                  className={styles.startLogo}
+                  style={{ backgroundImage: `url(${HERO_LOGO_SRC})` }}
+                />
               </div>
 
               <Link
@@ -519,7 +615,7 @@ export function HeroSection() {
         data-hero-flyer
         aria-hidden="true"
       >
-        <HeroLogoMark />
+        {flyerReady ? <HeroLogoMark /> : null}
       </div>
     </>
   );
