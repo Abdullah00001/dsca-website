@@ -92,6 +92,7 @@ export function HeroSection() {
   const [videoPlaying, setVideoPlaying] = useState(false);
   /** Flyer mounts after GSAP so it cannot steal mobile LCP from the poster/slot. */
   const [flyerReady, setFlyerReady] = useState(false);
+
   useEffect(() => {
     if (!canLoadHeroVideo()) {
       return;

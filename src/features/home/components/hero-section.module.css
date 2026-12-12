@@ -379,10 +379,10 @@
 }
 
 .startLogo {
-  /* Always paint the brand mark in-slot (all breakpoints).
-     Background-image (not <img>) so LCP stays on the full-bleed poster.
-     The fixed flyer mounts later for the scroll dock animation. */
-  display: block;
+  /* Slot placeholder is CSS-hidden while the fixed flyer owns the mark.
+     Prefers-reduced-motion shows it (flyer is disabled). Background-image
+     (not <img>) so LCP stays on the full-bleed poster when it is shown. */
+  display: none;
   width: 100%;
   height: 100%;
   padding: 0;
@@ -706,6 +706,10 @@
 
   .flyer {
     display: none;
+  }
+
+  .startLogo {
+    display: block;
   }
 
   .journey {
