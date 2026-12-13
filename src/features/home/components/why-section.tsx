@@ -281,6 +281,9 @@ export function WhySection() {
         card.style.pointerEvents =
           show && strip > 0.6 && exit < 0.2 ? "auto" : "none";
       }
+      // Center frame accepts left/right drag once the strip is live.
+      frameEl.style.pointerEvents =
+        strip > 0.45 && exit < 0.2 ? "auto" : "none";
     }
 
     function applyCopy(copyT: number) {
@@ -676,6 +679,92 @@ export function WhySection() {
       return handler;
     });
 
+    /** Scroll range for the framed carousel (strip done → last slide). */
+    const carouselScrollBounds = () => {
+      if (!st) return { min: 0, max: 0 };
+      const range = st.end - st.start;
+      return {
+        min: st.start + (STRIP_END / dur) * range,
+        max: st.start + ((STRIP_END + travel) / dur) * range,
+      };
+    };
+
+    let pointerId = -1;
+    let tracking = false;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let startScroll = 0;
+    let reduceFocus = 0;
+
+    const onFramePointerDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      tracking = true;
+      dragging = false;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      startScroll = st?.scroll() ?? window.scrollY;
+      reduceFocus = focusAtTime(
+        st ? (st.progress * dur) : STRIP_END,
+        n,
+      );
+    };
+
+    const onFramePointerMove = (event: PointerEvent) => {
+      if (!tracking || event.pointerId !== pointerId) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (!dragging) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          tracking = false;
+          return;
+        }
+        dragging = true;
+        try {
+          frameEl.setPointerCapture(event.pointerId);
+        } catch {
+          // Pointer capture unavailable for this event.
+        }
+      }
+
+      // Swipe left → next slide. One frame width ≈ one step.
+      const slideDelta = -dx / Math.max(M.bigW, 1);
+
+      if (reduce || !st) {
+        const next = clamp(reduceFocus + slideDelta, 0, Math.max(n - 1, 0));
+        layout(1, 1, next);
+        applyCopy(1);
+        return;
+      }
+
+      const { min, max } = carouselScrollBounds();
+      const span = Math.max(max - min, 1);
+      const base = clamp(startScroll, min, max);
+      const next = clamp(
+        base + (slideDelta / Math.max(n - 1, 1)) * span,
+        min,
+        max,
+      );
+      st.scroll(next);
+    };
+
+    const endFramePointer = (event: PointerEvent) => {
+      if (event.pointerId !== pointerId) return;
+      tracking = false;
+      dragging = false;
+      pointerId = -1;
+      if (frameEl.hasPointerCapture?.(event.pointerId)) {
+        frameEl.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    frameEl.addEventListener("pointerdown", onFramePointerDown);
+    frameEl.addEventListener("pointermove", onFramePointerMove);
+    frameEl.addEventListener("pointerup", endFramePointer);
+    frameEl.addEventListener("pointercancel", endFramePointer);
+
     // Width-only: ignore URL-bar height changes that fire `resize` on scroll.
     const stopWidthWatch = onHomeViewportWidthChange(() => {
       if (alive) build();
@@ -697,6 +786,10 @@ export function WhySection() {
       alive = false;
       stopWidthWatch();
       window.removeEventListener("load", boot);
+      frameEl.removeEventListener("pointerdown", onFramePointerDown);
+      frameEl.removeEventListener("pointermove", onFramePointerMove);
+      frameEl.removeEventListener("pointerup", endFramePointer);
+      frameEl.removeEventListener("pointercancel", endFramePointer);
       cards.forEach((c, i) => {
         c.removeEventListener("click", clickHandlers[i]);
       });

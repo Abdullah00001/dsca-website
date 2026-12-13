@@ -293,6 +293,14 @@
   background: #101816;
   opacity: 0;
   pointer-events: none;
+  /* Horizontal drag / swipe scrubs slides; vertical page scroll still works. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.frame:active {
+  cursor: grabbing;
 }
 
 .dash {
