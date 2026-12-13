@@ -205,17 +205,13 @@ export function CountdownSection() {
                     >
                       <div className={styles.glare} />
                       <svg className={styles.ring} aria-hidden>
+                        <rect className={styles.ringTrack} />
                         <rect
                           className={
                             unit.id === "s"
                               ? `${styles.ringRect} ${styles.ringSeconds}`
                               : styles.ringRect
                           }
-                          x="1.5"
-                          y="1.5"
-                          width="97%"
-                          height="97%"
-                          rx="22"
                           pathLength={1}
                           strokeDasharray="1"
                           strokeDashoffset={1 - frac}
