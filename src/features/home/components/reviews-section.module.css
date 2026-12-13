@@ -97,14 +97,14 @@
   overflow: hidden;
   margin-top: 40px;
   padding-block: 14px;
+  /* Drag / swipe the marquee on every viewport; vertical page scroll still works. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
 }
 
-/* Phones and tablets: the row can be dragged. Vertical page scroll still works. */
-@media (max-width: 1023px) {
-  .viewport {
-    touch-action: pan-y;
-    cursor: grab;
-  }
+.viewport:active {
+  cursor: grabbing;
 }
 
 .track {

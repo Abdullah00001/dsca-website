@@ -118,9 +118,6 @@ function ReviewCard({
   );
 }
 
-/** Phones and tablets drag the loop. Wider screens keep the automatic marquee. */
-const SWIPE_QUERY = "(max-width: 1023px)";
-
 /**
  * Wraps a loop progress into the 0–1 range.
  *
@@ -133,7 +130,7 @@ function wrapProgress(value: number): number {
 
 /**
  * Light band of Google reviews. The row loops; hover or keyboard focus pauses it.
- * On phones and tablets a horizontal swipe moves the same loop by hand.
+ * On every viewport, drag / swipe (or horizontal wheel) moves the same loop by hand.
  *
  * @returns Reviews section for the home page.
  */
@@ -253,7 +250,6 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
       { xPercent: -50, duration: 55, ease: "none", repeat: -1 },
     );
 
-    const swipeQuery = window.matchMedia(SWIPE_QUERY);
     let pointerId = -1;
     let tracking = false;
     let dragging = false;
@@ -288,7 +284,7 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
     };
 
     const onPointerDown = (event: PointerEvent): void => {
-      if (!swipeQuery.matches || event.button !== 0) return;
+      if (event.button !== 0) return;
       tracking = true;
       dragging = false;
       pointerId = event.pointerId;
@@ -328,7 +324,7 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
       if (viewport.hasPointerCapture?.(event.pointerId)) {
         viewport.releasePointerCapture(event.pointerId);
       }
-      if (wasDragging && swipeQuery.matches) scheduleResume();
+      if (wasDragging) scheduleResume();
     };
 
     const onPointerUp = (event: PointerEvent): void => {
@@ -344,7 +340,6 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
     };
 
     const onWheel = (event: WheelEvent): void => {
-      if (!swipeQuery.matches) return;
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       tween.pause();
