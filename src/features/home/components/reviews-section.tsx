@@ -5,13 +5,68 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { REVIEWS_CONTENT, type ReviewItem } from "@/features/home/lib/reviews-content";
 import { formatGoogleRating } from "@/libs/google-rating";
-import type { GoogleReviewSummary } from "@/libs/google-reviews";
+import {
+  reviewAuthorKey,
+  type GoogleReviewSummary,
+} from "@/libs/google-reviews";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/reviews-section.module.css";
+
+/**
+ * First letter of a reviewer name for the avatar fallback.
+ *
+ * @param name - Reviewer display name.
+ * @returns Uppercase initial, or "?".
+ */
+function reviewerInitial(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return "?";
+  }
+  return trimmed[0]!.toUpperCase();
+}
+
+/**
+ * Google profile photo when available; otherwise the name’s first letter.
+ *
+ * @param props - Reviewer name and optional Google photo URL.
+ * @returns Avatar mark or image.
+ */
+function ReviewAvatar({
+  name,
+  photoUrl,
+}: {
+  name: string;
+  photoUrl?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const showPhoto = Boolean(photoUrl) && !failed;
+
+  if (showPhoto && photoUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- Google CDN; plain img + referrerPolicy
+      <img
+        className={styles.avatar}
+        src={photoUrl}
+        alt=""
+        width={38}
+        height={38}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <span className={styles.mark} aria-hidden="true">
+      {reviewerInitial(name)}
+    </span>
+  );
+}
 
 /**
  * Props for {@link ReviewsSection}.
@@ -30,16 +85,16 @@ export type ReviewsSectionProps = {
 function ReviewCard({
   item,
   count,
+  photoUrl,
 }: {
   item: ReviewItem;
   count?: number;
+  photoUrl?: string;
 }) {
   return (
     <figure className={styles.card}>
       <div className={styles.who}>
-        <span className={styles.mark} aria-hidden="true">
-          G
-        </span>
+        <ReviewAvatar name={item.name} photoUrl={photoUrl} />
         <div>
           <div className={styles.name}>{item.name}</div>
           <div className={styles.source}>
@@ -358,14 +413,22 @@ export function ReviewsSection({ google }: ReviewsSectionProps) {
           <ul className={styles.group}>
             {REVIEWS_CONTENT.items.map((item) => (
               <li key={item.id}>
-                <ReviewCard item={item} count={google?.count} />
+                <ReviewCard
+                  item={item}
+                  count={google?.count}
+                  photoUrl={google?.avatars[reviewAuthorKey(item.name)]}
+                />
               </li>
             ))}
           </ul>
           <ul className={styles.group} aria-hidden="true" inert>
             {REVIEWS_CONTENT.items.map((item) => (
               <li key={`loop-${item.id}`}>
-                <ReviewCard item={item} count={google?.count} />
+                <ReviewCard
+                  item={item}
+                  count={google?.count}
+                  photoUrl={google?.avatars[reviewAuthorKey(item.name)]}
+                />
               </li>
             ))}
           </ul>

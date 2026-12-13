@@ -1,15 +1,17 @@
 /**
- * @fileoverview Live Google rating and review count.
+ * @fileoverview Live Google rating, review count, and author avatars.
  * @module libs/google-reviews
  */
 
 import { cache } from "react";
 import { GOOGLE_PLACE_ID } from "@/features/home/lib/reviews-content";
 
-/** Rating and total review count from the academy's Google listing. */
+/** Rating, total review count, and author photo map from the academy listing. */
 export type GoogleReviewSummary = {
   rating: number;
   count: number;
+  /** Normalized author name → Google profile photo URL. */
+  avatars: Record<string, string>;
 };
 
 const PLACE_PAGE = `https://www.google.com/maps/place/?q=place_id:${GOOGLE_PLACE_ID}&hl=en`;
@@ -20,13 +22,28 @@ const FETCH_TIMEOUT_MS = 2000;
 let cached: { at: number; value: GoogleReviewSummary } | null = null;
 
 /**
+ * Stable key for matching a curated review name to a Google author.
+ *
+ * @param name - Display name.
+ * @returns Lowercased, collapsed whitespace.
+ */
+export function reviewAuthorKey(name: string): string {
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
  * Accepts a rating and a review count only when both are usable.
  *
  * @param rating - Candidate rating.
  * @param count - Candidate review count.
+ * @param avatars - Optional author photo map.
  * @returns Summary, or null.
  */
-function asSummary(rating: unknown, count: unknown): GoogleReviewSummary | null {
+function asSummary(
+  rating: unknown,
+  count: unknown,
+  avatars: Record<string, string> = {},
+): GoogleReviewSummary | null {
   if (typeof rating !== "number" || typeof count !== "number") {
     return null;
   }
@@ -36,7 +53,31 @@ function asSummary(rating: unknown, count: unknown): GoogleReviewSummary | null 
   if (!Number.isInteger(count) || count < 1) {
     return null;
   }
-  return { rating, count };
+  return { rating, count, avatars };
+}
+
+/**
+ * Builds an author → photo map from Places review rows.
+ *
+ * @param entries - Name + photo pairs.
+ * @returns Normalized map (empty when nothing usable).
+ */
+function avatarMap(
+  entries: ReadonlyArray<{ name?: unknown; photo?: unknown }>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const entry of entries) {
+    if (typeof entry.name !== "string" || typeof entry.photo !== "string") {
+      continue;
+    }
+    const name = entry.name.trim();
+    const photo = entry.photo.trim();
+    if (!name || !photo) {
+      continue;
+    }
+    out[reviewAuthorKey(name)] = photo;
+  }
+  return out;
 }
 
 /**
@@ -55,7 +96,8 @@ async function fromPlacesApi(): Promise<GoogleReviewSummary | null> {
   const modern = await fetch(`https://places.googleapis.com/v1/places/${placeId}`, {
     headers: {
       "X-Goog-Api-Key": key,
-      "X-Goog-FieldMask": "rating,userRatingCount",
+      "X-Goog-FieldMask":
+        "rating,userRatingCount,reviews.authorAttribution.displayName,reviews.authorAttribution.photoUri",
     },
     next: { revalidate: 3600 },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -64,15 +106,24 @@ async function fromPlacesApi(): Promise<GoogleReviewSummary | null> {
     const data = (await modern.json()) as {
       rating?: unknown;
       userRatingCount?: unknown;
+      reviews?: Array<{
+        authorAttribution?: { displayName?: unknown; photoUri?: unknown };
+      }>;
     };
-    const summary = asSummary(data.rating, data.userRatingCount);
+    const avatars = avatarMap(
+      (data.reviews ?? []).map((review) => ({
+        name: review.authorAttribution?.displayName,
+        photo: review.authorAttribution?.photoUri,
+      })),
+    );
+    const summary = asSummary(data.rating, data.userRatingCount, avatars);
     if (summary) {
       return summary;
     }
   }
 
   const legacy = await fetch(
-    `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=rating,user_ratings_total&key=${encodeURIComponent(key)}`,
+    `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&fields=rating,user_ratings_total,reviews&key=${encodeURIComponent(key)}`,
     {
       next: { revalidate: 3600 },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -83,12 +134,29 @@ async function fromPlacesApi(): Promise<GoogleReviewSummary | null> {
   }
   const data = (await legacy.json()) as {
     status?: string;
-    result?: { rating?: unknown; user_ratings_total?: unknown };
+    result?: {
+      rating?: unknown;
+      user_ratings_total?: unknown;
+      reviews?: Array<{
+        author_name?: unknown;
+        profile_photo_url?: unknown;
+      }>;
+    };
   };
   if (data.status !== "OK") {
     return null;
   }
-  return asSummary(data.result?.rating, data.result?.user_ratings_total);
+  const avatars = avatarMap(
+    (data.result?.reviews ?? []).map((review) => ({
+      name: review.author_name,
+      photo: review.profile_photo_url,
+    })),
+  );
+  return asSummary(
+    data.result?.rating,
+    data.result?.user_ratings_total,
+    avatars,
+  );
 }
 
 /**
@@ -135,7 +203,7 @@ async function fromPublicListing(): Promise<GoogleReviewSummary | null> {
   if (!match) {
     return null;
   }
-  return asSummary(Number(match[2]), Number(match[1].replaceAll(",", "")));
+  return asSummary(Number(match[2]), Number(match[1].replaceAll(",", "")), {});
 }
 
 /**
