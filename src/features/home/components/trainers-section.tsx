@@ -9,7 +9,6 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import {
   TRAINERS_CONTENT,
@@ -17,8 +16,6 @@ import {
 } from "@/features/home/lib/trainers-content";
 import layout from "@/styles/layout.module.css";
 import styles from "@/features/home/components/trainers-section.module.css";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export type TrainersSectionProps = {
   trainers?: readonly HomeTrainer[];
@@ -31,6 +28,7 @@ export function TrainersSection({
   trainers = TRAINERS_CONTENT.trainers,
 }: TrainersSectionProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const items = trainers.length > 0 ? trainers : TRAINERS_CONTENT.trainers;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -58,122 +56,176 @@ export function TrainersSection({
       "[data-trainers-animate='cta']",
     );
 
-    const ctx = gsap.context(() => {
-      gsap.set(cards, { transformOrigin: "50% 100%" });
+    let played = false;
+    let ctx: gsap.Context | undefined;
 
-      const tl = gsap.timeline({
-        defaults: { ease: "power3.out" },
-        scrollTrigger: {
-          trigger: root,
-          start: "top 72%",
-          once: true,
-        },
-      });
+    const play = () => {
+      if (played) return;
+      played = true;
 
-      if (intro.length > 0) {
-        tl.from(
-          intro,
-          {
-            opacity: 0,
-            y: 28,
-            filter: "blur(8px)",
-            duration: 0.7,
-            stagger: 0.1,
-          },
-          0,
-        );
-      }
+      ctx = gsap.context(() => {
+        gsap.set(cards, { transformOrigin: "50% 100%" });
 
-      if (accent) {
-        tl.from(
-          accent,
-          { scale: 0.9, y: 8, duration: 0.55, ease: "back.out(2.2)" },
-          0.12,
-        );
-      }
+        const tl = gsap.timeline({
+          defaults: { ease: "power3.out" },
+        });
 
-      if (cta) {
-        tl.from(
-          cta,
-          { opacity: 0, y: 16, duration: 0.5, ease: "power2.out" },
-          0.2,
-        );
-      }
+        if (intro.length > 0) {
+          tl.fromTo(
+            intro,
+            { opacity: 0, y: 28, filter: "blur(8px)" },
+            {
+              opacity: 1,
+              y: 0,
+              filter: "blur(0px)",
+              duration: 0.7,
+              stagger: 0.1,
+              immediateRender: false,
+              clearProps: "filter,transform,opacity",
+            },
+            0,
+          );
+        }
 
-      if (shine) {
-        tl.fromTo(
-          shine,
-          { xPercent: -130, opacity: 0.55 },
-          {
-            xPercent: 130,
-            opacity: 0,
-            duration: 1.05,
-            ease: "power2.inOut",
-          },
-          0.18,
-        );
-      }
+        if (accent) {
+          tl.fromTo(
+            accent,
+            { scale: 0.9, y: 8 },
+            {
+              scale: 1,
+              y: 0,
+              duration: 0.55,
+              ease: "back.out(2.2)",
+              immediateRender: false,
+              clearProps: "transform",
+            },
+            0.12,
+          );
+        }
 
-      if (cards.length > 0) {
-        tl.from(
-          cards,
-          {
-            opacity: 0,
-            y: 56,
-            rotate: (i) => (i % 2 === 0 ? -3 : 3),
-            scale: 0.94,
-            duration: 0.8,
-            stagger: 0.11,
-            ease: "power3.out",
-            clearProps: "transform",
-          },
-          0.28,
-        );
-      }
+        if (cta) {
+          tl.fromTo(
+            cta,
+            { opacity: 0, y: 16 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              ease: "power2.out",
+              immediateRender: false,
+              clearProps: "transform,opacity",
+            },
+            0.2,
+          );
+        }
 
-      if (photos.length > 0) {
-        tl.from(
-          photos,
-          {
-            scale: 1.12,
-            duration: 1,
-            stagger: 0.11,
-            ease: "power2.out",
-          },
-          0.32,
-        );
-      }
+        if (shine) {
+          tl.fromTo(
+            shine,
+            { xPercent: -130, opacity: 0.55 },
+            {
+              xPercent: 130,
+              opacity: 0,
+              duration: 1.05,
+              ease: "power2.inOut",
+              immediateRender: false,
+            },
+            0.18,
+          );
+        }
 
-      if (names.length > 0) {
-        tl.from(
-          names,
-          {
-            opacity: 0,
-            y: 14,
-            duration: 0.45,
-            stagger: 0.08,
-            ease: "power2.out",
-          },
-          0.55,
-        );
-      }
+        if (cards.length > 0) {
+          tl.fromTo(
+            cards,
+            {
+              opacity: 0,
+              y: 56,
+              rotate: (i) => (i % 2 === 0 ? -3 : 3),
+              scale: 0.94,
+            },
+            {
+              opacity: 1,
+              y: 0,
+              rotate: 0,
+              scale: 1,
+              duration: 0.8,
+              stagger: 0.11,
+              ease: "power3.out",
+              immediateRender: false,
+              clearProps: "transform,opacity",
+            },
+            0.28,
+          );
+        }
 
-      if (roles.length > 0) {
-        tl.from(
-          roles,
-          {
-            opacity: 0,
-            y: 10,
-            duration: 0.4,
-            stagger: 0.08,
-            ease: "power2.out",
-          },
-          0.62,
-        );
-      }
-    }, root);
+        if (photos.length > 0) {
+          tl.fromTo(
+            photos,
+            { scale: 1.12 },
+            {
+              scale: 1,
+              duration: 1,
+              stagger: 0.11,
+              ease: "power2.out",
+              immediateRender: false,
+              clearProps: "transform",
+            },
+            0.32,
+          );
+        }
 
-    return () => ctx.revert();
+        if (names.length > 0) {
+          tl.fromTo(
+            names,
+            { opacity: 0, y: 14 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.08,
+              ease: "power2.out",
+              immediateRender: false,
+              clearProps: "transform,opacity",
+            },
+            0.55,
+          );
+        }
+
+        if (roles.length > 0) {
+          tl.fromTo(
+            roles,
+            { opacity: 0, y: 10 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.4,
+              stagger: 0.08,
+              ease: "power2.out",
+              immediateRender: false,
+              clearProps: "transform,opacity",
+            },
+            0.62,
+          );
+        }
+      }, root);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          play();
+        }
+      },
+      { threshold: 0.12 },
+    );
+
+    observer.observe(root);
+
+    return () => {
+      observer.disconnect();
+      ctx?.revert();
+    };
   }, []);
 
   return (
@@ -210,7 +262,7 @@ export function TrainersSection({
       </div>
 
       <ul className={`${styles.track} ${layout.in}`}>
-        {trainers.map((trainer) => (
+        {items.map((trainer) => (
           <li key={trainer.id} className={styles.trackItem}>
             <Link href={trainer.href} className={styles.card} prefetch>
               <div className={styles.photo}>

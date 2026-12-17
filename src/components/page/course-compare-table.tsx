@@ -16,6 +16,8 @@ export type CourseCompareRow = {
   /** Defaults to “Max 12”. */
   batch?: string;
   fee: string;
+  /** Crossed-out regular fee, such as `৳5,500`. */
+  compareAt?: string;
   /** Discount label, such as `16%`. */
   off?: string;
   /** When set, the course name links here. */
@@ -54,6 +56,7 @@ export function courseCompareRows(
       duration: course.d,
       level: course.lv,
       fee: course.p,
+      compareAt: course.o || undefined,
       off: course.off,
       href:
         linked === true || allowed?.has(slug) || allowed?.has(course.id)
@@ -95,6 +98,9 @@ export function CourseCompareTable({ rows, surface = false }: CourseCompareTable
                 <td>
                   <span className={styles.fee}>
                     <span>{row.fee}</span>
+                    {row.compareAt ? (
+                      <s className={styles.compare}>{row.compareAt}</s>
+                    ) : null}
                     {row.off ? <DiscountBadge off={row.off} /> : null}
                   </span>
                 </td>

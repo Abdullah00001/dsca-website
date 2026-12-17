@@ -187,11 +187,14 @@
   gap: 10px;
 }
 
-.priceLine > :first-child {
-  transition:
-    background 0.35s ease,
-    color 0.35s ease,
-    box-shadow 0.35s ease;
+.compare {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.3vw, 17px);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.56);
+  text-decoration: line-through;
+  white-space: nowrap;
+  transition: color 0.35s ease;
 }
 
 .price {
@@ -246,11 +249,9 @@
   color: var(--ink);
 }
 
-.row:hover .priceLine > :first-child,
-.row:focus-visible .priceLine > :first-child {
-  background: var(--ink);
-  color: var(--gold);
-  box-shadow: none;
+.row:hover .compare,
+.row:focus-visible .compare {
+  color: rgba(14, 15, 13, 0.6);
 }
 
 .row:hover .name,
@@ -312,18 +313,8 @@
     color: #eefaf3;
   }
 
-  .row:hover .priceLine > :first-child {
-    background: #f2b84a;
-    color: #073b2b;
-    box-shadow:
-      0 0 0 3px rgba(242, 184, 74, 0.35),
-      0 10px 22px -12px rgba(168, 109, 16, 0.9);
-  }
-}
-
-@media (hover: none) and (max-width: 767px) {
-  .row:hover .priceLine > :first-child {
-    box-shadow: none;
+  .row:hover .compare {
+    color: rgba(255, 255, 255, 0.56);
   }
 }
 
@@ -370,10 +361,6 @@
     max-width: 100%;
   }
 
-  .priceLine > :first-child {
-    order: 1;
-  }
-
   .thumb {
     display: flex;
   }
@@ -407,11 +394,8 @@
     font-size: 13px;
   }
 
-  .priceLine > :first-child {
-    padding: 5px 8px;
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    box-shadow: none;
+  .compare {
+    font-size: 13px;
   }
 
   .price {
@@ -459,9 +443,5 @@
 
   .priceLine {
     gap: 6px;
-  }
-
-  .priceLine > :first-child {
-    padding: 4px 7px;
   }
 }

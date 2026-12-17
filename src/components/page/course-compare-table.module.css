@@ -75,6 +75,12 @@
   gap: 10px;
 }
 
+.compare {
+  opacity: 0.6;
+  font-size: 0.85em;
+  text-decoration: line-through;
+}
+
 @media (max-width: 600px) {
   .surface {
     border-radius: 20px;

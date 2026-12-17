@@ -11,7 +11,6 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
-import { DiscountBadge } from "@/components/ui/discount-badge/discount-badge";
 import { COURSES_CONTENT } from "@/features/home/lib/courses-content";
 import { listCourseDetailSlugs } from "@/features/courses/services/courses.service";
 import { coursePath, courseSlug } from "@/libs/catalog";
@@ -441,8 +440,10 @@ export function CoursesSection() {
                   <span className={styles.meta}>
                     <span className={styles.duration}>{course.duration}</span>
                     <span className={styles.priceLine}>
-                      <DiscountBadge off={COURSES_CONTENT.discount} />
                       <span className={styles.price}>{course.price}</span>
+                      {course.compareAt ? (
+                        <s className={styles.compare}>{course.compareAt}</s>
+                      ) : null}
                     </span>
                   </span>
                 </div>
